@@ -102,7 +102,15 @@ rocket3D.onDismissInspection=dismissInspection;
 document.addEventListener('click',event=>{if(![6,7].includes(step)||!rocket3D.selected||$('#feedback').contains(event.target))return;if(step===7&&event.target===rocket3D.renderer?.domElement&&performance.now()<(rocket3D.assemblyClickBlockUntil||0))return;if(event.target.closest?.('[data-blueprint]'))return;if(event.target===rocket3D.renderer?.domElement&&(rocket3D.blueprint?.pick(event)||rocket3D.pick(event)))return;dismissInspection();},{signal:rocket3D.abort.signal});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&rocket3D.selected)dismissInspection();},{signal:rocket3D.abort.signal});
 
+let reminderTimer=0, reminderTip=null;
+function clearSeparationReminder(){
+ clearTimeout(reminderTimer);
+ reminderTip?.destroy();
+ reminderTip=null;
+ $('#separation-pause')?.classList.remove('separation-reminder');
+}
 function syncSeparation(){
+ clearSeparationReminder();
  const start=$('#separation-start');
  if(!start)return;
  const started=separation.phase!=='ready',complete=separation.phase==='complete';
@@ -113,6 +121,14 @@ function syncSeparation(){
  pause.hidden=!started;
  pause.toggleAttribute('data-paused',held);
  pause.setAttribute('aria-label',held?'继续播放':'暂停');
+ if(separation.phase==='waiting'){
+  reminderTimer=setTimeout(()=>{
+   if(step!==8||separation.phase!=='waiting'||!pause.isConnected)return;
+   reminderTip=new ExperimentUI.OperationTip($('.stage'),{top:'54px'});
+   reminderTip.show('点击高亮的继续按钮，执行'+separationLabels[separation.index]);
+   pause.classList.add('separation-reminder');
+  },5000);
+ }
  $('#separation-replay').hidden=!started;
  const progress=$('#separation-progress');
  $('#app').toggleAttribute('data-separation-started',started);
@@ -166,6 +182,8 @@ function field(label,value,change,parent){
  parent.append(group);
 }
 function renderNavigation(){
+ $('#prompt').classList.remove('assembly-success');
+ clearSeparationReminder();
  orbitHorizon?.hide();
  const steps=$('#steps'),chapters=$('#chapters'),pageStep=step===7?6:step,chapter=chapterSteps.findIndex(items=>items.includes(pageStep));
  $('#separation-progress')?.remove();
@@ -271,13 +289,25 @@ else if(step===4){
 if(step===6){rocket3D.setXray(xray);if(selected!==null)selectStructure(selected);}
 if(step===7){
  $('#prompt').hidden=false;assemblyProgress();
- if(rocket3D.ready)disposeAssembly=createAssembly3D({adapter:rocket3D,assembled,
+ if(rocket3D.ready){
+  let completion;
+  const disposeParts=createAssembly3D({adapter:rocket3D,assembled,
   onInspect(n){selectStructure(STRUCTURE_NODES.indexOf(n));},
   onChange(){
    selected=null;dirty=true;assemblyProgress();say('');
+   if(assembled.size===STRUCTURE_NODES.length){
+    completion??=new window.StageCompletionDialog();
+    completion.show({
+     kicker:'火箭结构与组装',title:'组装成功',
+     body:'5 个外部模块和 6 类内部部件已全部安装到位。',
+     stayAction:'留在组装页',action:'查看完整火箭'
+    },()=>go(6));
+   }
   },
   onFeedback:say
  });
+  disposeAssembly=()=>{completion?.destroy();disposeParts();};
+ }
 }
 
 if(step===8){separation.reset();
@@ -441,7 +471,8 @@ function render(){dirty=true;renderContent();if(step===0||step===1){for(const gr
 function go(n){if(!visibleSteps.includes(n))return;if(n===4){openVelocityMode('horizontal');return;}if(n===6){if(step!==6&&step!==7)assembled.clear();xray=false;selected=null;}step=n;render();}
 function assemblyProgress(){
  const total=STRUCTURE_NODES.length;
- $('#prompt').textContent=(assembled.size===total?'组装完成 · ':'已装配 ')+assembled.size+' / '+total;
+ $('#prompt').classList.toggle('assembly-success',assembled.size===total);
+ $('#prompt').textContent=(assembled.size===total?'组装成功 · ':'已装配 ')+assembled.size+' / '+total;
 }
 function animateDisassembly(){
  $('#controls').inert=true;$('#parts').inert=true;

@@ -60,8 +60,8 @@ export function applyRocketPaint(material,padLighting) {
    float paper=(rocketNoise(gp)-.5)*detail;
    float wash=smoothstep(.02,.92,NoL);
    vec3 shade=mix(vec3(.29,.35,.46),vec3(1.04,1.00,.90),wash);
-   vec3 painted=diffuseColor.rgb*shade*(.79+.36*brush+.38*paper);
-   float roughness=.48+.20*pigment;
+   vec3 painted=diffuseColor.rgb*shade*(.86+.24*brush+.23*paper);
+   float roughness=.56+.18*pigment;
    vec3 H=normalize(paperSun+vec3(0.,0.,1.));
    float NoH=max(dot(paperN,H),0.);
    float a2=pow(roughness,4.);

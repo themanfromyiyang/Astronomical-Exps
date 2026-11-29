@@ -132,6 +132,18 @@ const scenarios = {
 };
 
 const additionalScenarios = {
+  'lunar-crater-height': async page => {
+    await page.locator('#start').click();
+    await page.locator('[data-rim-candidate][data-side=right]').first().click();
+    const manual=page.locator('#manualCalculation');
+    return {
+      name:'手动数格打开、取消与重新进入',
+      anchors:[manual,page.locator('#previousStep'),page.locator('#height')],
+      forward:()=>manual.click(),back:()=>page.locator('#manualCancel').click(),
+      a:()=>page.locator('#manualEntry').waitFor({state:'hidden'}),
+      b:()=>page.locator('#lunarManualGrid').waitFor({state:'visible'})
+    };
+  },
   'solar-lunar-eclipses': async page => {
     const solar = page.locator('#solarCategory');
     const lunar = page.locator('[data-event=lunar]');

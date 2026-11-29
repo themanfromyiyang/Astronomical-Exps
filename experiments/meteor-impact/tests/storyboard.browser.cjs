@@ -157,7 +157,7 @@ const localPage = require('./local-page.cjs');
     assert(await page.locator('#space-split').isVisible());
     assert.equal(await page.locator('.split-ground:visible').count(), 2);
     assert(await page.locator('#space-planets').isHidden());
-    assert.deepEqual(await page.locator('#fixed-comparison h2').allTextContents(), ['实验 1 · 疏松地面', '实验 2 · 紧致地面']);
+    assert.deepEqual(await page.locator('#fixed-comparison h2').allTextContents(), ['实验 1 · 疏松泥土地面', '实验 2 · 坚硬岩石地面']);
     await button('返回研究因素').click();
     assert(await page.locator('#space-split').isHidden());
     await button('撞击目标类型').click();

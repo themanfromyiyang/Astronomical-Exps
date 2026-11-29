@@ -2,7 +2,7 @@ import {loadRocketSilhouette, drawRocketSilhouette} from './rocket-silhouette.js
 import {createRocketStarfield} from './components/rocket-flight-sky/starfield.js';
 import {createCannonTransition,drawMountainHeight,groundPlaybackEnd,TRANSITION_TIMING,usesGroundView} from './cannon-transition.js?v=cannon-projectile';
 import {CANNON_ART} from './assets/cannon-scene/geometry.js';
-import {MODEL,GEARS,model,pathOf,solarPath,positionAt,groundPath,projectGroundDistance} from './orbital-model.js';
+import {MODEL,GEARS,model,pathOf,solarPath,criticalSolarPath,positionAt,groundPath,projectGroundDistance} from './orbital-model.js';
 export {MODEL,model,pathOf,solarPath,positionAt} from './orbital-model.js';
 const ink='#e8e0cc',dim='#a9b0bf',warm='#d8b074',cool='#a8c4c6',tau=Math.PI*2;
 const GEO={cx:940,cy:345,s:180};
@@ -109,7 +109,7 @@ export function createVelocityScene(hooks={}){
  };
  const escapeView=()=>st.v>=16.7?'solar':getPath(st.v).m.kind==='open'?'lunar':null;
  const getPath=(v,far=3)=>{const key=v+':'+far;if(!cache.has(key))cache.set(key,pathOf(v,far,st.height));return cache.get(key);};
- const getSolar=v=>{if(!solarCache.has(v))solarCache.set(v,solarPath(v,v===16.7?8:3,st.height));return solarCache.get(v);};
+ const getSolar=v=>{if(!solarCache.has(v))solarCache.set(v,v===16.7?criticalSolarPath(8):solarPath(v,3,st.height));return solarCache.get(v);};
  const mk=()=>GEARS.find(g=>g.v===st.v)||{name:st.v<7.9?'水平发射':'轨道探索',result:model(st.v,st.height).kind==='impact'?'落回地面':model(st.v,st.height).kind==='closed'?'环绕地球':'逃离地球',note:'理想条件下的水平发射演示。'},duration=()=>st.mode==='vertical'?Math.max(LANDING,ORBIT_END):escapeView()==='lunar'?LUNAR_WIDE_SHOT+.9+LUNAR_ORBIT_TIME:escapeView()?7:(videoMode()?groundPlaybackEnd(reducedMotion.matches):8.85);
  function setValue(v){
   const wasReady=st.age===0&&st.paused;
@@ -532,8 +532,13 @@ export function createVelocityScene(hooks={}){
   };
   const [cx,cy]=project({x:0,y:0});
   const sunRadius=mix(145,Math.max(10,s*.27),camera);
-  const head=positionAt(path,progress);
-  if(st.started)label(c,'以太阳为参照',65,108,26);
+  // Spend the first half of the teaching shot on the bend near perihelion.
+  // Sample the same conic by angle, then interpolate its original timestamps.
+  const sample=progress*(path.pts.length-1);
+  const lower=Math.floor(sample), upper=Math.min(lower+1,path.pts.length-1);
+  const sampleTime=mix(path.pts[lower].time,path.pts[upper].time,sample-lower);
+  const head=positionAt(path,sampleTime/path.duration);
+  if(st.started)label(c,progress<.55?'太阳引力使轨迹弯曲':'沿开放轨迹远离太阳',65,108,26);
   const visual=backdrop||c;
   visual.save();
   visual.globalAlpha=alpha;

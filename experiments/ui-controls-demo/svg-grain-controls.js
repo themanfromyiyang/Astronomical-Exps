@@ -222,7 +222,7 @@ function handleClick(event){
   if('dialog' in d){
     detail.dataset.method=button.closest('[data-method]').dataset.method;
     detail.querySelector('h3').textContent={complete:'阶段已完成',params:'调整单摆参数',records:'实验记录'}[d.dialog];
-    detail.querySelector('[data-dialog-body]').innerHTML=d.dialog==='complete'?'✓ 已记录操作，可进入下一阶段。':d.dialog==='records'?'<p>第 01 组 · 大小对照</p>':'<label>摆长 <input type="number" min="1" value="67"> m</label>';
+    detail.querySelector('[data-dialog-body]').innerHTML=d.dialog==='complete'?'✓ 已记录操作，可进入下一阶段。':d.dialog==='records'?'<p>第 01 组 · 大小对照</p>':'<label>摆长 <input type="number" inputmode="numeric" min="1" value="67"> m</label>';
     detail.showModal();
   }
   if('page' in d){

@@ -277,6 +277,14 @@
     const input=$(inputId),output=$(outputId),bar=input.closest('label');
     const low=Number(input.min),high=Number(input.max);
     const buttons=[...$(panelId).querySelectorAll('[data-nudge]')];
+    const numeric=$(inputId+'Number');
+    numeric.addEventListener('change',()=>{
+      if(numeric.value && numeric.validity.valid){
+        input.value=numeric.value;
+        input.dispatchEvent(new Event('input'));
+      }
+      numeric.value=input.value;
+    });
     for(const button of buttons){
       button.addEventListener('click',()=>{
         input.value=Number(input.value)+Number(button.dataset.nudge);
@@ -285,6 +293,7 @@
     }
     return value=>{
       input.value=value;
+      numeric.value=value;
       output.value=value+unit;
       input.setAttribute('aria-valuetext',output.value);
       bar.style.setProperty('--slider-fill',100*(value-low)/(high-low)+'%');
@@ -355,7 +364,6 @@
     }
     $('start').hidden=!view.lightConfirmed||view.outlined;
     $('previousStep').hidden=!view.lightConfirmed;
-    $('manualHistory').hidden=id!=='measure'&&id!=='height';
     $('manualCalculation').hidden=id!=='height'||view.points.length!==2;
     const heightAction=$('height'),complete=view.height!==null;
     heightAction.hidden=!view.outlined;
@@ -523,8 +531,8 @@
   }
 
   const scaleKm=20;
-  const calculatorScale=$('manualScaleBar');
-  const calculatorScalePath=calculatorScale.querySelector('path');
+  const raySpacing=32;
+  const grid=$('lunarManualGrid');
   function drawBoundaries(){
     const w=topCanvas.clientWidth,h=topCanvas.clientHeight;
     shadowScaleLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -535,8 +543,10 @@
     const scaleCenter=w/2,scaleHalfWidth=Math.abs(scaleEnd.x-scaleStart.x)*w/4,scaleY=h/2+270;
     const scaleLeft=scaleCenter-scaleHalfWidth,scaleRight=scaleCenter+scaleHalfWidth;
     const scaleWidth=scaleRight-scaleLeft;
-    calculatorScale.setAttribute('width',String(scaleWidth+4));
-    calculatorScalePath.setAttribute('d',`M 2 4 v 8 h ${scaleWidth} v -8`);
+    const cellKm=Math.max(1,Math.round(scaleKm*raySpacing/scaleWidth));
+    const cell=scaleWidth*cellKm/scaleKm;
+    $('manualCellKm').textContent=String(cellKm);
+    grid.hidden=$('manualEntry').hidden || view.points.length!==2;
     shadowScaleLayer.innerHTML=`<path data-model-scale d="M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6" fill="none" stroke="#f2d59a" stroke-width="2.5"/>
       <text x="${scaleCenter}" y="${scaleY-16}" text-anchor="middle" fill="#fff0c9" stroke="#102330" stroke-width="4" paint-order="stroke" style="font-size:var(--type-body)">${scaleKm} km</text>`;
 
@@ -561,6 +571,11 @@
     if(view.points.length===2&&measurementAnimation.phase!=='idle'){
       const [a,b]=view.points.map(x=>project(x,view.cut));
       shadowLine=animatedLeg(a.x,cutY,b.x,cutY,'horizontal','#f2d59a');
+    }
+    if(!grid.hidden){
+      const origin=project(view.points[0],view.cut);
+      grid.style.backgroundSize=`${cell}px ${cell}px`;
+      grid.style.backgroundPosition=`${origin.x}px ${origin.y}px`;
     }
     boundaryLayer.innerHTML=rim+(view.points.length===2?cutGuide:'')+shadowLine+(view.measuring?view.points.map((x,i)=>{
       const p=new THREE.Vector3(x,heightAt(x,view.cut),view.cut).project(topCamera);
@@ -593,7 +608,7 @@
     const offsets=[0,w*nx,h*ny,w*nx+h*ny].map(offset=>offset-centerOffset);
     let rays='',gradients='';
     // 以屏幕法向等距排列，逐条裁到视口边界，覆盖不同太阳角度下的整个视图。
-    for(let offset=Math.ceil(Math.min(...offsets)/32)*32,index=0;offset<Math.max(...offsets);offset+=32,index++){
+    for(let offset=Math.ceil(Math.min(...offsets)/raySpacing)*raySpacing,index=0;offset<Math.max(...offsets);offset+=raySpacing,index++){
       const px=w/2+nx*offset,py=h/2+ny*offset;
       let entry=-Infinity,exit=Infinity;
       for(const [position,direction,limit] of [[px,dx,w],[py,dy,h]]){
@@ -730,44 +745,7 @@
     updateMeasurementInk();
 
   }
-  // Capture only on confirmation, while the WebGL drawing buffer is still available.
-  window.LunarManualSection = {
-    scaleKm,
-    capture() {
-      if (view.points.length !== 2) return null;
-      const w=sideCanvas.clientWidth,h=sideCanvas.clientHeight;
-      if (!w || !h) return null;
-      const [a,b]=view.points.map(x=>{
-        const vec=new THREE.Vector3(x,heightAt(x,view.cut),view.cut).project(sideCamera);
-        return {x:(vec.x+1)*w/2,y:(1-vec.y)*h/2};
-      });
-      const left=Math.max(0,Math.min(a.x,b.x)-44),right=Math.min(w,Math.max(a.x,b.x)+44);
-      const top=Math.max(0,Math.min(a.y,b.y)-48),bottom=Math.min(h,Math.max(a.y,b.y)+38);
-      const width=right-left,height=bottom-top;
-      if (width<=0 || height<=0) return null;
-      const image=document.createElement('canvas');
-      const scale=Math.min(512/width,400/height,1.5);
-      image.width=Math.ceil(width*scale);image.height=Math.ceil(height*scale);
-      const ctx=image.getContext('2d');
-      ctx.scale(scale,scale);
-      ctx.fillStyle='#102334';ctx.fillRect(0,0,width,height);
-      sideRenderer.render(sideScene,sideCamera);
-      const sx=sideCanvas.width/w,sy=sideCanvas.height/h;
-      ctx.drawImage(sideCanvas,left*sx,top*sy,width*sx,height*sy,0,0,width,height);
-      ctx.translate(-left,-top);
-      ctx.strokeStyle='#f2d59a';ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x,b.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-      ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font='600 18px sans-serif';ctx.textAlign='center';
-      for (const [point,label] of [[a,'A'],[b,'B']]) {
-        ctx.fillStyle='#f2d59a';ctx.beginPath();ctx.arc(point.x,point.y,5,0,2*Math.PI);ctx.fill();
-        ctx.strokeStyle='#102334';ctx.lineWidth=4;ctx.strokeText(label,point.x,point.y-12);
-        ctx.fillText(label,point.x,point.y-12);
-      }
-      return {angle:view.angle, image:image.toDataURL('image/webp',0.85)};
-    }
-  };
+  document.addEventListener('lunar-manual-visibility',drawBoundaries);
   new ResizeObserver(requestRender).observe(topCanvas.parentElement);
   new ResizeObserver(requestRender).observe(sideCanvas.parentElement);
   function fitStage(){

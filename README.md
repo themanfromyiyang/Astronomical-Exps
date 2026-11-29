@@ -69,6 +69,8 @@ npm run export -- light-pollution
 
 ## 检查
 
+所有供人键入数字的输入框都要声明触摸键盘布局。整数使用 `inputmode="numeric"`，允许小数的测量值使用 `inputmode="decimal"`。保留为 `type="text"` 的数值框加 `data-numeric` 标明用途。用 JS 创建数字输入框时，在设置类型后紧接着设置同一元素的 `inputMode`。`npm run lint:numeric-input` 单独检查这些声明，`npm run check` 也会执行。白板实机验收时，触摸整数框和小数框，检查键盘弹出并实际输入；经度等有符号字段还要检查负值输入。Windows 的触摸键盘设置会影响自动弹出行为。
+
 ```sh
 npm run check
 npm test

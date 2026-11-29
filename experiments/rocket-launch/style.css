@@ -938,3 +938,7 @@ footer #prompt{
   --operation-tip-bg: #14283ceb;
   --operation-tip-text: #e1ebf4;
 }
+
+#separation-pause.separation-reminder{outline:3px solid #ffe29f;outline-offset:5px;box-shadow:0 0 18px #ffd07980}
+
+footer #prompt.assembly-success{color:#ffe29f;font-weight:700}

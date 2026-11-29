@@ -86,38 +86,17 @@ main::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;b
 </head>
 <body><main>
 <header><div class="heading"><h1>环形山高度测量实验</h1><small>三维地形与几何测量演示</small></div><ol class="measurement-steps" aria-label="测量进度"><li data-step="light" class="active" aria-current="step"><b>1</b><span class="step-name">选择光照</span></li><li data-step="start"><b>2</b><span class="step-name">框出轮廓</span></li><li data-step="measure"><b>3</b><span class="step-name">标定测量点</span></li><li data-step="height"><b>4</b><span class="step-name">计算高度差</span></li></ol><div class="lunar-solar-altitude">太阳高度角 <span id="solarAltitudeReadout">35°</span></div></header>
-<div class="views"><section class="view top"><section class="lunar-panel" id="lightPanel" aria-label="光照设置"><div class="lunar-stepped-slider"><div class="lunar-stepped-stepper"><button type="button" data-nudge="-5" data-speed="coarse" aria-label="太阳高度角减少 5 度">−5°</button><button type="button" data-nudge="-1" aria-label="太阳高度角减少 1 度">−1°</button></div><label class="lunar-stepped-bar"><span>太阳高度角</span><output id="angleValue" for="angle" aria-hidden="true">35°</output><input id="angle" type="range" min="35" max="70" step="1" value="35"></label><div class="lunar-stepped-stepper"><button type="button" data-nudge="1" aria-label="太阳高度角增加 1 度">+1°</button><button type="button" data-nudge="5" data-speed="coarse" aria-label="太阳高度角增加 5 度">+5°</button></div></div></section><section class="lunar-panel lunar-rim-panel" id="rimPanel" aria-label="轮廓与选点" hidden><div class="lunar-rim-controls"><div class="lunar-stepped-slider"><div class="lunar-stepped-stepper"><button type="button" data-nudge="-5" aria-label="辅助圆大小减少 5">−5</button></div><label class="lunar-stepped-bar"><span>辅助圆大小</span><output id="rimRadiusValue" for="rimRadius" aria-hidden="true">110</output><input id="rimRadius" type="range" min="70" max="140" step="5" value="110"></label><div class="lunar-stepped-stepper"><button type="button" data-nudge="5" aria-label="辅助圆大小增加 5">+5</button></div></div></div></section><div class="lunar-manual-tools">
-<button id="manualHistory" type="button" aria-haspopup="dialog" aria-label="打开实验记录" title="实验记录" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 7h8m-8 5h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1"/></svg></button>
-<form id="manualEntry" hidden>
-<label for="manualLength">水平影长</label>
-<input id="manualLength" type="number" inputmode="decimal" min="0" step="any" required>
-<span>cm</span>
-<button id="manualConfirm" type="submit" aria-label="确认影长" disabled>✓</button>
-<button id="manualCancel" type="button" aria-label="取消测量">×</button>
-</form></div><canvas id="top" aria-label="月面俯视图"></canvas></section><section class="view side"><div class="lunar-stage-actions" role="group" aria-label="测量阶段操作"><button id="previousStep" type="button" aria-label="上一步" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg></button><button id="start" class="primary lunar-primary-action" type="button" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><span>确认轮廓</span></button><button id="confirmLight" class="primary lunar-primary-action" type="button" aria-label="前往测量" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><span>前往测量</span></button><button id="manualCalculation" class="lunar-primary-action" type="button" aria-controls="manualEntry" aria-expanded="false" hidden>手动测量</button><button id="height" class="primary lunar-primary-action" type="button" hidden disabled>自动测高</button></div><canvas id="section" aria-label="环形山剖面图"></canvas></section></div>
+<div class="views"><section class="view top"><section class="lunar-panel" id="lightPanel" aria-label="光照设置"><div class="lunar-stepped-slider"><div class="lunar-stepped-stepper"><button type="button" data-nudge="-5" data-speed="coarse" aria-label="太阳高度角减少 5 度">−5°</button><button type="button" data-nudge="-1" aria-label="太阳高度角减少 1 度">−1°</button></div><label class="lunar-stepped-bar"><span>太阳高度角</span><output id="angleValue" for="angle" aria-hidden="true">35°</output><input id="angle" type="range" min="35" max="70" step="1" value="35"></label><input class="lunar-typed-value" id="angleNumber" aria-label="输入太阳高度角" type="number" inputmode="numeric" min="35" max="70" step="1"><div class="lunar-stepped-stepper"><button type="button" data-nudge="1" aria-label="太阳高度角增加 1 度">+1°</button><button type="button" data-nudge="5" data-speed="coarse" aria-label="太阳高度角增加 5 度">+5°</button></div></div></section><section class="lunar-panel lunar-rim-panel" id="rimPanel" aria-label="轮廓与选点" hidden><div class="lunar-rim-controls"><div class="lunar-stepped-slider"><div class="lunar-stepped-stepper"><button type="button" data-nudge="-5" aria-label="辅助圆大小减少 5">−5</button></div><label class="lunar-stepped-bar"><span>辅助圆大小</span><output id="rimRadiusValue" for="rimRadius" aria-hidden="true">110</output><input id="rimRadius" type="range" min="70" max="140" step="5" value="110"></label><input class="lunar-typed-value" id="rimRadiusNumber" aria-label="输入辅助圆大小" type="number" inputmode="numeric" min="70" max="140" step="5"><div class="lunar-stepped-stepper"><button type="button" data-nudge="5" aria-label="辅助圆大小增加 5">+5</button></div></div></div></section><div class="lunar-manual-tools">
+<form id="manualEntry" aria-label="手动测量高度差" hidden>
+  <div class="manual-equation"><span>Δh =</span>
+    <label><input id="manualLength" aria-label="A、B 水平间距（格数）" type="number" inputmode="decimal" placeholder="格数" min="0" step="any" required> 格</label>
+    <span>× <span id="manualCellKm"></span> km/格 × tan(</span>
+    <label><input id="manualAngle" aria-label="太阳高度角" type="number" inputmode="decimal" placeholder="高度角" min="0" max="90" step="any" required> °)</label>
+  </div>
+  <div class="manual-actions"><output id="manualResult" aria-live="polite"></output><button id="manualConfirm" type="submit" disabled>计算</button><button id="manualCancel" type="button" aria-label="关闭手动测量">×</button></div>
+</form></div><div id="lunarManualGrid" aria-hidden="true" hidden></div><canvas id="top" aria-label="月面俯视图"></canvas></section><section class="view side"><div class="lunar-stage-actions" role="group" aria-label="测量阶段操作"><button id="previousStep" type="button" aria-label="上一步" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6"/></svg></button><button id="start" class="primary lunar-primary-action" type="button" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><span>确认轮廓</span></button><button id="confirmLight" class="primary lunar-primary-action" type="button" aria-label="前往测量" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><span>前往测量</span></button><button id="manualCalculation" class="lunar-primary-action" type="button" aria-controls="manualEntry" aria-expanded="false" hidden>手动测量</button><button id="height" class="primary lunar-primary-action" type="button" hidden disabled>自动测高</button></div><canvas id="section" aria-label="环形山剖面图"></canvas></section></div>
 <section class="lunar-closeup" id="lunarCloseup" aria-label="影长测量局部放大" hidden><header>影长测量 · 局部放大<span id="closeupScale"></span></header><div class="lunar-closeup-viewport"><canvas id="closeupCanvas" aria-hidden="true"></canvas><svg id="closeupOverlay" role="img" aria-label="选取的 A、B 两点及水平影长"></svg></div><footer id="closeupCaption">当前选点的剖面细节</footer></section>
 
 
-<dialog id="lunarManualDialog" class="lunar-manual" aria-labelledby="manualTitle">
-  <header class="manual-heading">
-    <h2 id="manualTitle">高度计算器</h2>
-    <button id="manualClose" type="button" aria-label="关闭高度计算器">×</button>
-  </header>
-  <p id="manualEmpty">暂无记录。选中测量点并确认手动测量后，结果会显示在这里。</p>
-  <div id="manualRecords" class="manual-records" aria-label="手动测量记录"></div>
-  <footer class="manual-footer">
-    <p id="manualFormula">L = 手量影长 × 比例尺；Δh = L × tan(α)</p>
-    <nav class="manual-pages" aria-label="记录翻页" hidden>
-      <button id="manualPreviousPage" type="button" aria-label="上一页记录">←</button>
-      <output id="manualPage"></output>
-      <button id="manualNextPage" type="button" aria-label="下一页记录">→</button>
-    </nav>
-    <label class="manual-scale-length" for="manualScaleLength">
-      <svg id="manualScaleBar" height="16" fill="none" stroke="#f2d59a" stroke-width="2.5" aria-hidden="true"><path/></svg>
-      <span><span id="manualScaleKm"></span> km 标尺实测长度</span>
-      <input id="manualScaleLength" type="number" inputmode="decimal" min="0" step="any" placeholder="输入">
-      <span>cm</span>
-    </label>
-  </footer>
-</dialog>
+
 </main><script src="./assets/three.reference.local.js"></script><script src="./assets/reference-terrain.js"></script><script src="./src/reference-terrain.js"></script><script src="./src/rim-measurement.js?v=dc1a3b640842"></script><script src="../../shared/components/operation-tip.js"></script><script src="./src/crater-3d.js?v=153477f2d9df"></script><script src="./src/manual-calculation.js?v=6f48e7b5db9b"></script></body></html>

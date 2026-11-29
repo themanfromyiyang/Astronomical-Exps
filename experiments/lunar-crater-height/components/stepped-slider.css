@@ -31,3 +31,5 @@
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])){grid-template-columns:var(--lunar-action-height) 144px 144px}
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])) > #height{grid-column:3}
 .lunar-stage-actions > #manualCalculation[aria-expanded="true"]{background:#2b4c5e;border-color:#e4c787}
+
+.lunar-stepped-slider{grid-template-columns:auto minmax(0,1fr) auto auto}
