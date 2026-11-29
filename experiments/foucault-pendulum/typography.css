@@ -23,7 +23,8 @@ button,input,select,textarea { font-family:var(--font-ui); }
 
 .location-heading b {font-size:var(--type-body);font-weight:500}
 .location-coordinates {font-size:var(--type-body);font-weight:400}
-.precession-readout dt {font-size:var(--type-data-label);font-weight:500}
+.precession-readout dt {font-size:var(--type-body);font-weight:400}
+.precession-readout .latitude-metric dt {font-size:var(--type-data-label);font-weight:500}
 .precession-readout output {font-size:var(--type-number);font-weight:500}
 .precession-readout .metric-unit {font-size:var(--type-body);font-weight:400}
 .stage-next {font-size:var(--type-action);font-weight:600;min-height:62px}

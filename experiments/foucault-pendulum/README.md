@@ -31,6 +31,6 @@
 
 ## 地面方案评审
 
-[A 银灰罗盘](floor-review.html?variant=a) 已确认并接入默认入口，刻度数字已缩小并调为柔和的蓝灰色。[B 先贤祠镶嵌](floor-review.html?variant=b) 和 [C 简洁蓝灰](floor-review.html?variant=c) 保留为独立预览。底图由 LibTV Seedream 5.5 生成，仅合成地面，使用默认摆心和现有地面投影比例校准。刻度保留原图的近侧零点，每 5° 一个刻线、每 30° 标注一次。
+[A 银灰罗盘](floor-review.html?variant=a) 已确认并接入默认入口，刻度数字已缩小并调为柔和的蓝灰色。[B 先贤祠镶嵌](floor-review.html?variant=b) 和 [C 简洁蓝灰](floor-review.html?variant=c) 保留为独立预览。底图由 LibTV Seedream 5.5 生成，仅合成地面，使用默认摆心和现有地面投影比例校准。刻度保留原图的近侧零点，内圈每 6° 一个刻线、每 30° 标注一次。
 
 默认入口和各候选页各加载一张本地静态背景，沿用实验现有动画循环。桌面浏览器用于本批评审，白板实机和长时性能待验收。

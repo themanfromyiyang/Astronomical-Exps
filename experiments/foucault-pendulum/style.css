@@ -5,6 +5,12 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 :root:not(.developer-mode) .side-tune { display:none; }
 #stage { position:absolute;width:1600px;height:900px;left:calc((100% - var(--turn-panel-space)) / 2);top:50%;transform:translate(-50%,-50%);transform-origin:center;overflow:hidden;isolation:isolate; }
 .hall,.pendulum,.city-layer { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
+/* Keep the globe, stand, overlays and controls in the same local coordinates. */
+#stage { --globe-shift-x:-24px;--globe-lift:-64px; }
+:is(.earth-shadow,.meridian-base,.meridian-stem,.ring-contact-ao,.ball-base-ao,
+    #globe,#globeObservatory,#cityMarkers,#stage1Readout,.globe-turn) {
+  translate:var(--globe-shift-x) var(--globe-lift);
+}
 .hall { object-fit:cover; }
 .hall-screen-rim { fill:none;stroke:#afcaff;stroke-width:3;opacity:.28; }
 .skylight { mix-blend-mode:screen; }
@@ -66,8 +72,8 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 .globe-turn path { fill:currentColor;stroke:currentColor;stroke-width:var(--turn-stroke,12);stroke-linejoin:round;stroke-linecap:round; }
 .globe-turn:hover,.globe-turn:focus-visible,.globe-turn:active { filter:drop-shadow(var(--turn-shadow,0 2px 2px #06101ccc)) brightness(1.2); }
 .globe-turn:focus-visible { outline:2px solid #d5e6ff;outline-offset:3px;border-radius:12px; }
-#globeTurnLeft { left:var(--turn-left-x,67px);top:var(--turn-left-y,700px); }
-#globeTurnRight { left:var(--turn-right-x,612px);top:var(--turn-right-y,700px); }
+#globeTurnLeft { left:var(--turn-left-x,67px);top:var(--turn-left-y,496px); }
+#globeTurnRight { left:var(--turn-right-x,660px);top:var(--turn-right-y,496px); }
 .side-tune {
   position:fixed;top:0;z-index:40;box-sizing:border-box;height:100%;
   overflow:auto;padding:16px 16px 24px;background:#101826;color:#e7eef8;
@@ -169,25 +175,59 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 .location-coordinates strong { font-weight:500; }
 .city:focus-visible .hit { stroke:#dae7ff;stroke-width:1.5; }
 .hall-readouts {
-  position:absolute;left:1063.2114706973296px;bottom:48px;transform:translateX(-50%);z-index:19;
-  display:flex;align-items:center;gap:26px;width:max-content;
-  padding:18px;border:1px solid #91b9df55;border-radius:14px;background:rgba(5,17,39,.9);
-  color:#edf5ff;pointer-events:none;text-shadow:0 2px 12px #041125e6;transition:opacity .6s ease-in-out;
+  position:absolute;left:calc(124px + var(--globe-shift-x));top:672px;z-index:19;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  width:438px;padding:12px;border:1px solid #afcaff65;border-radius:20px;
+  background:rgb(23 47 72 / 68%);backdrop-filter:blur(12px);
+  box-shadow:0 8px 24px #04112540,inset 0 1px #e1f2ff22;
+  color:#edf5ff;pointer-events:none;
 }
-.hall-readouts[hidden] { display:none; }
-.precession-readout { display:flex;align-items:center;gap:26px;margin:0; }
-.precession-readout .metric { display:flex;align-items:baseline;gap:12px;white-space:nowrap; }
-.precession-readout dt { color:#d2e3f4;font-size:18px;font-weight:600;letter-spacing:.02em; }
-.precession-readout dd { position:relative;display:flex;align-items:center;gap:8px;margin:0;font-variant-numeric:tabular-nums; }
-.metric-value-group { display:inline-flex;align-items:baseline;gap:7px; }
-.precession-readout output { font-size:36px;font-weight:650;line-height:1.1; }
-.precession-readout .metric-unit { color:#fff;font-size:20px;font-weight:600;line-height:1.1; }
-.period-value .metric-unit { align-self:flex-end;margin-bottom:0; }
-.rate-value .metric-unit { align-self:baseline;margin-top:0; }
+#trailOverviewToggle {
+  position:absolute;left:12px;top:10px;width:62px;height:42px;padding:5px;
+  border:1px solid #a9c8eb80;border-radius:12px;background:#0c2038;
+  cursor:pointer;pointer-events:auto;touch-action:manipulation;
+}
+#trailOverviewToggle span {
+  display:block;width:27px;height:30px;border-radius:6px;background:#c7d9eb;
+}
+#trailOverviewToggle[aria-checked="true"] { background:#245f75;border-color:#9ae7de; }
+#trailOverviewToggle[aria-checked="true"] span { translate:22px 0;background:#b0f4e8; }
+#trailOverviewToggle:hover,#trailOverviewToggle:focus-visible { outline:2px solid #d3ecff;outline-offset:2px; }
+#stage.fp-parameter-open #trailOverviewToggle,#stage.no-background #trailOverviewToggle { visibility:hidden; }
+.hall-readouts[data-empty] { width:86px;height:64px; }
+.hall-readouts[data-empty] :is(#precessionReadout,#swingReadout) { display:none; }
+#stage.trail-overview #globeObservatory { visibility:hidden; }
+#stage.trail-overview .city.selected :is(.dot,.name,.coord) { visibility:visible; }
+.city-trail-tips { pointer-events:none; }
+.city-trail-tip rect,.city-trail-tip polygon { fill:#132f49;stroke:#83b5d3;stroke-width:1.4; }
+.city-trail-bob { fill:#fff3bc;stroke:#14253d;stroke-width:1.4; }
+.city-trail-tip path { fill:none;stroke:#91eee1;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round; }
+.precession-readout { margin:0; }
+#precessionReadout {
+  grid-area:1 / 1 / 3 / 4;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;
+}
+#swingReadout { grid-area:2 / 3;display:grid; }
+.precession-readout .metric {
+  display:grid;grid-template-rows:auto 1fr;gap:2px;padding:7px 8px;
+  border-radius:8px;background:rgb(5 23 43 / 44%);white-space:nowrap;
+}
+.precession-readout .latitude-metric {
+  grid-column:1 / -1;display:flex;align-items:baseline;justify-content:space-between;
+  gap:12px;padding:0 8px 7px 72px;border-radius:0;border-bottom:1px solid #b9d9ff55;background:none;
+}
+.latitude-metric dt::before {
+  content:"";display:inline-block;width:.42em;height:.42em;margin-right:.42em;
+  border-radius:50%;background:#c9e4fb;vertical-align:.14em;
+}
+.precession-readout dt { color:#d2e3f4; }
+.precession-readout dd { position:relative;margin:0;font-variant-numeric:tabular-nums; }
+.metric-value-group { display:inline-flex;align-items:baseline;gap:4px; }
+.latitude-metric .metric-value-group { gap:0; }
+.precession-readout output,.precession-readout .metric-unit { line-height:1.1; }
 .precession-readout small:empty { display:none; }
 .metric-delta {
-  display:grid;place-items:center;order:1;flex:none;width:30px;height:32px;border-radius:50%;
-  background:#8cc8ff18;font-size:29px;font-weight:900;line-height:1;opacity:0;
+  position:absolute;display:grid;place-items:center;right:0;bottom:100%;width:22px;height:22px;border-radius:50%;
+  background:#8cc8ff18;font-size:18px;font-weight:700;line-height:1;opacity:0;
 }
 .metric-value.is-changing { animation:metric-card-refresh .56s ease-out; }
 .metric-value.is-changing output { animation:metric-number-refresh .56s ease-out; }

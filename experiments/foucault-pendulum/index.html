@@ -6,14 +6,14 @@
   <title>傅科摆实验</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../shared/typography/typography.css">
-  <link rel="stylesheet" href="style.css?v=20261126-swing-plane">
+  <link rel="stylesheet" href="style.css?v=20261129-live-trails">
   <link rel="stylesheet" href="parameter-dialog.css">
 <link rel="stylesheet" href="../../shared/components/components.css">
-<link rel="stylesheet" href="typography.css">
+<link rel="stylesheet" href="typography.css?v=20261129-readout-panel">
 </head>
 <body>
   <main id="stage" aria-label="傅科摆实验首页">
-    <img class="hall hall-background" src="assets/stage1-hall-silver-compass.webp" alt="" draggable="false">
+    <img class="hall hall-background" src="assets/stage1-hall-inner-ticks.webp?v=6-degree" alt="" draggable="false">
     <svg class="hall hall-displays" viewBox="0 0 2048 1152" aria-hidden="true">
       <defs>
         <path id="hallScreenLeftEdge" d="M486 260Q754 303 1023 313V546L486 554Z"/>
@@ -134,9 +134,13 @@
         <span class="location-coordinates"><strong id="locationLat"></strong></span>
       </div>
     </div>
-    <div id="hallReadouts" class="hall-readouts" hidden>
+    <div id="hallReadouts" class="hall-readouts" data-empty>
+      <button id="trailOverviewToggle" type="button" role="switch" aria-checked="false"
+        aria-label="显示全部地点的摆动轨迹" title="显示全部地点的摆动轨迹">
+        <span aria-hidden="true"></span>
+      </button>
       <dl id="precessionReadout" class="precession-readout" aria-label="偏转数据" aria-live="polite" aria-busy="false">
-        <div class="metric latitude-metric"><dt>纬度</dt><dd class="metric-value"><span class="metric-value-group"><output id="observationLatitude">31.23</output><small id="observationHemisphere" class="metric-unit">°N</small></span></dd></div>
+        <div class="metric latitude-metric"><dt>当前纬度</dt><dd class="metric-value"><span class="metric-value-group"><output id="observationLatitude">31.23</output><small id="observationHemisphere" class="metric-unit">°N</small></span></dd></div>
         <div class="metric period-metric">
           <dt>偏转周期</dt>
           <dd class="metric-value period-value">
@@ -189,9 +193,9 @@
     <fieldset>
       <legend>位置</legend>
       <label>左箭头 X<input data-turn="leftX" type="range" min="-80" max="480" step="1" value="67"><output>67</output></label>
-      <label>左箭头 Y<input data-turn="leftY" type="range" min="120" max="820" step="1" value="700"><output>700</output></label>
-      <label>右箭头 X<input data-turn="rightX" type="range" min="360" max="980" step="1" value="612"><output>612</output></label>
-      <label>右箭头 Y<input data-turn="rightY" type="range" min="120" max="820" step="1" value="700"><output>700</output></label>
+      <label>左箭头 Y<input data-turn="leftY" type="range" min="120" max="820" step="1" value="496"><output>496</output></label>
+      <label>右箭头 X<input data-turn="rightX" type="range" min="360" max="980" step="1" value="660"><output>660</output></label>
+      <label>右箭头 Y<input data-turn="rightY" type="range" min="120" max="820" step="1" value="496"><output>496</output></label>
     </fieldset>
     <fieldset>
       <legend>外形</legend>
@@ -214,6 +218,6 @@
   </aside>
   <script src="../../shared/components/gesture.js"></script>
   <script src="../../shared/components/name-bubble.js"></script>
-  <script type="module" src="js/main.js?v=20261126-swing-plane"></script>
+  <script type="module" src="js/main.js?v=20261129-live-trails"></script>
 </body>
 </html>
