@@ -654,3 +654,6 @@
   block-size: 56px;
   border-radius: 50%;
 }
+.newton-rotation .rotation-turn-controls button[data-rotation-turn="right"] svg {
+  transform: scaleX(-1);
+}

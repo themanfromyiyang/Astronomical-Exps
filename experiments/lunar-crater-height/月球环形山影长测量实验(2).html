@@ -98,16 +98,16 @@ main::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;b
 <dialog id="lunarManualDialog" class="lunar-manual" aria-labelledby="manualTitle">
   <header class="manual-heading">
     <h2 id="manualTitle">高度计算器</h2>
-    <button id="manualClose" type="button" aria-label="关闭高度计算器">×</button>
+    <button id="manualClose" type="button" aria-label="关闭高度计算器"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8L13.8 12l5.6 5.6-1.8 1.8L12 13.8l-5.6 5.6-1.8-1.8L10.2 12 4.6 6.4l1.8-1.8Z"/></svg></button>
   </header>
   <p id="manualEmpty">暂无记录。选中测量点并确认手动测量后，结果会显示在这里。</p>
   <div id="manualRecords" class="manual-records" aria-label="手动测量记录"></div>
   <footer class="manual-footer">
     <p id="manualFormula">L = 手量影长 × 比例尺；Δh = L × tan(α)</p>
     <nav class="manual-pages" aria-label="记录翻页" hidden>
-      <button id="manualPreviousPage" type="button" aria-label="上一页记录">←</button>
+      <button id="manualPreviousPage" type="button" aria-label="上一页记录"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M10 4 2 12l8 8v-5.5h12v-5H10V4Z"/></svg></button>
       <output id="manualPage"></output>
-      <button id="manualNextPage" type="button" aria-label="下一页记录">→</button>
+      <button id="manualNextPage" type="button" aria-label="下一页记录"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M14 4l8 8-8 8v-5.5H2v-5h12V4Z"/></svg></button>
     </nav>
     <label class="manual-scale-length" for="manualScaleLength">
       <svg id="manualScaleBar" class="experiment-scale-mark" height="16" style="fill:none" stroke-width="2.5" aria-hidden="true"><path/></svg>
