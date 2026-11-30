@@ -23,7 +23,7 @@ export function mountMeridianSelection(scene){
    <button type="button" data-longitude-step="10" aria-label="增加 10 度">+10°</button>
    <button type="button" data-apply-meridian aria-label="确认经线">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-     <path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="m2 12 3-3 5 5 9-10 3 3-12 13Z" fill="currentColor"/>
     </svg>
    </button>
   </div>

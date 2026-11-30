@@ -208,7 +208,7 @@ export function createScene(sceneRenderer) {
   const timeCard = document.createElement('div');
   timeCard.className = 'local-time-card';
   timeCard.hidden = true;
-  timeCard.innerHTML = `<button type="button" class="calendar-card" data-axis-button="date" aria-label="日期，切换一年时间轴" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v5m8-5v5M4 11h16"/></svg><span>日期</span><output id="footerDate"></output></button><button type="button" class="calendar-card" data-axis-button="time" aria-label="当地时间，切换24小时时间轴" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>当地时间</span><output id="localSolarTime">—</output><span class="local-time-hint">未选点</span></button>`;
+  timeCard.innerHTML = `<button type="button" class="calendar-card" data-axis-button="date" aria-label="日期，切换一年时间轴" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 2h2v3h4V2h2v3h2a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h2Zm-2 9h12v2H6Z"/></svg><span>日期</span><output id="footerDate"></output></button><button type="button" class="calendar-card" data-axis-button="time" aria-label="当地时间，切换24小时时间轴" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 4h2v5l4 2-1 2-5-3Z"/></svg><span>当地时间</span><output id="localSolarTime">—</output><span class="local-time-hint">未选点</span></button>`;
   stage.append(timeCard);
   const localSolarOut = timeCard.querySelector('#localSolarTime');
   const localHint = timeCard.querySelector('.local-time-hint');

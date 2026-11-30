@@ -78,7 +78,8 @@ body .calendar-card {
 body .calendar-card svg {
   background: var(--brand-ink);
   box-shadow: none;
-  stroke: var(--brand-13);
+  fill: var(--brand-13);
+  stroke: none;
 }
 body .calendar-card output,
 body .local-time-card .calendar-card #localSolarTime { color: inherit; }
@@ -131,3 +132,10 @@ body .orbit-current-date {
   color: var(--brand-ink);
   border-color: var(--brand-60);
 }
+
+body :is(.timeline-stepper, .orbit-transport) svg {
+  fill: currentColor;
+  stroke: none;
+}
+body .stage-next svg { vertical-align: middle; }
+body .calendar-card { border-radius: 999px; }

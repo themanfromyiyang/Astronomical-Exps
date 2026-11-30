@@ -127,7 +127,6 @@ h2, h3, p { margin: 0; }
 #fire { position: absolute; right: 53px; bottom: 35px; min-width: 262px; height: 78px; font-size: 36px; font-weight: 600; }
 #fire:disabled { color: #9aabbe; background: #15243a; }
 #fire:not(:disabled) { background: var(--gold); color: #241808; border-color: #fff2be; box-shadow: 0 0 28px #ffe49340; }
-#fire span { margin-left: 14px; }
 #fire b { font-weight: inherit; }
 .comparison-layout #hero { top: 480px; }
 .comparison-layout #controls {

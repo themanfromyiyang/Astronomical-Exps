@@ -13,7 +13,7 @@ export function mountCalculation(scene){
  const host=document.createElement('div');
  host.className='meridian-measure-host earth-measure-soft';
  scene.stage.append(host);
- function mark(step,done){const row=q(`[data-step="${step}"]`);row.dataset.complete=String(done);row.querySelector('.calculation-step-check').textContent=done?'✓':'';row.querySelector('.calculation-step-check').setAttribute('aria-label',done?'已完成':'未完成');}
+ function mark(step,done){const row=q(`[data-step="${step}"]`);row.dataset.complete=String(done);row.querySelector('.calculation-step-check').innerHTML=done?'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 12 3-3 5 5 9-10 3 3-12 13Z"/></svg>':'';row.querySelector('.calculation-step-check').setAttribute('aria-label',done?'已完成':'未完成');}
  function refreshValue(element){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)element.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:646});}
  let formulaTimers=[],angleDone=false;
  function resetFormula(){

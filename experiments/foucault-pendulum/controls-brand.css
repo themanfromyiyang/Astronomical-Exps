@@ -31,7 +31,8 @@
 #paramButton { background: var(--brand-surface); filter: none; }
 #paramButton .badge-shell { fill: var(--brand-surface); stroke: var(--brand-60); }
 #paramButton .badge-ring { stroke: var(--brand-40); }
-#paramButton .badge-cable, #paramButton .badge-swing { stroke: var(--brand-13); }
+#paramButton .badge-cable { fill: var(--brand-13); stroke: none; }
+#paramButton .badge-swing { stroke: var(--brand-13); }
 #paramButton .badge-arrows { fill: var(--brand-13); }
 #paramButton:is(:hover, [aria-expanded="true"]) .badge-shell {
   fill: var(--brand);
@@ -84,3 +85,8 @@
   background: var(--brand-surface);
   color: var(--brand-13);
 }
+
+#stage .stage-next svg { vertical-align: middle; }
+.fp-parameter-dialog .fp-close { display: grid; place-items: center; }
+#trailOverviewToggle { border-radius: 999px; }
+#trailOverviewToggle span { border-radius: 50%; }

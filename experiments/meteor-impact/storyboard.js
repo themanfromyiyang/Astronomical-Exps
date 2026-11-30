@@ -134,7 +134,7 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
       else step.removeAttribute('aria-current');
       const done = index < current && (index === 0 ? Boolean(factor) : Boolean(values?.every(value => value !== null)));
       step.classList.toggle('done', done);
-      step.querySelector('b').textContent = done ? '✓' : index + 1;
+      step.querySelector('b').innerHTML = done ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 12 3-3 5 5 9-10 3 3-12 13Z"/></svg>' : index + 1;
     });
     $('#controls').hidden = stage === 'observe';
     $('#factors').hidden = stage !== 'factors';

@@ -2,9 +2,9 @@
 // convention. No dependency on another experiment's private components.
 export function mountOrbitControls(scene, current) {
   const icon=body=>`<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
-  const playIcon=icon('<path d="m9 5 7 7-7 7"/>');
-  const fastIcon=icon('<path d="m4 5 7 7-7 7m8-14 7 7-7 7"/>');
-  const pauseIcon=icon('<path d="M8 5v14M16 5v14"/>');
+  const playIcon=icon('<path d="M7 3v18l14-9Z"/>');
+  const fastIcon=icon('<path d="M2 4v16l10-8Zm11 0v16l10-8Z"/>');
+  const pauseIcon=icon('<path d="M5 4h5v16H5Zm9 0h5v16h-5Z"/>');
   const toolbar=document.createElement('div');
   toolbar.className='orbit-transport';toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','时间轴前进与暂停控制');
   toolbar.innerHTML=`<button type="button" data-orbit-play aria-label="前进一小步">${playIcon}</button><button type="button" data-orbit-fast aria-label="前进一大步">${fastIcon}</button><button type="button" data-orbit-pause aria-label="暂停公转">${pauseIcon}</button>`;
