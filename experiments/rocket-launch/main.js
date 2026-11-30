@@ -28,7 +28,14 @@ const globeCanvas=document.createElement('canvas');globeCanvas.width=400;globeCa
 let lastDt=0.016;
 const velocityNodes=new Map([[7.9,'环绕速度'],[11.2,'逃离地球'],[16.7,'逃离太阳系']]);
 const revealedVelocityNodes=new Set();
-const velScene=createVelocityScene({arrows:forceArrows,drawSpaceBackdrop:context=>sky.drawBackdrop(context),onFrame:()=>{dirty=true;},onChange:()=>syncVelocityControls(),onState(t){const el=document.getElementById('feedback');if(el.textContent!==t)el.textContent=t;}});
+const brandStyle=getComputedStyle($('#app'));
+const speedAxisColors={
+ edge:brandStyle.getPropertyValue('--brand-60').trim(),
+ surface:brandStyle.getPropertyValue('--brand-surface').trim(),
+ fill:brandStyle.getPropertyValue('--brand-40').trim(),
+ text:brandStyle.getPropertyValue('--brand-13').trim()
+};
+const velScene=createVelocityScene({speedAxisColors,arrows:forceArrows,drawSpaceBackdrop:context=>sky.drawBackdrop(context),onFrame:()=>{dirty=true;},onChange:()=>syncVelocityControls(),onState(t){const el=document.getElementById('feedback');if(el.textContent!==t)el.textContent=t;}});
 const grainTile=document.createElement('canvas');grainTile.width=grainTile.height=256;
 const grainCtx=grainTile.getContext('2d');const grainImg=new Image();
 grainImg.onload=()=>{grainCtx.drawImage(grainImg,0,0);velScene.setGrain(ctx.createPattern(grainTile,'repeat'));dirty=true;};

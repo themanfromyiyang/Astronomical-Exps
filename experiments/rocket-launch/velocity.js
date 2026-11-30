@@ -424,13 +424,21 @@ export function createVelocityScene(hooks={}){
  }
  function drawSpeedAxis(c,v){
    const {x,y,w,stroke}=SPEED_AXIS,f=(v-.5)/16.2;
-   line(c,[[x,y],[x+w,y]],'#8ea7b544',stroke);
-   line(c,[[x,y],[x+w*f,y]],'#a8c4c6',stroke);
-   for(const tick of [1,7.9,11.2,16.7]){const tx=x+w*(tick-.5)/16.2;line(c,[[tx,y-10],[tx,y+10]],ink,2);label(c,String(tick),tx-15,y+48,22,dim);}
-   const tx=x+w*f;line(c,[[tx,y-20],[tx,y+20]],warm,7);
+   const colors=hooks.speedAxisColors ?? {edge:dim,surface:'#172334',fill:cool,text:ink};
+   line(c,[[x,y],[x+w,y]],colors.edge,stroke+3);
+   line(c,[[x,y],[x+w,y]],colors.surface,stroke);
+   line(c,[[x,y],[x+w*f,y]],colors.fill,stroke);
+   for(const tick of [1,7.9,11.2,16.7]){
+    const tx=x+w*(tick-.5)/16.2;
+    line(c,[[tx,y+12],[tx,y+19]],colors.edge,2);
+    label(c,String(tick),tx-15,y+48,22,colors.text);
+   }
+   const tx=x+w*f;
+   line(c,[[tx,y-20],[tx,y+20]],colors.surface,10);
+   line(c,[[tx,y-20],[tx,y+20]],colors.text,6);
    c.save();
    c.textAlign='center';
-   label(c,String(v)+' km/s',tx,y-42,30,ink);
+   label(c,String(v)+' km/s',tx,y-42,30,colors.text);
    c.restore();
  }
 
