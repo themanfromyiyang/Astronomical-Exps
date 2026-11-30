@@ -453,7 +453,7 @@ DO NOT:
 
 - [视觉规范](VISUAL_SPEC.md)、[画风参考](REFERENCES.md)
 - [字体规范](../shared/typography/README.md)
-- [正式功能规范](../Function-Spec/FUNCTION_SPEC.md)、[待确认决策](../Function-Spec/OPEN_DECISIONS.md)
+- [各实验需求](../README.md#实验目录)
 - [公共组件政策](../docs/COMPONENT_POLICY.md)
 - [牛顿需求](../experiments/newton-telescope/REQUIREMENTS.md)、[光污染需求](../experiments/light-pollution/REQUIREMENTS.md)
 - 光污染架构（已移至仓库外历史备份）、性能专项约定（已移至仓库外历史备份）

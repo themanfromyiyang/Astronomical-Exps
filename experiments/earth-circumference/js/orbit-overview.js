@@ -56,7 +56,7 @@ export function mountOrbitOverview(scene) {
   const currentDate=document.createElement('output');
   currentDate.className='orbit-current-date';
   currentDate.textContent=`当前日期：${scene.observationDate}`;
-  section.append(currentDate);
+  scene.stage.querySelector('.orbit-viewport').append(currentDate);
   scene.stage.append(section);
 
   const current = section.querySelector('#orbitCurrent');

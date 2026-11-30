@@ -12,7 +12,7 @@ aside .panel-head h2 {font-size:var(--type-data-label);font-weight:500}
 aside label {font-size:var(--type-body);font-weight:400;line-height:1.35;margin:.8cqw 0}
 aside output {font-size:var(--type-number);font-weight:500;font-variant-numeric:tabular-nums}
 aside button,aside select {font-size:var(--type-body);font-weight:400;min-height:2.8cqw}
-.shade-choices {grid-template-columns:repeat(5,minmax(0,1fr));gap:.3cqw}
+.shade-choices {grid-template-columns:repeat(4,minmax(0,1fr));gap:.3cqw}
 .shade-choices button {font-size:var(--type-body);padding:.3cqw .1cqw;line-height:1.3}
 .panel-foot,.masthead small {font-size:var(--type-help);font-weight:300}
 aside .detail-button {font-size:var(--type-action);font-weight:600;min-height:3.4cqw}
@@ -95,7 +95,7 @@ aside .panel-head{padding-bottom:.3cqw;border-color:#c3b9e4}
 aside .panel-head h2,aside output,aside label,aside select{color:var(--scheme-ink)}
 aside button,aside select{color:var(--scheme-ink);background:#ded8fa;border:1px solid #b5a8e5;border-radius:.67cqw}
 aside button:hover,aside select:hover{background:#cfc5f5;color:var(--scheme-ink)}
-aside button[aria-pressed=true],aside button[aria-selected=true],aside button.is-selected,aside .lighting-step-bar input:checked+span{background:var(--scheme-warm);color:var(--scheme-ink);border-color:#d28682;font-weight:650}
+aside button[aria-pressed=true],aside button[aria-selected=true],aside button.is-selected,aside .lighting-step-bar input:checked+span{background:linear-gradient(145deg,#ffe0b8,#f7a797);color:var(--scheme-ink);border-color:#d28682;font-weight:650}
 aside .lighting-step-bar{background:#e2dbf9;border-color:#b3a5dc}
 aside .lighting-step-bar label+label{border-color:#c2b5e5}
 aside .lighting-step-bar label:hover span{background:#d5c9fa;color:var(--scheme-ink)}
@@ -115,13 +115,13 @@ aside #detail:hover{background:#443b82}
 #global-dimming-panel .lighting-step-bar label:nth-child(3){flex:1.28}
 #global-dimming-panel .lighting-step-bar label+label{border:0}
 #global-dimming-panel .lighting-step-bar span{color:#f5f2ff;background:#a6a3ff1a;margin:.08cqw;border-radius:999px;min-height:max(3.2cqw,29px)}
-#global-dimming-panel .lighting-step-bar input:checked+span{color:#332d76;background:var(--scheme-warm);font-weight:650}
+#global-dimming-panel .lighting-step-bar input:checked+span{color:#332d76;background:linear-gradient(145deg,#ffe0b8,#f7a797);font-weight:650}
 
 aside input[type=range]{background:linear-gradient(to right,#685ab2 var(--fill,50%),#cfc4ed var(--fill,50%));accent-color:#685ab2}
 aside input[type=range]::-webkit-slider-thumb{background:#ffdec1;border-color:#685ab2}
 aside .shade-choices button:hover{background:#d5c9fa;border-color:#a591da}
-aside .shade-choices button[aria-pressed=true]{background:var(--scheme-warm);border-color:#d28682;color:var(--scheme-ink)}
-aside .lighting-step-bar label:hover input:checked+span{background:var(--scheme-warm);color:var(--scheme-ink)}
+aside .shade-choices button[aria-pressed=true]{background:linear-gradient(145deg,#ffe0b8,#f7a797);border-color:#d28682;color:var(--scheme-ink)}
+aside .lighting-step-bar label:hover input:checked+span{background:linear-gradient(145deg,#ffe0b8,#f7a797);color:var(--scheme-ink)}
 
 aside .lighting-step-bar,#global-dimming-panel .lighting-step-bar{padding:.22cqw;gap:.16cqw;overflow:hidden;isolation:isolate}
 aside .lighting-step-bar label,#global-dimming-panel .lighting-step-bar label{border:0;margin:0;isolation:isolate}
@@ -139,14 +139,13 @@ aside .shade-choices .ui-icon{color:#332d76}
 aside .lighting-steps{margin:0}
 aside .lighting-steps+.lighting-steps,aside .object-controls > * + *{margin-top:.75cqw}
 aside .lighting-steps legend{padding:0;margin:0 0 .36cqw;line-height:1.35}
-aside .lighting-step-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.22cqw;padding:.26cqw}
+aside .lighting-step-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.22cqw;padding:.26cqw}
 aside .lighting-step-bar label,aside .lighting-step-bar label+label{border:0;min-width:0;margin:0;line-height:1.25}
 aside .lighting-step-bar span{min-height:max(2.6cqw,28px);padding:0;border:0;background:transparent}
 aside .lighting-step-bar label:hover span{background:transparent;color:var(--scheme-ink)}
-aside .lighting-step-bar:hover input:checked+span,aside .lighting-step-bar input:checked+span{background:var(--scheme-warm);color:var(--scheme-ink)}
+aside .lighting-step-bar:hover input:checked+span,aside .lighting-step-bar input:checked+span{background:linear-gradient(145deg,#ffe0b8,#f7a797);color:var(--scheme-ink)}
 aside .lighting-step-bar input:focus-visible+span{outline:2px solid #6854bf;outline-offset:-3px}
 
-aside #distant-lighting-steps .lighting-step-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 .editing-markers aside .panel-head{cursor:grab;touch-action:none;user-select:none}.editing-markers aside .panel-head:active{cursor:grabbing}
 

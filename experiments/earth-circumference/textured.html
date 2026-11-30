@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../shared/typography/typography.css">
 <link rel="stylesheet" href="css/globe-textured.css?v=observation-controls">
-<link rel="stylesheet" href="css/observatory.css?v=inline-formula">
+<link rel="stylesheet" href="css/observatory.css?v=viewport-sunlight">
 <link rel="stylesheet" href="../../shared/components/operation-tip.css">
 <link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="./components/earth-stage-actions.css">
@@ -17,8 +17,8 @@
 
   <header class="experiment-heading"><h1>地球周长实验</h1></header>
 
-  <div class="orbit-viewport" aria-hidden="true">
-    <svg class="orbit-starfield" id="starfield" viewBox="0 0 1600 900"></svg>
+  <div class="orbit-viewport">
+    <svg class="orbit-starfield" id="starfield" viewBox="0 0 1600 900" aria-hidden="true"></svg>
   </div>
 
   <!-- 中央地球：纹理 + 晨昏线 + 大气边缘 -->
@@ -130,7 +130,7 @@
 <script src="../../shared/components/operation-tip.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../../shared/components/optical-beam.js"></script>
-<script type="module" src="js/globe-textured.js?v=inline-formula"></script>
+<script type="module" src="js/globe-textured.js?v=stronger-sunlight"></script>
 
 </body>
 </html>

@@ -29,6 +29,8 @@ if registrationFile.exists():
             else:x=line['xPerY']*y+line['intercept']
         anchors[name]=[round(x,9),round(y,9)]
 for fixture in layout['wholeFixtures']:
+    if any(fixture['id'] in layout.get(key, {}) for key in ('previousFixtureGround', 'alignmentPreviousGround')):
+        anchors[fixture['id']]=fixture['ground']
     fixture['ground']=anchors[fixture['id']]
     fixture['rect']=rect(*fixture['ground']);fixture['sourceScale']=fixture['rect'][3]/REFERENCE_RECT
 layout['registrationEvidence']='tiled/scene-layout.tmj; tiled/roadside-registration.json; tooling/normalize-fixture-scale.py; tests/verify-fixture-scale.cjs'

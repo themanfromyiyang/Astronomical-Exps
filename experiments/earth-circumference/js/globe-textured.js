@@ -1,7 +1,7 @@
 /* 入口 B：纹理 / 夜面版（textured.html）。交互与白底版完全共用 globe-core.js。 */
 
 import { createScene } from './globe-core.js';
-import { mountEarthSunlight } from '../components/earth-sunlight.js?v=globe-occlusion';
+import { mountEarthSunlight } from '../components/earth-sunlight.js?v=stronger-sunlight';
 import { createGlobeShaderRenderer } from '../../../shared/components/globe-shader-renderer/index.js';
 
 const renderer = createGlobeShaderRenderer({
@@ -125,7 +125,7 @@ window.addEventListener('globe-frame', paintMeasure);
 window.addEventListener('globe-mode-change', paintMeasure);
 import { mountObservation } from './observation.js?v=globe-observation-scale';
 mountObservation(scene);
-import { mountAngleGuide } from './angle-guide.js';
+import { mountAngleGuide } from './angle-guide.js?v=viewport-sunlight';
 mountAngleGuide(scene);
 import { mountLineStyles } from './line-styles.js';
 mountLineStyles(scene);
@@ -139,7 +139,7 @@ mountBackdrop(scene.stage);
 
 import { mountStageProgress } from './stage-progress.js';
 mountStageProgress(scene);
-import { mountOrbitOverview } from './orbit-overview.js';
+import { mountOrbitOverview } from './orbit-overview.js?v=viewport-sunlight';
 mountOrbitOverview(scene);
 // Date is fixed to today.
 import { mountViewMode } from './view-mode.js';

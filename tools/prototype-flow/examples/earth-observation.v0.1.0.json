@@ -39,7 +39,7 @@
     }
   ],
   "uncertainties": [
-    "科学参数、单位、误差与特殊角度处理参照 Function-Spec/OPEN_DECISIONS.md，不能从本样例推断已确认。",
+    "科学参数、单位、误差与特殊角度处理参照 experiments/earth-circumference/REQUIREMENTS.md，不能从本样例推断已确认。",
     "ON_DRAG 只表示离散状态跳转，不是真实进度拖动。",
     "场景均为文字灰度占位，需在 Figma 视觉审查中决定下一版细节。"
   ],

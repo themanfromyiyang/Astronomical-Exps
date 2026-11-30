@@ -13,7 +13,7 @@
 | [视觉规范](../../Visual-Spec/VISUAL_SPEC.md)，展示约定及第 4 节 | 反馈简短稳定，不因反馈移动操作目标；状态过渡建议 150–200ms，支持减少动态效果 | 提供原则，没有镜座与托盘切换的分层、先后顺序和缓动参数 |
 | [实现基线](../../Visual-Spec/IMPLEMENTATION_BASELINE.md)，尚未统一部分 | 150–200ms 为建议，已有 250ms 等差异 | 不能把建议当作已实现的统一动画令牌 |
 | [正式阶段转场](js/workbench-transition.js) | 光路 / 控制台淡出 180ms；设备淡出并下移 38px，340ms、逐件延迟 65ms；组装台入场 540ms；托盘再入场 220ms。入场缓动 `cubic-bezier(.22,.7,.25,1)` | 从“认识镜片”到“组装”的较大场景变化，可参考缓动和减少动态效果处理；不宜照搬总时长到托盘翻页 |
-| 历史 `archive/generated-resources/Stage1-Transition-Preview-20261013/transition.js` | 同类阶段转场演示，先退光路、再退设备、再出组装台 | 属于历史资源，未作为本页运行依赖，也不是已统一的托盘翻页标准 |
+| 仓库外历史归档 `archive/generated-resources/Stage1-Transition-Preview-20261013/transition.js` | 同类阶段转场演示，先退光路、再退设备、再出组装台 | 属于历史资源，未作为本页运行依赖，也不是已统一的托盘翻页标准 |
 | [接入前的托盘翻页](js/table-specimens.js)，`showPage()` | 同步改变 `trayPage` / dataset、隐藏旧托盘、显示新托盘；镜座与光路由状态同步立即替换 | 原先“瞬间切换”的直接原因：切换前后没有退出 / 进入阶段 |
 
 结论：有通用方向和阶段转场先例，**此前没有统一且已实现的托盘切换规范**。以下三版补齐本场景的具体规则。

@@ -44,7 +44,7 @@
   }
 
   function render() {
-    document.body.dataset.layoutTheme = state.theme;
+    document.body.dataset.brandTheme = state.theme;
     stage.dataset.topMode = state.topMode;
     stage.dataset.guides = String(state.guides);
     progress.hidden = state.topMode !== "progress";
