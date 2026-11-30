@@ -1,4 +1,4 @@
-﻿/* Classroom UI, scaled with the existing night-scene design frame. */
+/* Classroom UI, scaled with the existing night-scene design frame. */
 .layout {
   --control-line: var(--brand-60);
   --control-tray: color-mix(in srgb, var(--brand-surface) 80%, var(--brand-ink));
@@ -29,6 +29,7 @@
 .layout .marker,
 .layout .marker:is(:hover, [aria-pressed=true]) { color: var(--brand-13); }
 .layout .marker::before {
+  border-radius: 50%;
   background: var(--brand-surface);
   border-color: var(--brand-60);
 }
@@ -120,5 +121,4 @@
 .layout aside #close-panel {
   border: 1px solid var(--control-line);
 }
-.layout aside #close-panel img { filter: brightness(0) invert(.92); }
-.layout aside #close-panel:hover img { filter: none; }
+.layout .marker .completion .ui-icon { width: 78%; height: 78%; }
