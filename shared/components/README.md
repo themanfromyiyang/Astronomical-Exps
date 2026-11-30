@@ -4,6 +4,8 @@
 
 | 组件 | 脚本 / 样式 | 用途 |
 | --- | --- | --- |
+| BrandThemes / BrandControls | [brand-themes.css](brand-themes.css) / [brand-controls.css](brand-controls.css) | 两套品牌色 token 与主次操作、阶段 Stepper、数量选择器、分段选择、面板、对话框、提示的公共皮肤 |
+| Compact UI | [compact-ui.css](compact-ui.css) | 提示、Toast、行内数值、圆形图标按钮与比例尺的表面 |
 | ExperimentLayout | [experiment-layout.css](experiment-layout.css) | 页面安全区、左上标题、右上状态槽和右下主次操作；纯布局，不管理主题与业务 |
 | ExperimentProgress | [experiment-progress.js](experiment-progress.js) / experiment-progress.css | 折叠任务清单与阶段导航 |
 | OperationTip | [operation-tip.js](operation-tip.js) / operation-tip.css | 顶部展开式操作提示 |
@@ -15,6 +17,46 @@
 | OpticalBeam | [optical-beam.js](optical-beam.js) | Three.js 光路线条柔光与透明度 |
 | MeasureMode | [measure-mode/measure-mode.js](measure-mode/measure-mode.js) / measure-mode.css + skins/*.css | 画面内取点测量：扫描、起终点、虚线确认、描线与长度读数 |
 | SceneRotationControl | [scene-rotation-control.js](scene-rotation-control.js) / scene-rotation-control.css | 场景三维物体的左转／右转或上抬／下探按钮与平滑角度请求 |
+
+## 品牌控件（BrandThemes / BrandControls）
+
+两套品牌色由 [brand-themes.css](brand-themes.css) 提供，控件皮肤由 [brand-controls.css](brand-controls.css) 提供。宿主在页面根节点设置 `data-brand-theme="data"`（Data 08 蓝青）或 `data-brand-theme="analysis"`（Analysis 05 紫），即可让子树的控件和 Compact UI 一起换色。
+
+- 当前分配：Data 08 = 环形山、地球周长、日月食、火箭；Analysis 05 = 牛顿望远镜、陨石坑、傅科摆、光污染。
+- 科学语义色（光路、完成、警告、可放置目标、焦点）不随主题改义；控件表面、描边、文字、主次操作必须取自主题 token。
+- 几何随 `--brand-unit` 缩放，默认继承 `--type-unit`。1600×900 逻辑舞台的页面设为 1.2px 即可对齐 1920×1080 设计基准。
+- 只覆盖二维控件，不改变场景、模型和交互逻辑。
+
+```html
+<link rel="stylesheet" href="../../shared/typography/typography.css">
+<link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
+<link rel="stylesheet" href="../../shared/components/compact-ui.css">
+
+<main data-brand-theme="data">
+  <button class="brand-action brand-action--secondary">重置</button>
+  <button class="brand-action brand-action--primary">
+    <svg class="brand-action__icon" aria-hidden="true">…</svg>开始观测
+  </button>
+  <ol class="brand-stepper">
+    <li aria-current="step"><b>1</b>选择光照</li>
+    <li><b>2</b>框出轮廓</li>
+  </ol>
+  <div class="brand-quantity-group">
+    <button class="brand-action brand-action--icon-only" aria-label="减少">−1°</button>
+    <label class="brand-quantity" style="--fill:43%">
+      <span class="brand-quantity-face"><span class="brand-quantity-caption">太阳高度角</span><output>35°</output></span>
+      <span class="brand-quantity-face brand-quantity-fill" aria-hidden="true">…</span>
+      <input type="range" min="35" max="70" value="35" aria-label="太阳高度角">
+    </label>
+    <button class="brand-action brand-action--icon-only brand-action--primary" aria-label="增加">+1°</button>
+  </div>
+</main>
+```
+
+类名一览：`brand-action`（`--primary` / `--secondary` / `--quiet` / `--icon-only`）、`brand-stepper`、`brand-quantity` + `brand-quantity-group`、`brand-step-bar` + `brand-step-segment`、`brand-panel`、`brand-dialog`、`brand-tip`。样张见 [ui-controls-demo](../../experiments/ui-controls-demo/index.html#compact-components)。
+
+实验若保留自己的类名，也可以只消费 token（`--brand-surface`、`--brand-on`、`--brand-edge`、`--brand-highlight`、`--brand-ink`、`--brand-focus`），不强制改 DOM；牛顿望远镜的 `css/brand-skin.css` 就是这种接法。
 
 ## ExperimentLayout 页面框架
 

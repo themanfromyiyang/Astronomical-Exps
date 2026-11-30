@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>环形山高度测量实验</title>
 <link rel="stylesheet" href="../../shared/typography/typography.css">
+<link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
 <link rel="stylesheet" href="./src/manual-calculation.css">
 <style>
 *{box-sizing:border-box}
@@ -18,26 +20,25 @@ header small{display:none}
 .control input{grid-column:1/-1;grid-row:2;width:100%}
 .control output{grid-column:2;grid-row:1}
 .control span{font-size:14px;font-weight:500;color:#d5dfeb}
-input[type=range]{height:44px;margin:0;accent-color:#e4c997;cursor:pointer;touch-action:none}
-output{font-family:var(--font-ui);display:inline-block;min-width:37px;text-align:right;color:#f4dfb6;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
-button{min-height:46px;min-width:92px;padding:10px 12px;border:1px solid #647e8a;border-radius:9px;background:#1c3441;color:#e8e8df;font-family:var(--font-ui);font-size:15px;font-weight:500;line-height:1.3;cursor:pointer;transition:background-color .18s,border-color .18s}
-button:hover,button.active{background:#38515b;border-color:#e5c991}
-button.primary,button.primary:hover,button.primary.active{background:#e3cc9c;border-color:#e3cc9c;color:#182936}
-button:focus-visible,input[type=range]:focus-visible{outline:3px solid #8ad9ff;outline-offset:3px}
+input[type=range]{height:44px;margin:0;accent-color:var(--brand-60);cursor:pointer;touch-action:none}
+output{font-family:var(--font-ui);display:inline-block;min-width:37px;text-align:right;color:var(--brand-13);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+button{min-height:46px;min-width:92px;padding:10px 12px;border:1px solid var(--brand-60);border-radius:9px;background:var(--brand-surface);color:var(--brand-13);font-family:var(--font-ui);font-size:15px;font-weight:500;line-height:1.3;cursor:pointer;transition:background-color .18s,border-color .18s}
+button:hover,button.active{background:var(--brand-hover);border-color:var(--brand-13)}
+button.primary,button.primary:hover,button.primary.active{background:var(--brand-highlight);border-color:var(--brand-60);color:var(--brand-ink)}
+button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--brand-focus);outline-offset:3px}
 button:disabled{opacity:.55;cursor:not-allowed}
 .measurement-steps{position:absolute;right:48px;top:28px;display:flex;gap:10px;pointer-events:auto;margin:0;padding:0;list-style:none}
-.lunar-solar-altitude{position:absolute;isolation:isolate;right:48px;top:88px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;color:#e8eef0;font-size:var(--type-data-label);line-height:1.3}
-.lunar-solar-altitude::before{content:"";position:absolute;inset:-24px -48px -26px -72px;z-index:-1;background:radial-gradient(ellipse at 78% 42%,#05091299,transparent 72%)}
-.lunar-solar-altitude span{color:#fff0c9;font-size:var(--type-number);font-weight:500;font-variant-numeric:tabular-nums;text-shadow:0 0 6px #ffdfa87a,0 0 16px #ffc8753d}
+.lunar-solar-altitude{position:absolute;right:44px;top:86px;display:flex;align-items:baseline;gap:8px;padding:0;color:var(--brand-on);font-size:15px;line-height:1.3;text-shadow:0 1px 4px #050b14}
+.lunar-solar-altitude span{color:var(--brand-13);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .step-entry-note { position:absolute;right:0;top:100%;width:max-content;max-width:470px;font-size:17px;z-index:1; }
 .step-entry-note[hidden] { display:none; }
 header > .step-entry-note { top:80px;right:48px; }
 
 .step-guide{position:static;color:#d8e2e8}
-.step-guide h2{font-size:18px;font-weight:500;margin:0 0 7px;color:#eddab4}.step-guide p{font-size:14px;line-height:1.65;margin:5px 0;max-width:560px}.step-guide button{pointer-events:auto;margin-top:10px;min-width:120px}.step-guide .step-action{display:flex;align-items:center;justify-content:space-between;gap:18px}.step-guide .step-action p{max-width:460px}.step-guide .step-action button{flex-shrink:0;margin-top:0}.step-guide [hidden],[hidden]{display:none!important}
+.step-guide h2{font-size:18px;font-weight:500;margin:0 0 7px;color:var(--brand-13)}.step-guide p{font-size:14px;line-height:1.65;margin:5px 0;max-width:560px}.step-guide button{pointer-events:auto;margin-top:10px;min-width:120px}.step-guide .step-action{display:flex;align-items:center;justify-content:space-between;gap:18px}.step-guide .step-action p{max-width:460px}.step-guide .step-action button{flex-shrink:0;margin-top:0}.step-guide [hidden],[hidden]{display:none!important}
 .step-guide .completed-note{color:#a7c7bc}.step-guide #status{font-size:13px;color:#b1c8d2;margin:5px 0}
-#clear{background:#1b303e;border-color:#526b79;color:#a5b6bf}
-#clear:hover{background:#2d434b;border-color:#597078;color:#f2e1bd}
+#clear{background:var(--brand-surface);border-color:var(--brand-60);color:var(--brand-on)}
+#clear:hover{background:var(--brand-hover);border-color:var(--brand-13);color:var(--brand-13)}
 .views{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;min-height:0}
 .view{position:relative;min-width:0;min-height:0;background:#0b0e14}
 .view.top{order:1;border:0;--scope-radius:320px;background:#030507}
@@ -50,25 +51,25 @@ main::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;b
 .view.side::before{content:"";position:absolute;z-index:0;top:0;left:0;right:0;height:360px;pointer-events:none;background:url('./风格化月面参考/图片节点 5.png') right top / auto 1000px no-repeat;mask-image:linear-gradient(#000 0%,#000 65%,transparent 100%)}
 .view.side::before{height:100%;background-image:url('./风格化月面参考/宇宙背景.png');background-position:left top;background-size:100% auto;background-repeat:no-repeat;mask-image:none}
 .view canvas{position:relative;z-index:1;width:100%;height:100%;display:block;touch-action:none}
-.result{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;font-size:16px;font-variant-numeric:tabular-nums;margin-top:12px;padding-top:12px;border-top:1px solid #506571}
-.lunar-closeup{position:absolute;right:48px;bottom:310px;z-index:5;width:390px;height:300px;padding:12px 16px;border:1px solid #58717b;border-radius:16px;background:#152735;box-sizing:border-box}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;font-size:16px;font-variant-numeric:tabular-nums;margin-top:12px;padding-top:12px;border-top:1px solid var(--brand-40)}
+.lunar-closeup{position:absolute;right:48px;bottom:310px;z-index:5;width:390px;height:300px;padding:12px 16px;border:1px solid var(--brand-60);border-radius:16px;background:var(--brand-surface);box-sizing:border-box}
 .lunar-closeup[hidden]{display:none}
-.lunar-closeup header{position:static;display:flex;justify-content:space-between;align-items:center;height:30px;color:#f2e1bd;font-size:15px;letter-spacing:1px}
-.lunar-closeup header span{font-size:12px;letter-spacing:0;color:#a5b6bf}
-.lunar-closeup-viewport{position:relative;height:226px;overflow:hidden;border-radius:12px;background:linear-gradient(#172d40,#35434a)}
+.lunar-closeup header{position:static;display:flex;justify-content:space-between;align-items:center;height:30px;color:var(--brand-13);font-size:15px;letter-spacing:1px}
+.lunar-closeup header span{font-size:12px;letter-spacing:0;color:var(--brand-40)}
+.lunar-closeup-viewport{position:relative;height:226px;overflow:hidden;border-radius:12px;background:linear-gradient(color-mix(in srgb,var(--brand-surface) 70%,#000),color-mix(in srgb,var(--brand-surface) 40%,var(--brand-60)))}
 .lunar-closeup-viewport canvas,.lunar-closeup-viewport svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lunar-closeup footer{margin-top:5px;font-size:12px;color:#a5b6bf;line-height:1.4}
-.result strong{color:#e5c991;font-size:24px;font-weight:600}
-.result span{color:#d0dce8}
+.lunar-closeup footer{margin-top:5px;font-size:12px;color:var(--brand-40);line-height:1.4}
+.result strong{color:var(--brand-13);font-size:24px;font-weight:600}
+.result span{color:var(--brand-on)}
 #formula{grid-column:1/-1;font-size:14px}
 #formula:empty{display:none}
 .rim-candidate:hover .rim-dot,.rim-candidate[data-selected="true"] .rim-dot,.rim-candidate:focus .rim-dot{fill:#ffffff}
 .rim-candidate:focus{outline:none;filter:drop-shadow(0 0 4px #fff1bf)}
 
-.lunar-panel{position:absolute;z-index:6;padding:16px 20px;border:1px solid #526b79;border-radius:14px;background:#112430f5;box-shadow:0 8px 24px #0004;color:#d8e2e8}
+.lunar-panel{position:absolute;z-index:6;padding:16px 20px;border:1px solid var(--brand-60);border-radius:14px;background:color-mix(in srgb,var(--brand-surface) 96%,transparent);box-shadow:var(--brand-shadow);color:var(--brand-on)}
 .lunar-rim-panel{left:80px;bottom:44px;width:640px;padding:10px}
 .lunar-rim-panel #pickInstruction{display:none}
-.lunar-rim-panel h2{font-size:18px;font-weight:500;color:#eddab4;margin:0 0 4px}
+.lunar-rim-panel h2{font-size:18px;font-weight:500;color:var(--brand-13);margin:0 0 4px}
 .lunar-rim-panel .step-guide p{max-width:none;margin:4px 0}
 .lunar-rim-controls{display:flex;align-items:center;gap:16px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
@@ -78,7 +79,7 @@ main::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;b
 <link rel="stylesheet" href="../../shared/components/compact-ui.css">
 <link rel="stylesheet" href="components/stepped-slider.css">
 </head>
-<body><main>
+<body><main data-brand-theme="data">
 <header><div class="heading"><h1>环形山高度测量实验</h1><small>三维地形与几何测量演示</small></div><ol class="measurement-steps" aria-label="测量进度"><li data-step="light" class="active" aria-current="step"><b>1</b><span class="step-name">选择光照</span></li><li data-step="start"><b>2</b><span class="step-name">框出轮廓</span></li><li data-step="measure"><b>3</b><span class="step-name">标定测量点</span></li><li data-step="height"><b>4</b><span class="step-name">计算高度差</span></li></ol><div class="lunar-solar-altitude">太阳高度角 <span id="solarAltitudeReadout">35°</span></div></header>
 <div class="views"><section class="view top"><section class="lunar-panel" id="lightPanel" aria-label="光照设置"><div class="lunar-stepped-slider"><div class="lunar-stepped-stepper"><button type="button" data-nudge="-5" data-speed="coarse" aria-label="太阳高度角减少 5 度">−5°</button><button type="button" data-nudge="-1" aria-label="太阳高度角减少 1 度">−1°</button></div><label class="lunar-stepped-bar"><span class="lunar-slider-caption"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg><span>太阳高度角</span></span><output id="angleValue" for="angle" aria-hidden="true">35°</output><input id="angle" type="range" min="35" max="70" step="1" value="35"></label><div class="lunar-stepped-stepper"><button type="button" data-nudge="1" aria-label="太阳高度角增加 1 度">+1°</button><button type="button" data-nudge="5" data-speed="coarse" aria-label="太阳高度角增加 5 度">+5°</button></div></div></section><section class="lunar-panel lunar-rim-panel" id="rimPanel" aria-label="轮廓与选点" hidden><div class="lunar-rim-controls"><div class="lunar-stepped-slider"><div class="lunar-stepped-stepper"><button type="button" data-nudge="-5" aria-label="辅助圆大小减少 5">−5</button></div><label class="lunar-stepped-bar"><span class="lunar-slider-caption"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32L167.6,99.71h0l-37.71,37.71-23.95,23.95a40,40,0,0,0,62-35.67,8,8,0,1,1,16-.9,56,56,0,0,1-95.5,42.79h0a56,56,0,0,1,73.13-84.43L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg><span>辅助圆大小</span></span><output id="rimRadiusValue" for="rimRadius" aria-hidden="true">110</output><input id="rimRadius" type="range" min="70" max="140" step="5" value="110"></label><div class="lunar-stepped-stepper"><button type="button" data-nudge="5" aria-label="辅助圆大小增加 5">+5</button></div></div></div></section><div class="lunar-manual-tools">
 <button id="manualHistory" type="button" aria-haspopup="dialog" aria-label="打开实验记录" title="实验记录" hidden class="experiment-compact-icon"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM88,200a12,12,0,1,1,12-12A12,12,0,0,1,88,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,88,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,128,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,168,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,168,160Zm16-56a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z"/></svg></button>

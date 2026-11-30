@@ -1,0 +1,373 @@
+/* Shared skins for the branded 2D control families.
+ *
+ * Load after brand-themes.css (and, for compact notices/fields, compact-ui.css).
+ * Every control reads its palette from the nearest [data-brand-theme] host, so an
+ * experiment opts in by setting data-brand-theme="data" or "analysis" on a page
+ * wrapper and adding the class names below. Scene/3D rendering is out of scope.
+ *
+ * Geometry scales with --brand-unit. Hosts on a 1600x900 logical stage set
+ * --brand-unit to 1.2px (or rely on their typography --type-unit) so the same
+ * markup matches the 1920x1080 design baseline.
+ */
+
+/* ---- Action buttons (page primary / secondary / quiet, icon or label) ---- */
+.brand-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--brand-unit));
+  block-size: calc(64 * var(--brand-unit));
+  min-inline-size: calc(128 * var(--brand-unit));
+  padding-inline: calc(22 * var(--brand-unit));
+  border: calc(2 * var(--brand-unit)) solid var(--brand-edge);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: var(--type-body, calc(24 * var(--brand-unit)));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.brand-action--primary {
+  min-inline-size: calc(192 * var(--brand-unit));
+  border-color: var(--brand-edge);
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+
+.brand-action--secondary {
+  background: var(--brand-surface);
+  color: var(--brand-on);
+}
+
+.brand-action--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--brand-on);
+}
+
+.brand-action:not(:disabled):hover {
+  background: var(--brand-hover);
+  color: var(--brand-on);
+}
+
+.brand-action--primary:not(:disabled):hover {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  filter: brightness(1.06);
+}
+
+.brand-action:disabled {
+  opacity: var(--brand-disabled-opacity);
+  cursor: default;
+}
+
+.brand-action:focus-visible {
+  outline: calc(2 * var(--brand-unit)) solid var(--brand-focus);
+  outline-offset: calc(3 * var(--brand-unit));
+}
+
+.brand-action__icon {
+  flex: none;
+  inline-size: calc(24 * var(--brand-unit));
+  block-size: calc(24 * var(--brand-unit));
+}
+
+.brand-action--icon-only {
+  min-inline-size: calc(64 * var(--brand-unit));
+  inline-size: calc(64 * var(--brand-unit));
+  padding-inline: 0;
+  gap: 0;
+}
+
+.brand-action--icon-only .brand-action__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Stage stepper (horizontal task progress) ---- */
+.brand-stepper {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--brand-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--brand-on);
+  font: 600 var(--type-body, calc(24 * var(--brand-unit))) / 1.2 var(--font-ui, system-ui, sans-serif);
+  white-space: nowrap;
+}
+
+.brand-stepper > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--brand-unit));
+  min-block-size: calc(54 * var(--brand-unit));
+  padding: calc(6 * var(--brand-unit)) calc(11 * var(--brand-unit)) calc(6 * var(--brand-unit)) calc(7 * var(--brand-unit));
+  border-radius: 999px;
+}
+
+.brand-stepper > li + li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-20 * var(--brand-unit));
+  width: calc(16 * var(--brand-unit));
+  border-top: calc(2 * var(--brand-unit)) dashed var(--brand-40);
+}
+
+.brand-stepper b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: calc(40 * var(--brand-unit));
+  block-size: calc(40 * var(--brand-unit));
+  border-radius: 50%;
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-stepper [aria-current="step"] {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+
+.brand-stepper [aria-current="step"] b {
+  background: var(--brand-surface);
+  color: var(--brand-on);
+}
+
+.brand-stepper--done b {
+  font-size: 0;
+}
+
+.brand-stepper--done b::before {
+  content: "✓";
+  font-size: var(--type-body, calc(24 * var(--brand-unit)));
+}
+
+/* ---- Quantity selector: fill bar with two coarse and two fine nudges ---- */
+.brand-quantity-group {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--brand-unit));
+}
+
+.brand-quantity-group > .brand-action--icon-only {
+  inline-size: calc(56 * var(--brand-unit));
+  block-size: calc(56 * var(--brand-unit));
+  min-inline-size: calc(56 * var(--brand-unit));
+  font-size: calc(19 * var(--brand-unit));
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-quantity {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  min-inline-size: calc(320 * var(--brand-unit));
+  block-size: calc(56 * var(--brand-unit));
+  padding: 0;
+  border: calc(2 * var(--brand-unit)) solid var(--brand-edge);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  font: 600 var(--type-body, calc(24 * var(--brand-unit))) / 1.2 var(--font-ui, system-ui, sans-serif);
+}
+
+.brand-quantity-face {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(12 * var(--brand-unit));
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0 calc(18 * var(--brand-unit));
+  white-space: nowrap;
+}
+
+.brand-quantity-caption {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--brand-unit));
+}
+
+.brand-quantity-caption svg {
+  flex: none;
+  inline-size: calc(24 * var(--brand-unit));
+  block-size: calc(24 * var(--brand-unit));
+}
+
+.brand-quantity-fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--fill, 0%)) 0 0 round 999px);
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  pointer-events: none;
+}
+
+.brand-quantity > input[type="range"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.brand-quantity:focus-within {
+  outline: calc(2 * var(--brand-unit)) solid var(--brand-focus);
+  outline-offset: calc(3 * var(--brand-unit));
+}
+
+.brand-quantity:has(input:disabled) {
+  opacity: var(--brand-disabled-opacity);
+}
+
+/* ---- Discrete step bar (3-6 equal segments, native radio group) ---- */
+.brand-step-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--steps, 3), minmax(0, 1fr));
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  border: calc(2 * var(--brand-unit)) solid var(--brand-edge);
+  border-radius: calc(12 * var(--brand-unit));
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  font: 600 var(--type-body, calc(24 * var(--brand-unit))) / 1.2 var(--font-ui, system-ui, sans-serif);
+}
+
+.brand-step-segment {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: calc(56 * var(--brand-unit));
+  padding-inline: calc(8 * var(--brand-unit));
+  border-inline-end: calc(1 * var(--brand-unit)) solid var(--brand-40);
+  border-radius: calc(10 * var(--brand-unit));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.brand-step-segment:last-child {
+  border-inline-end: 0;
+}
+
+.brand-step-segment input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.brand-step-segment:has(input:checked) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+
+.brand-step-segment:has(input:focus-visible) {
+  outline: calc(2 * var(--brand-unit)) solid var(--brand-focus);
+  outline-offset: calc(-4 * var(--brand-unit));
+}
+
+.brand-step-segment:disabled {
+  opacity: var(--brand-disabled-opacity);
+  cursor: default;
+}
+
+/* ---- Panels and dialogs ---- */
+.brand-panel {
+  border: calc(2 * var(--brand-unit)) solid var(--brand-edge);
+  border-radius: calc(16 * var(--brand-unit));
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  box-shadow: var(--brand-shadow);
+}
+
+.brand-dialog {
+  max-inline-size: min(calc(1100 * var(--brand-unit)), 92vw);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-on);
+}
+
+.brand-dialog::backdrop {
+  background: #02060bb8;
+}
+
+.brand-dialog > .brand-panel,
+.brand-dialog__body {
+  padding: calc(24 * var(--brand-unit)) calc(28 * var(--brand-unit));
+}
+
+/* ---- Short tip pill and status toast ---- */
+.brand-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--brand-unit));
+  max-inline-size: 100%;
+  padding: calc(10 * var(--brand-unit)) calc(18 * var(--brand-unit));
+  border: calc(2 * var(--brand-unit)) solid var(--brand-edge);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  font: 500 var(--type-body, calc(16 * var(--brand-unit))) / 1.4 var(--font-ui, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-action,
+  .brand-quantity-face,
+  .brand-step-segment {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .brand-action,
+  .brand-quantity,
+  .brand-step-bar,
+  .brand-panel,
+  .brand-tip {
+    border: 1px solid ButtonText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .brand-action--primary,
+  .brand-stepper [aria-current="step"],
+  .brand-step-segment:has(input:checked),
+  .brand-stepper b {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .brand-quantity-fill {
+    background: Highlight;
+    opacity: .45;
+  }
+}
