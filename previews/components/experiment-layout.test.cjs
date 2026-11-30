@@ -4,6 +4,86 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+async function assertBrandControls(page, selectors, scenario) {
+  const controls = await page.evaluate(({ primary, secondary, stepper }) => {
+    const read = selector => {
+      const element = document.querySelector(selector);
+      if (!element || !element.getClientRects().length) return null;
+      const style = getComputedStyle(element);
+      return {
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        height: element.getBoundingClientRect().height,
+        background: style.backgroundImage
+      };
+    };
+    return { primary: read(primary), secondary: read(secondary), stepper: read(stepper) };
+  }, selectors);
+  const { primary, secondary, stepper } = controls;
+  assert(primary && secondary && stepper, `${scenario}: both actions and the current step must be visible`);
+  assert.equal(primary.fontSize, secondary.fontSize, `${scenario}: action font size`);
+  assert.equal(primary.fontWeight, secondary.fontWeight, `${scenario}: action font weight`);
+  assert(Math.abs(primary.height - secondary.height) < 0.5, `${scenario}: action heights ${primary.height} and ${secondary.height}`);
+  assert.match(primary.background, /(?:linear|radial)-gradient\(/, `${scenario}: primary action must have a gradient`);
+  assert.equal(stepper.background, primary.background, `${scenario}: current step and primary action must share the rendered gradient`);
+  return primary.background;
+}
+
+async function assertLunarQuantitySelector(page, panelId, primarySelector) {
+  const panel = page.locator(panelId);
+  const slider = panel.getByRole('slider');
+  const increase = panel.locator('[data-nudge="5"]');
+  const decrease = panel.locator('[data-nudge="-5"]');
+  const { min, max } = await slider.evaluate(input => ({ min: +input.min, max: +input.max }));
+  const highlight = await page.locator(primarySelector).evaluate(button => getComputedStyle(button).backgroundImage);
+  assert.match(highlight, /linear-gradient\(/);
+
+  const colors = await panel.evaluate(element => {
+    const buttons = [...element.querySelectorAll('[data-nudge]')].map(button => {
+      const style = getComputedStyle(button);
+      return { nudge: +button.dataset.nudge, image: style.backgroundImage, color: style.backgroundColor };
+    });
+    const fill = element.querySelector('.lunar-stepped-fill');
+    return { buttons, fill: getComputedStyle(fill).backgroundImage };
+  });
+  for (const { nudge, image, color } of colors.buttons) {
+    if (nudge > 0) {
+      assert.equal(image, highlight, `${panelId}: +${nudge} uses the brand highlight`);
+    } else {
+      assert.equal(image, 'none', `${panelId}: ${nudge} has a solid background`);
+      assert.equal(color, 'rgb(21, 45, 55)', `${panelId}: ${nudge} uses the dark brand surface`);
+    }
+  }
+  assert.equal(colors.fill, highlight, `${panelId}: fill uses the brand highlight`);
+
+  const checkValue = async expected => {
+    assert.equal(Number(await slider.inputValue()), expected, `${panelId}: slider value`);
+    const clip = await panel.locator('.lunar-stepped-fill').evaluate(fill => getComputedStyle(fill).clipPath);
+    const inset = /^inset\(0(?:px|%)(?: (?:([\d.]+)%|0px)(?: 0(?:px|%)){0,2})?(?= round |\))/.exec(clip);
+    assert(inset, `${panelId}: unexpectedly clipped fill ${clip}`);
+    const filledPercent = 100 - Number(inset[1] ?? 0);
+    const expectedPercent = 100 * (expected - min) / (max - min);
+    assert(Math.abs(filledPercent - expectedPercent) < 0.1,
+      `${panelId}: value ${expected} should fill ${expectedPercent}% (got ${filledPercent}%)`);
+    for (const button of colors.buttons) {
+      assert.equal(await panel.locator(`[data-nudge="${button.nudge}"]`).isDisabled(),
+        button.nudge < 0 ? expected === min : expected === max,
+        `${panelId}: ${button.nudge} disabled state at ${expected}`);
+    }
+  };
+
+  await slider.press('Home');
+  await checkValue(min);
+  await increase.click();
+  await checkValue(min + 5);
+  await slider.press('End');
+  await checkValue(max);
+  await decrease.click();
+  await checkValue(max - 5);
+  await slider.press('Home');
+  await checkValue(min);
+}
+
 (async () => {
   fs.mkdirSync(path.resolve(__dirname, '../../artifacts'), { recursive: true });
   const browser = await chromium.launch();
@@ -14,7 +94,8 @@ const { pathToFileURL } = require('node:url');
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
 
-  await page.goto((process.env.BASE_URL || 'http://127.0.0.1:8793') + '/previews/components/experiment-layout.html');
+  const base = process.env.BASE_URL || 'http://127.0.0.1:8793';
+  await page.goto(base + '/previews/components/experiment-layout.html');
   const inspect = () => page.evaluate(() => {
     const rect = selector => {
       const node = document.querySelector(selector);
@@ -73,6 +154,23 @@ const { pathToFileURL } = require('node:url');
   assert.equal(initial.topActionHidden, true);
   assert.equal(initial.overflow, false);
 
+  const demoControls = {
+    primary: '#layout-primary-action',
+    secondary: '#layout-secondary-action',
+    stepper: '#demo-stage-progress [aria-current="step"]'
+  };
+  const dataTheme = page.getByRole('button', { name: 'Data 08 · 蓝青' });
+  const analysisTheme = page.getByRole('button', { name: 'Analysis 05 · 紫' });
+  assert.equal(await dataTheme.getAttribute('aria-pressed'), 'true');
+  const dataGradient = await assertBrandControls(page, demoControls, 'Layout Demo / Data 08');
+  await analysisTheme.click();
+  assert.equal(await analysisTheme.getAttribute('aria-pressed'), 'true');
+  const analysisGradient = await assertBrandControls(page, demoControls, 'Layout Demo / Analysis 05');
+  assert.notEqual(analysisGradient, dataGradient, 'Changing brand themes must change the rendered gradient');
+  await dataTheme.click();
+  assert.equal(await dataTheme.getAttribute('aria-pressed'), 'true');
+  assert.equal(await assertBrandControls(page, demoControls, 'Layout Demo / restored Data 08'), dataGradient);
+
   await page.getByRole('button', { name: '跨页导航' }).click();
   assert.equal(await page.locator('#demo-stage-progress').isHidden(), true);
   assert.equal(await page.locator('#layout-top-action').isVisible(), true);
@@ -122,9 +220,27 @@ const { pathToFileURL } = require('node:url');
 
   await page.goto(pathToFileURL(path.resolve(__dirname, 'experiment-layout.html')).href);
   assert.equal(await page.locator('.experiment-layout__title').innerText(), '地球周长实验');
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(base + '/experiments/lunar-crater-height/');
+  await assertLunarQuantitySelector(page, '#lightPanel', '#confirmLight');
+  const angle = page.locator('#angle');
+  await angle.press('Home');
+  for (let increment = 0; increment < 8; increment++) await angle.press('ArrowRight');
+  await page.locator('#confirmLight').click();
+  await page.locator('.measurement-steps [data-step="start"][aria-current="step"]').waitFor();
+  await assertBrandControls(page, {
+    primary: '#start',
+    secondary: '#previousStep',
+    stepper: '.measurement-steps [aria-current="step"]'
+  }, 'Lunar crater / outline');
+  await assertLunarQuantitySelector(page, '#rimPanel', '#start');
+
   assert.deepEqual(errors, []);
   await browser.close();
   console.log('PASS experiment-layout safe area, title, top status slot, action hierarchy/forms, responsive reflow and file://');
+  console.log('PASS brand control parity and current-step gradients in both Layout Demo themes and the lunar crater outline stage');
+  console.log('PASS lunar crater quantity selector colors, fill and limits for sun altitude and guide circle size');
 })().catch(error => {
   console.error(error);
   process.exit(1);
