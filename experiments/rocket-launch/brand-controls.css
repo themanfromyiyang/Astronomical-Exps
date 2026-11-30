@@ -1,4 +1,4 @@
-/* EXP-08 · Analysis 05. Fixed course controls share the crater control finish. */
+/* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
 #app[data-brand-theme] {
   --operation-tip-accent: var(--brand-60);
   --operation-tip-text: var(--brand-13);
