@@ -126,7 +126,7 @@ export function mountStagingComparison({lesson,controls,parts,feedback,invalidat
  const launched=lesson.running||lesson.progress>0||lesson.complete;
  if(launched!==wasLaunched){
   if(launched)decorateReplayButton(play);
-  else{play.textContent='▶';play.setAttribute('aria-label','发射');play.title='发射';}
+  else{play.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M5 2.5c0-1 1-1.6 1.9-1.1L22 10.9a1.3 1.3 0 0 1 0 2.2L6.9 22.6c-.9.5-1.9-.1-1.9-1.1z"/></svg>';play.setAttribute('aria-label','发射');play.title='发射';}
   wasLaunched=launched;
  }
  play.disabled=!isReady();onRunning(lesson.running);const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)).join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}
