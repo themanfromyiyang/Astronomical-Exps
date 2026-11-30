@@ -1,0 +1,116 @@
+/* Data 08 follows the blue-green observation interface. */
+body .stage {
+  --control-ink: var(--brand-ink);
+  --control-panel: var(--brand-40);
+  --control-footer: var(--brand-40);
+  --control-surface: var(--brand-22);
+  --control-light: var(--brand-13);
+  --control-edge: var(--brand-ink);
+  --control-focus: var(--brand-ink);
+  --control-night: var(--brand-surface);
+}
+body .astro-stage-progress { color: var(--brand-13); background: var(--brand-surface); }
+body .astro-stage-progress li { color: var(--brand-13); padding: 2px 8px 2px 3px; border-radius: 999px; }
+body .astro-stage-progress li + li::before { border-color: var(--brand-40); }
+body .astro-stage-progress .step-number {
+  background: var(--brand-40);
+  border-color: var(--brand-40);
+  color: var(--brand-ink);
+}
+body .astro-stage-progress .current {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+body .astro-stage-progress .current .step-number {
+  background: var(--brand-surface);
+  border-color: var(--brand-surface);
+  color: var(--brand-13);
+}
+body .astro-stage-progress .step-done { color: var(--brand-13); }
+body .earth-stage-actions .stage-next {
+  background: var(--brand-highlight);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+  border-radius: 999px;
+}
+body .stage .earth-stage-actions .stage-back,
+body .timeline-stepper button,
+body .orbit-transport button,
+body .observation-orbit-axis button,
+body .rod-length-control button,
+body .meridian-stepper button:not([hidden]) {
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+  color: var(--brand-13);
+  border-radius: 999px;
+}
+body .earth-stage-actions .stage-back:is(:hover, :focus-visible),
+body .timeline-stepper button:hover:not(:disabled),
+body .orbit-transport button:is(:hover, [aria-pressed="true"]),
+body .observation-orbit-axis button:hover:not(:disabled),
+body .rod-length-control button:hover:not(:disabled),
+body .meridian-stepper button:not([hidden]):hover,
+body .meridian-stepper button[data-apply-meridian]:not([hidden]) {
+  background: var(--brand-highlight);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+}
+body .observation-tabs button:is(:hover, [aria-selected="true"]),
+body .simple-calculation[data-next-step="formula"] [data-calculate] {
+  background: var(--brand-highlight);
+  border-color: var(--brand-ink);
+  color: var(--brand-ink);
+}
+body .rod-length-bar {
+  background: linear-gradient(to right, var(--brand-60) var(--rod-fill), var(--brand-13) var(--rod-fill));
+}
+body .experiment-operation-tip {
+  --operation-tip-bg: var(--brand-surface);
+  --operation-tip-accent: var(--brand-60);
+  --operation-tip-text: var(--brand-13);
+}
+
+body .calendar-card {
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+  color: var(--brand-13);
+}
+body .calendar-card svg {
+  background: var(--brand-ink);
+  box-shadow: none;
+  stroke: var(--brand-13);
+}
+body .calendar-card output,
+body .local-time-card .calendar-card #localSolarTime { color: inherit; }
+body .calendar-card:is(:hover:not(:disabled), [aria-pressed="true"]) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+body .calendar-card:disabled,
+body .calendar-card:disabled #localSolarTime { color: var(--brand-40); }
+body .timeline-caret,
+body .timeline-caret::before { background: var(--brand-60); }
+body .stage:not(.at-local-noon) .timeline[data-axis="date"] .selected-date { color: var(--brand-13); }
+body .step-entry-note {
+  border-color: var(--brand-60);
+  color: var(--brand-13);
+}
+
+body .astro-stage-progress {
+  padding-inline: 10px;
+  border: 1px solid var(--brand-60);
+  border-radius: 999px;
+}
+body .view-mode-tabs {
+  background: var(--brand-surface);
+  box-shadow: none;
+}
+body .view-mode-tabs .view-mode-tab {
+  border: 1px solid var(--brand-60);
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+body .view-mode-tabs .view-mode-tab:is(:hover, [aria-selected="true"]) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
