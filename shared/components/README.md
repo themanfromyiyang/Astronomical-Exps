@@ -105,17 +105,25 @@ const pitch = new SharedComponents.SceneRotationControl(stageElement, {
 
 ## OperationTip 顶部操作提示
 
+短提示使用胶囊外观。既有 `--operation-tip-bg`、`--operation-tip-accent` 和 `--operation-tip-text` 可覆盖主题，未指定时沿用 Compact UI 的表面、边界和文字色。
+
 加载 shared/components/operation-tip.css 和 shared/components/operation-tip.js。宿主传入定位容器（position:relative/absolute），组件在其顶部中央显示，随固定舞台等比缩放。默认距顶部 64px，可通过 top 或 --operation-tip-top 配置。
 
 ```js
 const tip = new ExperimentUI.OperationTip(stageElement, { top: '64px' });
-tip.show('放下以安装镜片'); // 首次出现播放 260ms 向下展开动效
+tip.show('放下以安装镜片'); // 首次出现播放 180ms 淡入
 // 高频连续 show 不重新开始动画、不重复更新文本。
 tip.hide(); // 离开目标或结束交互，立即收起；再次 show 重新展开
 tip.destroy(); // 宿主卸载时移除实例
 ```
 
 组件不读取课程状态、不判定拖放、不安装镜片；宿主控制 show/hide。文字使用 textContent，role=status 温和播报，不抢焦点、不拦截指针。支持 --operation-tip-bg、--operation-tip-accent、--operation-tip-text。减少动态效果模式下关闭展开动画。接入示例：[牛顿拖动提示](../../experiments/newton-telescope/js/mirror-drag-visual.js)；[独立预览](../../previews/components/operation-tip.html)。
+
+## Compact UI
+
+加载 [compact-ui.css](compact-ui.css)，为现有元素添加 `experiment-compact-toast`、`experiment-compact-field`、`experiment-compact-icon` 或 `experiment-scale-mark`。圆形确认按钮再加 `experiment-compact-icon--confirm`。使用原生按钮、输入和状态语义，宿主负责提示时机、校验及提交。
+
+主题通过 `--compact-surface`、`--compact-edge`、`--compact-text`、`--compact-highlight`、`--compact-ink` 注入。外描边默认跟随舞台比例，设计基准为 2 px。
 
 ## ExperimentProgress 任务菜单
 

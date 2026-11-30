@@ -95,6 +95,8 @@
   block-size: var(--experiment-layout-action-height);
   border-radius: var(--experiment-layout-action-radius);
   font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: var(--type-body, calc(24 * var(--experiment-layout-unit)));
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -102,14 +104,14 @@
 .experiment-action--primary {
   min-inline-size: var(--experiment-layout-primary-width);
   padding-inline: calc(24 * var(--experiment-layout-unit));
-  font-size: var(--type-action, calc(36 * var(--experiment-layout-unit)));
-  font-weight: 600;
 }
 
 .experiment-action--secondary {
   min-inline-size: var(--experiment-layout-secondary-width);
   padding-inline: calc(20 * var(--experiment-layout-unit));
-  font-size: var(--type-body, calc(24 * var(--experiment-layout-unit)));
+}
+
+.experiment-layout__status .experiment-action {
   font-weight: 400;
 }
 
@@ -117,11 +119,6 @@
   flex: none;
   inline-size: calc(24 * var(--experiment-layout-unit));
   block-size: calc(24 * var(--experiment-layout-unit));
-}
-
-.experiment-action--primary .experiment-action__icon {
-  inline-size: calc(28 * var(--experiment-layout-unit));
-  block-size: calc(28 * var(--experiment-layout-unit));
 }
 
 .experiment-action--label-only .experiment-action__icon {

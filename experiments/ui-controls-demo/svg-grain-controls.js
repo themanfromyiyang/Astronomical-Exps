@@ -155,22 +155,6 @@ function commitStepValue(input,delta=0){
 }
 
 function handleClick(event){
-  const previewButton=event.target.closest('[data-progress-delta]');
-  if(previewButton){
-    if(previewButton.getAttribute('aria-disabled')==='true')return;
-    const index=Number(previewButton.closest('[data-progress-preview]').dataset.progressPreview)+Number(previewButton.dataset.progressDelta);
-    for(const preview of document.querySelectorAll('[data-progress-preview]')){
-      preview.dataset.progressPreview=String(index);
-      const variants=preview.querySelector('[data-progress-variants]');
-      variants.innerHTML=progressAlternatives(index);
-      decorate(variants);
-      for(const button of preview.querySelectorAll('[data-progress-delta]')){
-        const atLimit=Number(button.dataset.progressDelta)<0?index===0:index===progressSteps.length-1;
-        button.setAttribute('aria-disabled',String(atLimit));
-      }
-    }
-    return;
-  }
   const nudge=event.target.closest('[data-nudge]');
   if(nudge){
     if(nudge.getAttribute('aria-disabled')==='true')return;

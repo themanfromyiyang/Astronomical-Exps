@@ -275,6 +275,14 @@
   const readyTip=new ExperimentUI.OperationTip(document.querySelector('.view.side'),{className:'lunar-ready-tip'});
   function bindSteppedSlider(panelId,inputId,outputId,unit=''){
     const input=$(inputId),output=$(outputId),bar=input.closest('label');
+    const filledLayer=document.createElement('span');
+    const filledOutput=output.cloneNode(false);
+    filledLayer.className='lunar-stepped-fill';
+    filledLayer.setAttribute('aria-hidden','true');
+    filledOutput.removeAttribute('id');
+    filledOutput.removeAttribute('for');
+    filledLayer.append(bar.querySelector('.lunar-slider-caption').cloneNode(true),filledOutput);
+    bar.append(filledLayer);
     const low=Number(input.min),high=Number(input.max);
     const buttons=[...$(panelId).querySelectorAll('[data-nudge]')];
     for(const button of buttons){
@@ -286,6 +294,7 @@
     return value=>{
       input.value=value;
       output.value=value+unit;
+      filledOutput.value=output.value;
       input.setAttribute('aria-valuetext',output.value);
       bar.style.setProperty('--slider-fill',100*(value-low)/(high-low)+'%');
       for(const button of buttons){
@@ -314,7 +323,7 @@
   const measurementAnimation={frame:0,horizontal:0,baseline:0,angle:0,vertical:0,angleShown:false,phase:'idle'};
   const steps=[...document.querySelectorAll('.measurement-steps [data-step]')];
   const notice=document.createElement('output');
-  notice.className='step-entry-note';notice.hidden=true;
+  notice.className='step-entry-note experiment-compact-toast';notice.hidden=true;
   steps[0].parentElement.after(notice);
   let reachable=[],requested=null,activeStep='light';
   function showMissing(i){
@@ -493,6 +502,7 @@
   boundaryLayer.style.cssText='position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;touch-action:none;clip-path:circle(320px at 50% 50%)';
   const shadowScaleLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');
   shadowScaleLayer.id='lunarShadowScale';
+  shadowScaleLayer.classList.add('experiment-scale-mark');
   shadowScaleLayer.style.cssText='position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none';
   topCanvas.after(boundaryLayer,shadowScaleLayer);
   let boundaryFrame=0;
@@ -537,8 +547,8 @@
     const scaleWidth=scaleRight-scaleLeft;
     calculatorScale.setAttribute('width',String(scaleWidth+4));
     calculatorScalePath.setAttribute('d',`M 2 4 v 8 h ${scaleWidth} v -8`);
-    shadowScaleLayer.innerHTML=`<path data-model-scale d="M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6" fill="none" stroke="#f2d59a" stroke-width="2.5"/>
-      <text x="${scaleCenter}" y="${scaleY-16}" text-anchor="middle" fill="#fff0c9" stroke="#102330" stroke-width="4" paint-order="stroke" style="font-size:var(--type-body)">${scaleKm} km</text>`;
+    shadowScaleLayer.innerHTML=`<path data-model-scale d="M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6" fill="none" stroke-width="2.5"/>
+      <text x="${scaleCenter}" y="${scaleY-16}" text-anchor="middle" style="font-size:var(--type-body)">${scaleKm} km</text>`;
 
     boundaryLayer.hidden=!view.lightConfirmed;
     if(!view.lightConfirmed){boundaryLayer.innerHTML='';return;}
