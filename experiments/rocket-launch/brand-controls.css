@@ -40,6 +40,10 @@
   border: 1px solid var(--brand-60);
   background: var(--brand-surface);
 }
+#app #next.rocket-next-action,
+#app #page-actions button {
+  border-radius: 999px;
+}
 #app #next.rocket-next-action:where(:hover, :focus-visible):not(:disabled),
 #app #page-actions button:is(:hover, :focus-visible):enabled,
 #app #controls button:is(:hover, :focus-visible):enabled,
