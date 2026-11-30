@@ -4,9 +4,18 @@
 #stage #referenceCase,
 #stage #observationOptions summary {
   background: var(--brand-60);
-  border-color: var(--brand);
   color: var(--brand-ink);
   font-weight: 600;
+}
+
+/* Stage buttons keep their inherited 1px border slot but never paint it:
+   selection and hover read from the fill alone, as in brand-step-bar. */
+#stage button {
+  border-color: transparent;
+}
+#stage #referenceCase,
+#stage #observationOptions summary {
+  border-color: var(--brand);
 }
 
 #stage :is(#eventTip, #surfaceDetail, #observationOptions[open]) {
@@ -32,7 +41,6 @@
 #stage #observationModes button:is(:hover, [aria-pressed=true]) {
   color: var(--brand-ink);
   background: var(--brand-highlight);
-  border-color: var(--brand-60);
 }
 
 #stage #observationModes .event-icon {
@@ -61,7 +69,7 @@
   border-radius: 999px;
   color: var(--brand-ink);
   background: var(--brand-60);
-  border-color: var(--brand);
+  border-color: transparent;
 }
 
 .sweep-switch {
@@ -95,7 +103,7 @@
 #stage #stageRail .rail-node {
   background: var(--brand-60);
   color: var(--brand-ink);
-  border: 1px solid var(--brand);
+  border: 0;
   border-radius: 999px;
   font-size: var(--type-body);
   letter-spacing: 0;
@@ -103,12 +111,7 @@
 }
 #stage #stageRail .rail-node:is(:hover, .is-on) {
   background: var(--brand-highlight);
-  border-color: var(--brand-60);
   color: var(--brand-ink);
-}
-#stage :is(#observationModes, #observationCameras) button[aria-pressed=true],
-#stageRail .rail-node.is-on {
-  box-shadow: inset 0 -3px var(--brand);
 }
 .rail-node-kind { color: inherit; }
 .rail-ticks line.is-node.is-on, .rail-read { stroke: var(--brand-40); }
