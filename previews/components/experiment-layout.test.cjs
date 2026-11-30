@@ -51,7 +51,7 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
       assert.equal(image, highlight, `${panelId}: +${nudge} uses the brand highlight`);
     } else {
       assert.equal(image, 'none', `${panelId}: ${nudge} has a solid background`);
-      assert.equal(color, 'rgb(21, 45, 55)', `${panelId}: ${nudge} uses the dark brand surface`);
+      assert.equal(color, 'rgb(129, 175, 190)', `${panelId}: ${nudge} uses Data 08 step 60`);
     }
   }
   assert.equal(colors.fill, highlight, `${panelId}: fill uses the brand highlight`);
@@ -223,6 +223,15 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(base + '/experiments/lunar-crater-height/');
+  for (const [selector, color] of [
+    ['.measurement-steps .active b', 'rgb(38, 130, 161)'],
+    ['.lunar-light-prompt', 'rgb(200, 216, 219)'],
+    ['#lightPanel .lunar-stepped-bar', 'rgb(129, 175, 190)'],
+  ]) {
+    const control = page.locator(selector);
+    await control.waitFor({ state: 'visible' });
+    assert.equal(await control.evaluate(el => getComputedStyle(el).backgroundColor), color, selector);
+  }
   await assertLunarQuantitySelector(page, '#lightPanel', '#confirmLight');
   const angle = page.locator('#angle');
   await angle.press('Home');
