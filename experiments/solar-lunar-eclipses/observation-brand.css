@@ -1,32 +1,29 @@
 /* The default comparison page uses Data 08 against its blue-black sky.
    The sweep hatching and eclipse illustrations keep their scientific colors. */
-#stage[data-brand-theme] {
-  --eclipse-panel: color-mix(in srgb, var(--brand-surface) 75%, #060a13);
-  --eclipse-edge: color-mix(in srgb, var(--brand-60) 68%, var(--brand-surface));
-}
-
 #stage button,
 #stage #referenceCase,
 #stage #observationOptions summary {
-  background: var(--brand-surface);
-  border-color: var(--eclipse-edge);
-  color: var(--brand-13);
+  background: var(--brand-60);
+  border-color: var(--brand);
+  color: var(--brand-ink);
   font-weight: 600;
 }
 
-#stage :is(#observationModes, #eventTip, #surfaceDetail, #observationOptions[open]) {
-  background: var(--eclipse-panel);
-  border-color: var(--eclipse-edge);
+#stage :is(#eventTip, #surfaceDetail, #observationOptions[open]) {
+  background: var(--brand);
+  border-color: var(--brand);
 }
 
+#stage #observationModes,
 #observationModes #eventTypes {
-  background: color-mix(in srgb, var(--eclipse-panel), black 35%);
+  background: none;
+  border-color: transparent;
 }
 
 #stage #observationModes button {
   border-color: transparent;
-  color: var(--brand-13);
-  background: transparent;
+  color: var(--brand-ink);
+  background: var(--brand-60);
   font-weight: 600;
 }
 
@@ -42,24 +39,31 @@
   background: transparent;
 }
 
-#observationModes button:is(:hover, [aria-pressed=true]) img,
-#observationCameras button:is(:hover, [aria-pressed=true]) .camera-view-icon {
+#observationModes img,
+#observationCameras .camera-view-icon {
   filter: brightness(.25);
 }
 
+#stage :is(#observationCameras, #overviewCameras) button {
+  width: 56px;
+  height: 56px;
+  padding: 6px;
+  border-radius: 50%;
+}
+
 #stage #sweepToggle {
-  color: var(--brand-13);
-  background: var(--brand-surface);
-  border-color: var(--eclipse-edge);
+  color: var(--brand-ink);
+  background: var(--brand-60);
+  border-color: var(--brand);
 }
 
 .sweep-switch {
-  background: var(--eclipse-panel);
-  box-shadow: inset 0 0 0 1px var(--eclipse-edge);
+  background: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
 }
 .sweep-switch::after { background: var(--brand-13); }
 #sweepToggle[aria-pressed=true] .sweep-switch { background: var(--brand-highlight); }
-#sweepToggle[aria-pressed=true] .sweep-switch::after { background: var(--brand-ink); }
+#sweepToggle[aria-pressed=true] .sweep-switch::after { background: var(--brand); }
 
 #stage #observer {
   background: var(--brand-13);
@@ -68,16 +72,16 @@
 #observer .observer-title,
 #observer .observer-caption,
 #observer .observer-caption output { color: var(--brand-ink); }
-#observer .observer-site-tag { color: var(--brand-13); background: var(--brand-ink); }
+#observer .observer-site-tag { color: var(--brand-ink); background: var(--brand-40); }
 #stage #sweepLegend,
 #observerCandidates::before,
 #splitViewLabels { color: var(--brand-13); }
 
 /* A constant ink contrast keeps even the farthest selectable rail label legible. */
 #stage #stageRail .rail-node {
-  background: var(--eclipse-panel);
-  color: var(--brand-22);
-  border: 1px solid var(--eclipse-edge);
+  background: var(--brand-60);
+  color: var(--brand-ink);
+  border: 1px solid var(--brand);
   border-radius: 12px;
   font-size: var(--type-body);
   letter-spacing: 0;
@@ -88,6 +92,10 @@
   border-color: var(--brand-60);
   color: var(--brand-ink);
 }
+#stage :is(#observationModes, #observerCandidates, #observationCameras) button[aria-pressed=true],
+#stageRail .rail-node.is-on {
+  box-shadow: inset 0 -3px var(--brand);
+}
 .rail-node-kind { color: inherit; }
 .rail-ticks line.is-node.is-on, .rail-read { stroke: var(--brand-40); }
 #railTrailFade stop { stop-color: var(--brand-60); }
@@ -96,13 +104,13 @@
 
 #splitDivider span {
   border-color: var(--brand-60);
-  background: var(--brand-surface);
+  background: var(--brand-60);
 }
 #splitDivider span::after { border-color: var(--brand-13); }
 #splitDivider:is(:hover, :focus-visible, [data-dragging=true])::before,
 .eclipse-time-caret,
 .eclipse-time-caret::before { background: var(--brand-40); }
-.eclipse-time-ticks i { background: var(--eclipse-edge); }
+.eclipse-time-ticks i { background: var(--brand); }
 .eclipse-time-ticks i.major { background: var(--brand-60); }
 .progress .eclipse-time-value,
 .eclipse-time-ends,
