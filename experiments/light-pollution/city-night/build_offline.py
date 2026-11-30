@@ -45,8 +45,13 @@ def build(target, review=False):
         if not path.is_relative_to(ROOT.parents[2]):
             raise ValueError('Stylesheet outside project: ' + str(path))
         css = path.read_text(encoding='utf-8')
-        css = re.sub(r'url\(["\']?([^\)"\']+)["\']?\)',
-                     lambda m: 'url("' + data(path.parent / m[1]) + '")', css)
+        def embed_url(match):
+            value = next(group for group in match.groups() if group is not None)
+            if value.startswith("data:"):
+                return match[0]
+            return 'url("' + data(path.parent / value.strip()) + '")'
+
+        css = re.sub(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]+))\s*\)""", embed_url, css)
         return '<style>' + css + '</style>'
     html = re.sub(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>', stylesheet, html)
     html = re.sub(r'<script src="(?:lighting-layout|resident-vignette-layout|resident-fixed-lighting|traffic-motion|sky-model|screen-sequences)\.js(?:\?[^" ]*)?"></script>', '', html)

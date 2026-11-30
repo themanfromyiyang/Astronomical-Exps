@@ -1,0 +1,124 @@
+﻿/* Classroom UI, scaled with the existing night-scene design frame. */
+.layout {
+  --control-line: var(--brand-60);
+  --control-tray: color-mix(in srgb, var(--brand-surface) 80%, var(--brand-ink));
+  --scheme-ink: var(--brand-ink);
+  --scheme-text: var(--brand-13);
+  --scheme-dark: var(--brand-surface);
+  --scheme-edge: var(--brand-60);
+  --dimming-edge: var(--control-line);
+}
+
+.layout aside,
+.layout #global-dimming-panel,
+.layout #city-halo-dev,
+.marker-editor-bar,
+.lane-dev div,
+#loading {
+  color: var(--brand-13);
+  background: var(--brand-surface);
+  border: 1px solid var(--control-line);
+  box-shadow: 0 .3cqw .9cqw #12112655;
+}
+
+.layout aside::before { background: var(--brand-surface); }
+.layout aside .panel-head h2,
+.layout aside :is(label, output, legend),
+.layout #city-halo-dev output { color: var(--brand-13); }
+
+.layout .marker,
+.layout .marker:is(:hover, [aria-pressed=true]) { color: var(--brand-13); }
+.layout .marker::before {
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+}
+.layout .marker:is(:hover, [aria-pressed=true]) { color: var(--brand-ink); }
+.layout .marker:is(:hover, [aria-pressed=true])::before {
+  background: var(--brand-highlight);
+  border-color: var(--brand-13);
+}
+.layout .marker .completion {
+  background: var(--brand-ink);
+  border-color: var(--brand-13);
+  color: var(--brand-13);
+}
+
+.layout aside button,
+.layout aside select,
+.layout aside .lighting-step-bar,
+.layout aside label.warmth-control,
+.layout .marker-editor-bar button,
+.layout .lane-dev button,
+.layout #city-halo-dev button {
+  background: var(--control-tray);
+  border-color: var(--control-line);
+  color: var(--brand-13);
+}
+.layout aside .panel-head button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+.layout aside #detail {
+  color: var(--brand-ink);
+  background: var(--brand-highlight);
+  border-color: var(--brand-22);
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.layout #global-dimming,
+.layout #global-dimming:is(:hover, [aria-expanded=true]) {
+  color: var(--brand-ink);
+  background: var(--brand-highlight);
+  border-color: var(--brand-22);
+}
+.layout #global-dimming[aria-expanded=true] { outline: 2px solid var(--brand-60); }
+.layout aside .lighting-step-bar span,
+.layout #global-dimming-panel .lighting-step-bar span {
+  color: var(--brand-13);
+  background: transparent;
+  font-weight: 400;
+}
+.layout aside .lighting-step-bar label:hover span,
+.layout aside .lighting-step-bar input:checked + span,
+.layout aside .lighting-step-bar:hover input:checked + span,
+.layout #global-dimming-panel .lighting-step-bar label:hover span,
+.layout #global-dimming-panel .lighting-step-bar input:checked + span,
+.layout aside button:is(:hover, [aria-pressed=true], [aria-selected=true]),
+.layout aside .shade-choices button:is(:hover, [aria-pressed=true]),
+.layout .marker-editor-bar button:hover,
+.layout .lane-dev button:is(:hover, [aria-pressed=true]),
+.layout #city-halo-dev button:hover {
+  color: var(--brand-ink);
+  background: var(--brand-highlight);
+  border-color: var(--brand-22);
+  font-weight: 600;
+}
+
+.layout aside .shade-choices button { white-space: nowrap; }
+.layout aside .shade-choices .fixture-head-icon {
+  background: var(--brand-22);
+  border-radius: .4cqw;
+}
+.layout aside label.warmth-control input {
+  background: linear-gradient(to right, var(--brand-60) var(--fill,50%), var(--brand-ink) var(--fill,50%));
+  accent-color: var(--brand-40);
+}
+.layout aside input[type=range]::-webkit-slider-thumb {
+  background: var(--brand-13);
+  border-color: var(--brand-60);
+}
+.layout #city-halo-dev input { accent-color: var(--brand-40); }
+.layout .lane-dev div { padding: .35cqw; border-radius: .6cqw; }
+.layout .lane-dev span { color: var(--brand-13); text-shadow: none; }
+.layout :is(button, input, select):focus-visible,
+.layout .lighting-step-bar input:focus-visible + span {
+  outline: 2px solid var(--brand-13);
+  outline-offset: -3px;
+}
+.layout aside #close-panel {
+  border: 1px solid var(--control-line);
+}
+.layout aside #close-panel img { filter: brightness(0) invert(.92); }
+.layout aside #close-panel:hover img { filter: none; }
