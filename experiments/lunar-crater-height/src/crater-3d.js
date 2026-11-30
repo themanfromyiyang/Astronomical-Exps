@@ -547,7 +547,8 @@
     const scaleWidth=scaleRight-scaleLeft;
     calculatorScale.setAttribute('width',String(scaleWidth+4));
     calculatorScalePath.setAttribute('d',`M 2 4 v 8 h ${scaleWidth} v -8`);
-    shadowScaleLayer.innerHTML=`<path data-model-scale d="M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6" fill="none" stroke-width="2.5"/>
+    const scalePath=`M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6`;
+    shadowScaleLayer.innerHTML=`<path class="scale-outline" d="${scalePath}" aria-hidden="true"/><path data-model-scale d="${scalePath}" fill="none"/>
       <text x="${scaleCenter}" y="${scaleY-16}" text-anchor="middle" style="font-size:var(--type-body)">${scaleKm} km</text>`;
 
     boundaryLayer.hidden=!view.lightConfirmed;

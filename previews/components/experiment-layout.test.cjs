@@ -51,7 +51,7 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
       assert.equal(image, highlight, `${panelId}: +${nudge} uses the brand highlight`);
     } else {
       assert.equal(image, 'none', `${panelId}: ${nudge} has a solid background`);
-      assert.equal(color, 'rgb(129, 175, 190)', `${panelId}: ${nudge} uses Data 08 step 60`);
+      assert.equal(color, panelId === '#lightPanel' ? 'rgb(21, 45, 55)' : 'rgb(129, 175, 190)', `${panelId}: ${nudge} uses its assigned surface`);
     }
   }
   assert.equal(colors.fill, highlight, `${panelId}: fill uses the brand highlight`);
@@ -226,7 +226,7 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
   for (const [selector, color] of [
     ['.measurement-steps .active b', 'rgb(38, 130, 161)'],
     ['.lunar-light-prompt', 'rgb(200, 216, 219)'],
-    ['#lightPanel .lunar-stepped-bar', 'rgb(129, 175, 190)'],
+    ['#lightPanel .lunar-stepped-bar', 'rgb(21, 45, 55)'],
   ]) {
     const control = page.locator(selector);
     await control.waitFor({ state: 'visible' });

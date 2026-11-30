@@ -16,6 +16,11 @@ main{
   --lunar-control-grain:var(--brand-grain);
   --lunar-control-highlight:var(--brand-highlight);
 }
+/* The light-angle control retains the classroom pilot finish. */
+#lightPanel{
+  --lunar-control-surface:var(--brand-surface);
+  --lunar-stepper-text:var(--lunar-control-pale);
+}
 .lunar-solar-altitude span{color:var(--compact-text);text-shadow:0 0 8px #81afbe66}
 .measurement-steps{right:40px;gap:20px}
 .measurement-steps li{
@@ -80,7 +85,7 @@ main{
   border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);
   border-radius:50%;
   background:var(--lunar-control-surface);
-  color:var(--lunar-control-ink);
+  color:var(--lunar-stepper-text,var(--lunar-control-ink));
   font-size:16px;
   font-weight:600;
   font-variant-numeric:tabular-nums;
@@ -89,7 +94,7 @@ main{
 .lunar-stepped-stepper button:hover:not(:disabled){border-color:var(--lunar-control-pale)}
 .lunar-stepped-stepper button:disabled{opacity:.48;cursor:default}
 .lunar-stepped-bar,.lunar-stepped-fill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px}
-.lunar-stepped-bar{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);border-radius:999px;background:var(--lunar-control-surface);color:var(--lunar-control-ink)}
+.lunar-stepped-bar{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);border-radius:999px;background:var(--lunar-control-surface);color:var(--lunar-stepper-text,var(--lunar-control-ink))}
 .lunar-stepped-fill{position:absolute;inset:0;background:var(--lunar-control-highlight);color:var(--lunar-control-ink);clip-path:inset(0 calc(100% - var(--slider-fill,0%)) 0 0 round 999px);pointer-events:none}
 .lunar-slider-caption{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;font-weight:600}
 .lunar-slider-caption svg{flex:none;width:20px;height:20px}
@@ -118,3 +123,12 @@ main{
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])){grid-template-columns:144px var(--lunar-action-height) 144px}
 .lunar-stage-actions > #manualCalculation{grid-column:1}
 .lunar-stage-actions > #manualCalculation[aria-expanded="true"]{background:color-mix(in srgb,var(--lunar-brand) 35%,var(--lunar-control-surface));border-color:var(--lunar-brand-60)}
+
+.experiment-operation-tip,.step-entry-note.experiment-compact-toast{
+  font-size:var(--type-body);
+  line-height:var(--type-leading);
+}
+#lunarShadowScale{stroke-linejoin:round;stroke-linecap:round}
+#lunarShadowScale .scale-outline{stroke:#101820;stroke-width:6;fill:none}
+#lunarShadowScale [data-model-scale]{stroke:white;stroke-width:3}
+#lunarShadowScale text{fill:white;stroke:#101820;stroke-width:4;font-weight:600}
