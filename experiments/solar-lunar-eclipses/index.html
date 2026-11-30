@@ -22,8 +22,8 @@
   <button id="solarCategory" data-category="solar" aria-pressed="true" aria-controls="eventTypes" aria-expanded="false"><img src="assets/ui/solar-eclipse-toggle.png" width="36" height="36" alt="">日食</button>
   <div class="eclipse-event-disclosure">
     <div id="eventTypes" role="group" aria-label="日食事件" inert>
-      <button data-event="total" aria-pressed="false"><span class="event-icon" aria-hidden="true"></span>全食</button>
-      <button data-event="annular" aria-pressed="false"><span class="event-icon" aria-hidden="true"></span>环食</button>
+      <button data-event="total" aria-pressed="false"><svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>全食</button>
+      <button data-event="annular" aria-pressed="false"><svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm0 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10Z"/></svg>环食</button>
     </div>
   </div>
   <button data-category="lunar" data-event="lunar" aria-pressed="false"><img src="assets/ui/lunar-eclipse-toggle.png" width="36" height="36" alt="">月食</button>
@@ -32,7 +32,7 @@
 <button id="sweepToggle" type="button" aria-label="隐藏全程扫掠色带" title="隐藏全程扫掠色带" aria-pressed="true" aria-controls="scene sweepLegend"><span>显示月影扫掠区域</span><span class="sweep-switch" aria-hidden="true"></span></button>
 <div id="observationCameras" role="group" aria-label="观察视角"><button id="observationSolar" aria-label="日食观察" title="日食观察" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-solar.svg?v=sun-earth-moon-20261118" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationOblique" aria-label="侧视" title="侧视" aria-pressed="true" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-oblique.svg?v=sun-earth-moon-20261118" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationSide" aria-label="正视" title="正视" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-front.svg?v=sun-earth-moon-20261118" width="40" height="40" alt="" aria-hidden="true"></button></div>
 <div id="observationTools" hidden>
-<div class="observation-transport" role="group" aria-label="食相播放控制"><button id="continuousPlay" aria-label="播放" title="播放"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="transport-play" d="M11 6l15 10-15 10Z" fill="currentColor" stroke="none"/><path class="transport-pause" d="M11 7v18M22 7v18" stroke-width="4"/></svg></button><button id="restartEvent" aria-label="重播" title="重播"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11a11 11 0 1 1-1 11M7 4v8h8"/></svg></button></div>
+<div class="observation-transport" role="group" aria-label="食相播放控制"><button id="continuousPlay" aria-label="播放" title="播放"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="transport-play" d="M11 6l15 10-15 10Z" fill="currentColor" stroke="none"/><path class="transport-pause" d="M8 6h6v20H8zM19 6h6v20h-6z"/></svg></button><button id="restartEvent" aria-label="重播" title="重播"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v12h12l-4.1-4.1A7.9 7.9 0 1 1 9 20H4.6a12.2 12.2 0 1 0 5.1-12.3Z"/></svg></button></div>
 <details id="observationOptions"><summary>观测调节</summary><div class="observation-options-body">
 <div role="group" aria-label="选择食象"><button data-observation-mode="solar" aria-pressed="true">日食</button><button data-observation-mode="lunar" aria-pressed="false">月食</button></div>
 <label for="referenceCase">典型场景（示意） <select id="referenceCase"><option value="free">自由观测</option><option value="total">全食事件</option><option value="annular">环食事件</option></select></label>

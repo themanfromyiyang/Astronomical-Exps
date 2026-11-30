@@ -21,6 +21,7 @@
 }
 
 #stage #observationModes button {
+  border-radius: 999px;
   border-color: transparent;
   color: var(--brand-ink);
   background: var(--brand-60);
@@ -35,8 +36,15 @@
   border-color: var(--brand-60);
 }
 
-#observationModes .event-icon {
-  background: transparent;
+#stage #observationModes .event-icon {
+  border: 0;
+  background: none;
+  fill: currentColor;
+}
+
+.observation-transport svg {
+  fill: currentColor;
+  stroke: none;
 }
 
 #observationModes img,
@@ -52,6 +60,7 @@
 }
 
 #stage #sweepToggle {
+  border-radius: 999px;
   color: var(--brand-ink);
   background: var(--brand-60);
   border-color: var(--brand);
@@ -82,7 +91,7 @@
   background: var(--brand-60);
   color: var(--brand-ink);
   border: 1px solid var(--brand);
-  border-radius: 12px;
+  border-radius: 999px;
   font-size: var(--type-body);
   letter-spacing: 0;
   opacity: 1 !important;
