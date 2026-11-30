@@ -9,7 +9,7 @@ body .stage {
   --control-focus: var(--brand-ink);
   --control-night: var(--brand-surface);
 }
-body .astro-stage-progress { color: var(--brand-13); background: var(--brand-surface); }
+body .astro-stage-progress { color: var(--brand-13); background: transparent; }
 body .astro-stage-progress li { color: var(--brand-13); padding: 2px 8px 2px 3px; border-radius: 999px; }
 body .astro-stage-progress li + li::before { border-color: var(--brand-40); }
 body .astro-stage-progress .step-number {
@@ -96,21 +96,32 @@ body .step-entry-note {
   color: var(--brand-13);
 }
 
-body .astro-stage-progress {
-  padding-inline: 10px;
-  border: 1px solid var(--brand-60);
-  border-radius: 999px;
+/* Keep the progress steps and longitude controls directly on the scene. */
+body .astro-stage-progress,
+body .stage .meridian-selection {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
 }
+body .meridian-selection > .meridian-grain,
+body .view-mode-tabs > .meridian-grain { display: none; }
+body .meridian-stepper-field { border-radius: 999px; }
+
 body .view-mode-tabs {
-  background: var(--brand-surface);
+  border-radius: 999px;
+  background: var(--brand-22);
   box-shadow: none;
 }
 body .view-mode-tabs .view-mode-tab {
-  border: 1px solid var(--brand-60);
-  background: var(--brand-surface);
-  color: var(--brand-13);
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--brand-ink);
 }
 body .view-mode-tabs .view-mode-tab:is(:hover, [aria-selected="true"]) {
-  background: var(--brand-highlight);
-  color: var(--brand-ink);
+  background: var(--brand-surface);
+  color: var(--brand-13);
 }
