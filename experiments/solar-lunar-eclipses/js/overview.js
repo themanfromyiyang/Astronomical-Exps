@@ -39,10 +39,10 @@ function observerAt(phi,space=state.observerSpace){
 let lunarCache=null;
 function lunarGeometryAt(){if(!lunarCache||lunarCache.year!==year)lunarCache={year,geometry:lunarGeometry(M,observationVector)};return lunarCache.geometry;}
 function lunarAt(phi){return lunarScene(M,{phi,vector:observationVector,E:{x:570,y:435,depth:0},er:148*state.zoom,geometry:lunarGeometryAt()});}
-let whatIf=false, distanceScale=1, moonDrag=null;
+let adjustedSky=false, whatIf=false, distanceScale=1, moonDrag=null;
 let distanceReturn=null;
 function dragBlend(){return Math.min(1,Math.abs(distanceScale-1)/.04);}
-function referenceAt(phi,unanchored=false){if(state.referenceCase==='free'||state.mode!=='solar')return null;return referenceScene(M,{phi,preset:state.referenceCase,distanceScale,vector:observationVector,E:{x:900,y:435,depth:0},er:148*state.zoom,year,observerAt:!unanchored&&state.observerAnchor&&state.observerSpace==='camera'?angle=>observerAt(angle,'camera'):undefined});}
+function referenceAt(phi,unanchored=false,scale=distanceScale){if(state.referenceCase==='free'||state.mode!=='solar')return null;return referenceScene(M,{phi,preset:state.referenceCase,distanceScale:scale,vector:observationVector,E:{x:900,y:435,depth:0},er:148*state.zoom,year,observerAt:!unanchored&&state.observerAnchor&&state.observerSpace==='camera'?angle=>observerAt(angle,'camera'):undefined});}
 function startObserver(){
  const center=state.mode==='solar'?Math.PI:0,delta=state.phi-center;
  state.observerEpoch={phi:center,earthSpin:state.earthSpin-delta*SPIN_PER_PHASE,simDay:state.simDay-delta*SYNODIC_DAYS/TAU};state.observerAnchor=null;
@@ -116,7 +116,7 @@ document.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-presse
  $('eventOutcome').textContent=state.observerSelected?({'全食区':'日全食','环食区':'日环食','偏食区':'日偏食','无日食区':'无日食'}[state.candidateLabels?.[state.observerChoice]]||''):'';
  const exact=contacts.find(n=>Math.abs(n.phi-phi)<1e-6);if(exact)name=exact.name;if(state.mode==='solar'&&contacts.length&&phi<contacts[0].phi-1e-7)name='初亏前';if(state.mode==='solar'&&contacts.length&&phi>contacts.at(-1).phi+1e-7)name='复圆后';
  if(state.mode==='lunar'&&contacts.length&&phi<contacts[0].phi-1e-7)name='初亏前 · '+name;
- $('phaseName').textContent=distanceScale!==1?localAppearance:contacts.length?name:'无日食';$('currentObservation').textContent=contacts.length?name:'无日食';
+ $('phaseName').textContent=adjustedSky?localAppearance:contacts.length?name:'无日食';$('currentObservation').textContent=contacts.length?name:'无日食';
 }
 
 const bg=document.createElement('canvas');bg.width=1600;bg.height=900;const b=bg.getContext('2d'),g=b.createRadialGradient(800,430,40,800,430,950);g.addColorStop(0,'#18243b');g.addColorStop(1,'#070c18');b.fillStyle=g;b.fillRect(0,0,1600,900);
@@ -481,7 +481,7 @@ function frame(now){raf=0;if(disposed||document.hidden)return;const dt=last?Math
   const tr=distanceReturn,t=M.clamp((now-tr.start)/tr.duration,0,1);
   distanceScale=tr.from+(1-tr.from)*t*t*(3-2*t);
   dirty=true;
-  if(t===1){distanceScale=1;distanceReturn=null;rebuildContacts();}
+  if(t===1){distanceScale=1;adjustedSky=false;distanceReturn=null;rebuildContacts();}
  }
  if(observerTransition.active){const anchor=observerTransition.update(now);if(anchor)state.observerAnchor=anchor;skyKey='';dirty=true;}
  if(state.cameraTransition){const t=Math.min(1,Math.max(0,(now-state.cameraTransition.started)/1400));state.cameraBlend=t*t*(3-2*t);dirty=true;if(t===1)state.cameraTransition=null;}
@@ -506,7 +506,7 @@ $('back').onclick=()=>{state.referenceCase='free';state.surfaceDetail=false;stat
 
 // Bracket the contiguous event around the selected point's central passage.
 // Wide-interval bisection can jump across several rotations of the fixed site.
-function rebuildContacts(){const reference=referenceAt(state.phi);contacts=state.mode==='solar'&&!state.observerSelected?[]:state.mode==='lunar'?lunarContacts(lunarGeometryAt()):(reference?localSolarStages(reference.facade.solarSky):eventContacts(M,state.mode));rail.setStages(contacts,state.mode);canvas.dataset.contacts=JSON.stringify(contacts);}
+function rebuildContacts(){const reference=referenceAt(state.phi,false,1);contacts=state.mode==='solar'&&!state.observerSelected?[]:state.mode==='lunar'?lunarContacts(lunarGeometryAt()):(reference?localSolarStages(reference.facade.solarSky):eventContacts(M,state.mode));rail.setStages(contacts,state.mode);canvas.dataset.contacts=JSON.stringify(contacts);}
 function setYear(angle,manual=true){year=angle;state.simDay=dayAtOrbitAngle(angle);state.day=calendarDay(state.simDay).index;M.setNodeAngle(-year);if(state.view==='observe'&&state.observerEpoch){state.observerEpoch={phi:state.phi,earthSpin:state.earthSpin,simDay:state.simDay};}if(manual){rebuildContacts();rebuildObserverCamera();}if(manual){state.playing=false;state.yearPlaying=false;request();}}
 function stepPhase(delta){if(whatIf)toggleWhatIf();if(delta<=0||state.playing)return;if(state.yearPlaying){rebuildContacts();state.yearPlaying=false;}const next=contacts.findIndex(n=>n.phi>eventAngle()+1e-7);if(next>=0)pickPhase(next);}
 
@@ -532,7 +532,7 @@ window.addEventListener('pagehide',e=>{cancelAnimationFrame(raf);raf=0;last=0;if
 
 function enterEvent(kind){
  if(whatIf)toggleWhatIf();
- distanceReturn=null;distanceScale=1;
+ distanceReturn=null;distanceScale=1;adjustedSky=false;
  observerTransition.cancel();state.solarCameraFit=null;
  state.mode=kind==='lunar'?'lunar':'solar';state.referenceCase=kind==='lunar'?'free':kind;state.view='observe';stage.dataset.view='observe';state.playing=false;state.yearPlaying=false;state.surfaceDetail=false;state.zoom=1;state.earthSpin=.4;state.simDay=0;state.day=0;year=0;M.setNodeAngle(0);state.phi=state.mode==='lunar'?0:Math.PI;state.observerChoice=0;state.observerSelected=true;state.phaseTarget=null;
  startObserver();buildCandidates();rebuildContacts();state.phi=eventStart();skyKey='';if(state.mode==='solar'){state.observationCamera='solar';state.cameraTransition=null;state.cameraBlend=1;state.observationSplit=false;}else changeObservationCamera('oblique');
@@ -610,7 +610,7 @@ function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,light
   const observer=observerAt(state.phi),v=state.observerSpace==='camera'?cameraVector(observer):viewVector(observer),q={x:E.x+v[0]*er,y:E.y-v[1]*er,depth:E.depth+v[2]*er};
   if(state.mode==='solar'&&state.observerSelected){const back=q.depth<E.depth;c.save();c.strokeStyle='#ffe2a3';c.lineWidth=3;c.setLineDash(back?[5,4]:[]);c.beginPath();c.arc(q.x,q.y,12,0,TAU);c.stroke();c.setLineDash([]);const label='观察点 '+['A','B','C'][state.observerChoice]+(back?'（背面投影）':''),x=q.x+22,y=q.y-22;c.font='500 20px '+font;const w=c.measureText(label).width;c.fillStyle='#060a13ee';c.fillRect(x-8,y-23,w+16,34);c.fillStyle='#ffe2a3';c.fillText(label,x,y);c.restore();canvas.dataset.selectedMarker=JSON.stringify({...q,visible:true,back,label});}else canvas.dataset.selectedMarker='';
   const observed=skyForObserver(state.phi,reference);canvas.dataset.observerGround=JSON.stringify(state.observerAnchor);canvas.dataset.observerPosition=JSON.stringify(observer);canvas.dataset.observerScreen=JSON.stringify(q);canvas.dataset.observerSky=JSON.stringify(observed);
-  const key=[distanceScale,state.mode,state.phi,year,state.earthSpin,state.referenceCase,state.observerSelected,state.observerChoice,observerTransition.active,state.observerAnchor?.latitude,state.observerAnchor?.longitude,devicePixelRatio].join('|');if(key!==skyKey){skyKey=key;
+  const key=[adjustedSky,distanceScale,state.mode,state.phi,year,state.earthSpin,state.referenceCase,state.observerSelected,state.observerChoice,observerTransition.active,state.observerAnchor?.latitude,state.observerAnchor?.longitude,devicePixelRatio].join('|');if(key!==skyKey){skyKey=key;
    delete sky.canvas.dataset.solarPhotoFrame;
    let localSun=[0,0,1]; // The solar sky camera looks directly at the common Sun.
    if(lunar){
@@ -618,11 +618,10 @@ function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,light
     localSun=local.sun;moonFront.draw(-1000,-1000,1,basis,localSun);
     sky.renderLunarScene({visible:observed.moonAltitude>0,texture:moonFront.canvas,shadow:(ctx,target)=>shadowSurface.draw(ctx,{layout:local.layout,center:local.center,radius:local.radius,model:lunar.model,mode:'lunar',...target,shade:true,edges:false,lunarAppearance:true})});
    }else{
-    const mix=dragBlend();
-    const photo=mix<1&&state.observerSelected&&!observerTransition.active&&
+    const photo=!adjustedSky&&state.observerSelected&&!observerTransition.active&&
       solarPhotoFrame(state.referenceCase,eventAngle(),contacts,observed,()=>{if(!disposed){skyKey='';request();}});
-    if(photo&&mix===0)sky.renderSolarPhoto(photo);
-    else{sky.phaseKey='';sky.renderObserved(state,mix>0?{...observed,hypothetical:true}:observed);if(photo)sky.renderSolarPhoto(photo,1-mix);}
+    if(photo)sky.renderSolarPhoto(photo);
+    else sky.renderObserved(state,observed);
    }
    $('solarPhotoLabel').hidden=!sky.canvas.hasAttribute('data-solar-photo-frame');
    canvas.dataset.localSunDirection=JSON.stringify(localSun);canvas.dataset.lightFrame=JSON.stringify({sun:lunar?.model.SUN||reference?.model.SUN||M.SUN,sunRadius:lunar?.model.SUN_R||reference?.model.SUN_R||M.SUN_R,modelSpace:lunar?'camera':state.observerSpace,background:lightDirection,globeSun:sun,observerSun:observed.sunDirection,space:state.observerSpace});
@@ -632,7 +631,9 @@ function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,light
 canvas.addEventListener('click',event=>{if(state.mode!=='solar')return;const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*1600/rect.width,y=(event.clientY-rect.top)*900/rect.height,hit=state.candidateHits?.find(p=>Math.hypot(p.x-x,p.y-y)<=22);if(hit)$('observerCandidates').children[hit.index].click();});
 let dragLimits={min:1,max:1};
 function setDistance(value){
- distanceScale=M.clamp(value,dragLimits.min,dragLimits.max);
+ const next=M.clamp(value,dragLimits.min,dragLimits.max);
+ if(whatIf && next!==distanceScale)adjustedSky=true;
+ distanceScale=next;
  const percent=Math.round(distanceScale*100);
  $('moonHandle').setAttribute('aria-valuenow',String(percent));
  $('moonHandle').setAttribute('aria-valuetext','初始距离的 '+percent+'%');
@@ -653,6 +654,7 @@ function toggleWhatIf(){
  $('whatIfToggle').setAttribute('aria-pressed',String(whatIf));
  $('whatIfNote').hidden=handle.hidden=!whatIf;
  distanceReturn=!whatIf&&distanceScale!==1?{from:distanceScale,start:performance.now(),duration:motion.matches?120:600}:null;
+ if(!whatIf && !distanceReturn)adjustedSky=false;
  setDistance(distanceScale);
 
 }

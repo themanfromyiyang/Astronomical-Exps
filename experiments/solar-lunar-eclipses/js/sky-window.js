@@ -75,23 +75,17 @@
     var altitude=sky.altitude===undefined?M.dot(M.unit(sky.P),M.unit(M.sub(M.SUN,sky.P))):sky.altitude;
     if(altitude<=0){ctx.fillStyle='#080e1b';ctx.fillRect(0,0,w,h);ctx.fillStyle='#d8e2ef';ctx.font='16px "Alibaba PuHuiTi 3",sans-serif';ctx.textAlign='center';ctx.fillText('观察点 A：太阳在地平线下',w/2,h/2);ctx.textAlign='left';return;}
     var cx = w / 2, cy = h / 2;
-    var extent = Math.max(sky.moonR * 1.5, Math.min(0.7, sky.sep) + sky.moonR * 0.75);
-    if(sky.visibility!==undefined)extent=Math.max(sky.sunR*1.3,Math.min(.7,sky.sep)+sky.moonR)*1.1;
-    var K = (h * 0.46) / extent;
-    var Rs = sky.sunR * K;
+    // Match the 140-pixel solar diameter in the 352-pixel reference frames.
+    var Rs = Math.min(w,h) * (70 / 352);
+    var K = Rs / sky.sunR;
     var Rm = sky.moonR * K;
     var side = sky.cross >= 0 ? 1 : -1;
     var sep = sky.sep * K;
     var mx = sky.offsetX===undefined?cx:cx+sky.offsetX*K, my = sky.offsetY===undefined?cy-side*sep:cy-sky.offsetY*K;
 
-    var vis = sky.visibility===undefined?M.sunVisible(sky.P, sky.M, M.RM):sky.visibility;
-    var light = 0.09 + 0.91 * Math.pow(vis, 0.55);
-
     ctx.fillStyle='#07090f';ctx.fillRect(0,0,w,h);
     var total = sky.moonR >= sky.sunR && sky.sep <= sky.moonR - sky.sunR;
-    var ring = total ? M.clamp(1 - sky.sep / Math.max(1e-6, sky.moonR - sky.sunR), 0, 1) : 0;
-
-    if(sky.hypothetical)ring=M.clamp(1-vis/.08,0,1);
+    var ring = total ? M.clamp((sky.moonR - sky.sunR - sky.sep) / (.015 * sky.sunR), 0, 1) : 0;
     if (ring > 0.001) {
       if(!this.coronaTexture){
         var corona=document.createElement('canvas');corona.width=corona.height=512;
@@ -105,7 +99,7 @@
         }
         cc.putImageData(ci,0,0);this.coronaTexture=corona;
       }
-      ctx.save();ctx.globalAlpha=ring;ctx.drawImage(this.coronaTexture,mx-Rm*2.245,my-Rm*2.245,Rm*4.49,Rm*4.49);ctx.restore();
+      ctx.save();ctx.globalAlpha=ring;ctx.drawImage(this.coronaTexture,cx-Rs*2.245,cy-Rs*2.245,Rs*4.49,Rs*4.49);ctx.restore();
     }
 
     // A cached filtered-light photosphere. Appearance only; disc geometry stays exact.
