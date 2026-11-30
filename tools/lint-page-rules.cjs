@@ -42,9 +42,10 @@ function checkAlignedRow(record, { state, expected, group, items, tolerance }) {
       problems.push(item.label + ' 隐藏、无读数或裁切');
     }
     if (Math.abs(item.box.y - items[0].box.y) > tolerance ||
+        Math.abs(item.box.width - items[0].box.width) > tolerance ||
         Math.abs(item.box.height - items[0].box.height) > tolerance ||
-        Math.abs(item.labelBottom - items[0].labelBottom) > tolerance ||
-        Math.abs(item.valueBottom - items[0].valueBottom) > tolerance) {
+        Math.abs(item.labelTop - items[0].labelTop) > tolerance ||
+        Math.abs(item.valueTop - items[0].valueTop) > tolerance) {
       problems.push(item.label + ' 与同组条目未对齐');
     }
     if (index > 0 && item.box.x < right(items[index - 1].box) - tolerance) {
@@ -82,23 +83,127 @@ const scenarios = {
     const readouts = page.locator('#hallReadouts');
     await page.keyboard.press('Escape');
     await readouts.waitFor();
-    const data = await readouts.evaluate(node => {
-      const box = el => el.getBoundingClientRect().toJSON();
-      const items = [...node.querySelectorAll('.metric')].map(metric => {
-        const label = metric.querySelector('dt');
-        const value = metric.querySelector('output');
-        const rect = box(metric);
-        return {
-          label: label?.textContent.trim(), value: value?.textContent.trim(),
-          box: rect, labelBottom: label && box(label).bottom, valueBottom: value && box(value).bottom,
-          visible: rect.width > 0 && rect.height > 0 && getComputedStyle(metric).visibility === 'visible',
-          clipped: [metric, label, value].some(el => el &&
-            /hidden|clip|auto|scroll/.test(getComputedStyle(el).overflowX) && el.scrollWidth > el.clientWidth + 1)
-        };
+    const measureReadouts = async () => {
+      await readouts.locator('.metric-value.is-changing').first().waitFor({ state: 'hidden' });
+      return readouts.evaluate(node => {
+        const box = el => el.getBoundingClientRect().toJSON();
+        const items = [...node.querySelectorAll('.metric')].map(metric => {
+          const label = metric.querySelector('dt');
+          const value = metric.querySelector('output');
+          const rect = box(metric);
+          return {
+            label: label?.textContent.trim(), value: value?.textContent.trim(),
+            box: rect, labelTop: label && box(label).top, valueTop: value && box(value).top,
+            visible: rect.width > 0 && rect.height > 0 && getComputedStyle(metric).visibility === 'visible',
+            clipped: [label, metric.querySelector('.metric-value-group')].some(el => {
+              if (!el) return false;
+              const style = getComputedStyle(metric);
+              const scale = rect.width / metric.offsetWidth;
+              return box(el).right > rect.right - parseFloat(style.paddingRight) * scale + 1;
+            })
+          };
+        });
+        return { group: box(node), items };
       });
-      return { group: box(node), items };
+    };
+    const data = await measureReadouts();
+    const [latitude, ...metrics] = data.items;
+    const state = '上海观测';
+    checkAlignedRow(record, { state, expected: ['偏转周期', '偏转速度', '单摆周期'], group: data.group, items: metrics, tolerance });
+    const rail = page.locator('.latitude-overlay .lat-label');
+    const buttons = await page.locator('.globe-turn').evaluateAll(nodes =>
+      nodes.map(node => ({ name: node.id, box: node.getBoundingClientRect().toJSON() })));
+    const ticks = await rail.evaluateAll(nodes => nodes.filter(node => node.getClientRects().length)
+      .map(node => ({ name: node.textContent, box: node.getBoundingClientRect().toJSON() })));
+    const frame = await page.locator('#stage').boundingBox();
+    checkProtectedContent(record, {
+      state, frame, tolerance, subjects: [{ name: '观测读数', box: data.group }, ...ticks], covers: buttons
     });
-    checkAlignedRow(record, { state: '上海观测', expected: ['纬度', '偏转周期', '偏转速度', '单摆周期'], ...data, tolerance });
+    const problems = [];
+    if (!latitude || latitude.label !== '当前纬度' || !latitude.visible || !latitude.value || latitude.clipped ||
+        !contains(data.group, latitude.box, tolerance) || bottom(latitude.box) > metrics[0]?.box.y + tolerance ||
+        Math.abs(latitude.box.x - metrics[0]?.box.x) > tolerance ||
+        Math.abs(right(latitude.box) - right(metrics.at(-1)?.box ?? latitude.box)) > tolerance) {
+      problems.push('当前纬度应完整显示在三列读数上方并与两端对齐');
+    }
+    if (buttons.some(button => bottom(button.box) > data.group.y + tolerance)) {
+      problems.push('地球仪旋转按钮应位于读数面板上方');
+    }
+    record({ rule: 'readout-panel', state, latitude, buttons, problems });
+    for (const [id, name, latitudeValue] of [['singapore', '新加坡', '1.35'], ['south', '南极', '90.00']]) {
+      await page.locator(`.city[data-id="${id}"]`).click();
+      await page.waitForFunction(value => document.querySelector('#observationLatitude').textContent === value &&
+        document.querySelector('#precessionReadout').getAttribute('aria-busy') === 'false', latitudeValue);
+      const sample = await measureReadouts();
+      checkAlignedRow(record, {
+        state: name, group: sample.group, items: sample.items.slice(1), tolerance,
+        expected: ['偏转周期', '偏转速度', '单摆周期']
+      });
+      if (id === 'south') {
+        // Read the miniature's painted pixels. The transparent canvas extends beyond the subject.
+        const painted = await page.locator('#globeObservatory').evaluate(canvas => {
+          const box = canvas.getBoundingClientRect();
+          const { width, height } = canvas;
+          const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+          for (let y = height - 1; y >= 0; y--) {
+            for (let x = 0; x < width; x++) {
+              if (pixels[(y * width + x) * 4 + 3] > 12) return box.top + (y + 1) * box.height / height;
+            }
+          }
+          return null;
+        });
+        record({
+          rule: 'miniature-clearance', state: name, paintedBottom: painted, panelTop: sample.group.y,
+          problems: painted === null || painted + 4 > sample.group.y ? ['小傅科摆未绘制或下方留白不足'] : []
+        });
+      }
+    }
+    const toggle = page.getByRole('switch', { name: '显示全部地点的摆动轨迹' });
+    const miniature = page.locator('#globeObservatory');
+    const tips = page.locator('.city-trail-tip:visible');
+    const switchBox = await toggle.boundingBox();
+    const overviewProblems = [];
+    if (await toggle.getAttribute('aria-checked') !== 'false' || await tips.count() || !await miniature.isVisible()) {
+      overviewProblems.push('默认应显示单点微缩摆');
+    }
+    for (let index = 0; index < 2; index++) {
+      await toggle.click();
+      await tips.first().waitFor();
+      const front = await page.locator('.city:not(.hidden)').evaluateAll(nodes => nodes.map(node => node.dataset.id).sort());
+      const previews = await tips.evaluateAll(nodes => nodes.map(node => node.dataset.city).sort());
+      if (front.join('|') !== previews.join('|') || await miniature.isVisible() ||
+          await toggle.getAttribute('aria-checked') !== 'true') {
+        overviewProblems.push('总览应为每个正面地点显示一张轨迹提示');
+      }
+      if (index === 0) {
+        const northTip = tips.filter({ has: page.locator('.city-trail-bob') }).and(page.locator('[data-city="north"]'));
+        const initial = await northTip.evaluate(node => ({
+          path: node.querySelector('path').getAttribute('d'),
+          x: node.querySelector('.city-trail-bob').getAttribute('cx'),
+          y: node.querySelector('.city-trail-bob').getAttribute('cy')
+        }));
+        if (!initial.path || initial.x === null || initial.y === null) {
+          overviewProblems.push('总览轨迹和摆球应同时绘制');
+        } else if (!await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          await page.waitForFunction(({path, x, y}) => {
+            const tip = document.querySelector('.city-trail-tip[data-city="north"]');
+            const ball = tip.querySelector('.city-trail-bob');
+            return tip.querySelector('path').getAttribute('d') !== path &&
+              (ball.getAttribute('cx') !== x || ball.getAttribute('cy') !== y);
+          }, initial);
+        }
+      }
+      await toggle.click();
+      await tips.first().waitFor({ state: 'hidden' });
+      await miniature.waitFor();
+      const selected = await page.locator('.city.selected').getAttribute('data-id');
+      const current = await toggle.boundingBox();
+      if (selected !== 'south' || await toggle.getAttribute('aria-checked') !== 'false' ||
+          Object.keys(switchBox).some(key => Math.abs(current[key] - switchBox[key]) > tolerance)) {
+        overviewProblems.push('切回单点应保留南极选择及开关位置');
+      }
+    }
+    record({ rule: 'trail-overview-toggle', state: '地点轨迹切换', problems: overviewProblems });
   },
   'solar-lunar-eclipses': async (page, tolerance, record) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

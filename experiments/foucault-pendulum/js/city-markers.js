@@ -3,6 +3,8 @@
 // selected/default states are expressed in CSS classes. A selected city also
 // highlights its latitude with a ring, and latitude degree labels follow the
 // visible latitude arcs.
+import { createMiniatureTrail } from './globe-observatory.js?v=20261129-live-trails';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 export const CITIES = [
@@ -87,10 +89,10 @@ export function createCityMarkers(svg) {
   });
 
   // Screen extent of each visible city's name + coord rows. The north pole label sits left of its marker to clear the latitude scale.
-  function cityBlocks() {
+  function cityBlocks(showSelected = false) {
     const blocks = [];
     for (const it of items) {
-      if (!it.front || it.selected) continue;
+      if (!it.front || (it.selected && !showSelected)) continue;
       if (it.labelDy === undefined) it.labelDy = 0;
       const left = labelOnRight(it);
       const ax = left ? it.x + 14 : it.x - 14;
@@ -107,8 +109,8 @@ export function createCityMarkers(svg) {
   // Two city labels can still collide with each other (a rotating city label
   // reaching the pole marker). Two city labels have no freedom in anchor, so
   // nudge the lower one down by whole rows until the pair clears.
-  function resolveCityLabels() {
-    const blocks = cityBlocks().sort((a, b) => a.y1 - b.y1);
+  function resolveCityLabels(showSelected) {
+    const blocks = cityBlocks(showSelected).sort((a, b) => a.y1 - b.y1);
     for (let i = 0; i < blocks.length; i++) {
       for (let j = 0; j < i; j++) {
         const A = blocks[j], B = blocks[i];
@@ -121,7 +123,7 @@ export function createCityMarkers(svg) {
       }
     }
     for (const it of items) {
-      if (!it.front || it.selected) continue;
+      if (!it.front || (it.selected && !showSelected)) continue;
       if (it.labelDy === undefined) it.labelDy = 0;
       const left = labelOnRight(it);
       const dx = left ? 14 : -14;
@@ -129,6 +131,92 @@ export function createCityMarkers(svg) {
       it.coord.setAttribute('x', dx);
       it.name.setAttribute('y', -4 + it.labelDy);
       it.coord.setAttribute('y', 13 + it.labelDy);
+    }
+  }
+
+  const tipLayer = el('g', { class: 'city-trail-tips', 'aria-hidden': 'true', display: 'none' });
+  svg.insertBefore(tipLayer, items[0].g);
+  const tipSize = 68;
+  const tipHalf = tipSize / 2;
+  const trailTips = new Map();
+  let tickBoxes;
+  let tipsVisible = false;
+  let trailTime = 0;
+  const pathRefreshInterval = .05;
+
+  function drawTrailTip(tip) {
+    const {x, z} = tip.motion.point(trailTime);
+    tip.bob.setAttribute('cx', x.toFixed(2));
+    tip.bob.setAttribute('cy', z.toFixed(2));
+    if (trailTime >= tip.nextPathRefresh) {
+      tip.path.setAttribute('d', tip.motion.path(trailTime));
+      tip.nextPathRefresh = trailTime + pathRefreshInterval;
+    }
+  }
+
+  function advanceTrailTips(dt) {
+    if (!tipsVisible) return;
+    trailTime += dt;
+    for (const it of items) {
+      const tip = trailTips.get(it.c.id);
+      if (it.front && tip) drawTrailTip(tip);
+    }
+  }
+
+  function updateTrailTips(enabled) {
+    if (enabled !== tipsVisible) {
+      tipsVisible = enabled;
+      tipLayer.setAttribute('display', enabled ? 'inline' : 'none');
+      if (enabled) {
+        tickBoxes = [...latGroup.querySelectorAll('.lat-label')].map(label => {
+          const {x, y, width, height} = label.getBBox();
+          return {x1:x, y1:y, x2:x+width, y2:y+height};
+        });
+      }
+    }
+    if (!enabled) return;
+    const front = items.filter(item => item.front);
+    const blocked = [...cityBlocks(true), ...tickBoxes, ...front.map(({x,y}) =>
+      ({x1:x-8, y1:y-8, x2:x+8, y2:y+8}))];
+    for (const it of items) {
+      let tip = trailTips.get(it.c.id);
+      if (!it.front) {
+        tip?.group.setAttribute('display', 'none');
+        continue;
+      }
+      if (!tip) {
+        const group = el('g', { class: 'city-trail-tip', 'data-city': it.c.id });
+        const pointer = el('polygon', {});
+        const card = el('rect', { x:-tipHalf, y:-tipHalf, width:tipSize, height:tipSize, rx:8 });
+        const path = el('path', {});
+        const bob = el('circle', { class: 'city-trail-bob', r: 4 });
+        group.append(pointer, card, path, bob);
+        tipLayer.append(group);
+        tip = {group, pointer, path, bob, motion: createMiniatureTrail(it.c.lat), nextPathRefresh: 0};
+        trailTips.set(it.c.id, tip);
+      }
+      let best;
+      const preferred = it.c.id === 'north' ? 1 : -1;
+      for (const side of [preferred, -preferred]) {
+        for (const dx of [0, -28, 28, -55, 55, -82, 82]) {
+          const x = Math.max(tipHalf + 32, it.x + dx);
+          const y = it.y + side * (tipHalf + 16);
+          const box = {x1:x-tipHalf, y1:y-tipHalf, x2:x+tipHalf, y2:y+tipHalf};
+          const overlap = blocked.reduce((sum, other) => sum +
+            Math.max(0, Math.min(box.x2 + PAD, other.x2) - Math.max(box.x1 - PAD, other.x1)) *
+            Math.max(0, Math.min(box.y2 + PAD, other.y2) - Math.max(box.y1 - PAD, other.y1)), 0);
+          const score = overlap * 10 + Math.abs(x - it.x) + (side !== preferred ? 18 : 0);
+          if (!best || score < best.score) best = {x, y, side, box, score};
+        }
+      }
+      blocked.push(best.box);
+      const ax = it.x - best.x;
+      const edge = -best.side * (tipHalf - 1);
+      const base = Math.max(-tipHalf + 11, Math.min(tipHalf - 11, ax));
+      tip.pointer.setAttribute('points', `${base-8},${edge} ${base+8},${edge} ${ax},${it.y-best.y+best.side*7}`);
+      tip.group.setAttribute('transform', `translate(${best.x},${best.y})`);
+      tip.group.setAttribute('display', 'inline');
+      drawTrailTip(tip);
     }
   }
 
@@ -146,7 +234,7 @@ export function createCityMarkers(svg) {
     ringPath.setAttribute('d', parts.join(''));
   }
 
-  function update(basis, selectedId) {
+  function update(basis, selectedId, showTrails = false) {
     const { axis, e2, e3 } = basis;
     for (const it of items) {
       const p = it.c.lat * Math.PI / 180, l = it.c.lon * Math.PI / 180;
@@ -174,7 +262,8 @@ export function createCityMarkers(svg) {
       it.coord.setAttribute('x', dx); it.coord.setAttribute('y', 13);
       it.labelDy = 0;
     }
-    resolveCityLabels();
+    resolveCityLabels(showTrails);
+    updateTrailTips(showTrails);
     const selected = items.find((item) => item.selected);
     if(selected)updateRing(selected.c.lat * Math.PI / 180, axis);
     else ringPath.setAttribute('d','');
@@ -190,5 +279,5 @@ export function createCityMarkers(svg) {
     }
   }
 
-  return { update, onClick };
+  return { update, onClick, advanceTrailTips };
 }

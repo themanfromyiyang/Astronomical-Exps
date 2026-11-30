@@ -1,1 +1,5 @@
 LibTV CLI Seedream 5.5 local retouch node d5ceb734-7398-4593-bf8e-d8d52a556259; source crop (900,940,2816,1420). Original hall preserved outside annular mask. Generated cleaned texture aligned to original crop; deterministic projective ticks every 5 degrees and unique labels every 30 degrees. Visual calibration only, not a measurement instrument.
+
+The saved pre-G hall uses `stage1-hall-inner-ticks.webp`, a lossless local edit of `stage1-hall-silver-compass.webp`. The outer graduation strokes were removed locally and redrawn every 6 degrees on the inner ellipse, with five equal intervals per 30-degree sector. All 12 label regions retain their source pixels. The original remains available in the floor comparison.
+
+The default hall now uses `stage1-hall-soft-stone.webp`, selected as G from LibTV CLI Seedream 5.5 canvas 7b1924155a2140389383be00103647d6. The stone face is composited inside the scale ellipse, with a continuous white inlay and an unstretched foreground patch from `stage1-hall-scale-corrected.png`. The 12 labels move inward along their angular directions; black 6-degree graduations stay fixed.
