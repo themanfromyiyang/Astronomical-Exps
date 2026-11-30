@@ -31,8 +31,8 @@ const revealedVelocityNodes=new Set();
 const brandStyle=getComputedStyle($('#app'));
 const speedAxisColors={
  edge:brandStyle.getPropertyValue('--brand-60').trim(),
- surface:brandStyle.getPropertyValue('--brand-surface').trim(),
- fill:brandStyle.getPropertyValue('--brand-40').trim(),
+ surface:brandStyle.getPropertyValue('--brand').trim(),
+ fill:brandStyle.getPropertyValue('--brand-22').trim(),
  text:brandStyle.getPropertyValue('--brand-13').trim()
 };
 const velScene=createVelocityScene({speedAxisColors,arrows:forceArrows,drawSpaceBackdrop:context=>sky.drawBackdrop(context),onFrame:()=>{dirty=true;},onChange:()=>syncVelocityControls(),onState(t){const el=document.getElementById('feedback');if(el.textContent!==t)el.textContent=t;}});

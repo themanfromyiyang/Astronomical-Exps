@@ -1,13 +1,14 @@
 /* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
 #app[data-brand-theme] {
-  --operation-tip-accent: var(--brand-60);
-  --operation-tip-text: var(--brand-13);
-  --operation-tip-bg: var(--brand-surface);
+  --rocket-on-blue: #020406;
+  --operation-tip-accent: var(--brand);
+  --operation-tip-text: var(--brand-ink);
+  --operation-tip-bg: var(--brand-40);
 }
 #app .direction-orbit-tip {
-  --operation-tip-accent: var(--brand-60);
-  --operation-tip-text: var(--brand-13);
-  --operation-tip-bg: var(--brand-surface);
+  --operation-tip-accent: var(--brand);
+  --operation-tip-text: var(--brand-ink);
+  --operation-tip-bg: var(--brand-40);
 }
 
 /* The active lesson has the strongest fill. Chapters stay quiet when expanded. */
@@ -16,9 +17,10 @@
   border-radius: 12px;
 }
 #app #chapters > button::before { color: var(--brand-60); }
+#app #chapters > button:is(:hover, [aria-expanded="true"])::before { color: var(--brand-ink); }
 #app #chapters > button:is(:hover, [aria-expanded="true"]) {
-  color: var(--brand-13);
-  background: var(--brand-surface);
+  color: var(--brand-ink);
+  background: var(--brand-60);
 }
 #app #chapters #steps { border-color: var(--brand-60); }
 #app #chapters #steps button {
@@ -36,9 +38,9 @@
 #app #rocket-part-tabs,
 #app #controls button,
 #app .launch-altitude-pages button {
-  color: var(--brand-13);
-  border: 1px solid var(--brand-60);
-  background: var(--brand-surface);
+  color: var(--brand-ink);
+  border: 1px solid var(--brand);
+  background: var(--brand-60);
 }
 #app #next.rocket-next-action,
 #app #page-actions button {
@@ -58,11 +60,14 @@
 #app #next:disabled,
 #app #controls button:disabled,
 #app .launch-altitude-pages button:disabled {
-  opacity: .66;
-  color: var(--brand-40);
-  background: var(--brand-surface);
+  opacity: 1;
+  color: var(--brand-ink);
+  background: var(--brand-40);
+  border-color: var(--brand-60);
+  border-style: dashed;
 }
-#app #rocket-part-tabs button { background: transparent; color: var(--brand-13); }
+#app #rocket-part-tabs { background: var(--brand); }
+#app #rocket-part-tabs button { background: transparent; color: var(--rocket-on-blue); }
 #app #rocket-part-tabs button:is(:hover, [aria-selected="true"]),
 #app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
   color: var(--brand-ink);
@@ -70,18 +75,28 @@
   border-color: var(--brand-60);
 }
 #app[data-step="2"] #controls [data-segmented-control] {
-  background: var(--brand-surface);
+  background: var(--brand);
   border-color: var(--brand-60);
 }
 #app[data-step="2"] #controls [data-segmented-control] button {
-  color: var(--brand-13);
+  color: var(--rocket-on-blue);
   background: transparent;
 }
 #app #velocity-preset-axis button {
-  --tip-bg: var(--brand-surface);
-  color: var(--brand-13);
+  --tip-bg: var(--brand-60);
+  border-radius: 999px;
+  color: var(--brand-ink);
   border-color: var(--brand-60);
 }
+/* The 56 px icon shares the original 52 px row's centerline. */
+#app #velocity-preset-axis button:not(.is-revealed) {
+  width: 56px;
+  height: 56px;
+  margin-top: -2px;
+  padding: 0;
+  border-radius: 50%;
+}
+#app #velocity-preset-axis button:not(.is-revealed)::before { content: none; }
 #app #velocity-preset-axis button:is(:hover, [aria-pressed="true"]) {
   --tip-bg: var(--brand-22);
   color: var(--brand-ink);
@@ -98,13 +113,13 @@
 #app #separation-progress li[aria-current="step"] { color: var(--brand-40); }
 #app .rocket-launch-toast,
 #app #launch-altitude-detail {
-  color: var(--brand-13);
-  background: var(--brand-surface);
+  color: var(--brand-ink);
+  background: var(--brand-60);
   border-color: var(--brand-60);
 }
 #app .launch-record-point::before {
   background: var(--brand-40);
-  border-color: var(--brand-surface);
+  border-color: var(--brand);
 }
 #app .launch-record-point:is(:hover, [aria-pressed="true"])::before {
   background: var(--brand-13);
@@ -131,9 +146,9 @@
   background: var(--brand-13);
 }
 #app .rocket-3d-status button {
-  background: var(--brand-surface);
-  border-color: var(--brand-60);
-  color: var(--brand-13);
+  background: var(--brand-60);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 #app #controls legend,
 #app .direction-panels h3 { color: var(--brand-13); }
