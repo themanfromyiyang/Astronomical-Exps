@@ -1,11 +1,19 @@
 /* Analysis 05 matches the indigo exhibition hall. */
-.astro-stage-progress, .hall-readouts, .fp-parameter-dialog, .fp-demo-speed {
+.hall-readouts, .fp-parameter-dialog, .fp-demo-speed {
   background: var(--brand-surface);
   border: 1px solid var(--brand-60);
   color: var(--brand-13);
 }
+.astro-stage-progress {
+  background: transparent;
+  box-shadow: none;
+  color: var(--brand-13);
+}
 .astro-stage-progress li + li::before { border-color: var(--brand-40); }
 .astro-stage-progress li { padding: 3px 10px 3px 4px; border-radius: 999px; }
+.astro-stage-progress li:not(.current, :hover) > span:last-child {
+  text-shadow: 0 1px 2px var(--brand-surface), 0 0 4px var(--brand-surface);
+}
 .astro-stage-progress .step-number {
   background: var(--brand-40);
   color: var(--brand-ink);

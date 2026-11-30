@@ -57,6 +57,8 @@
   border-top: 2px dashed var(--brand-40);
   background: none;
 }
+#story #assign [data-side],
+#story #options .option { border-radius: 999px; }
 #story .option[data-owner], #story #assign [data-side] {
   border-color: var(--side);
   color: var(--side);
