@@ -186,7 +186,7 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('.calculation-rod').count(),1);
  assert.equal(await page.locator('[data-rod=subsolar]').count(),0);
  assert.equal(await page.locator('[data-rod=site] .calculation-rod').count(),1);
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('.solar-field')).display!=='none');
+ assert.equal(await page.locator('#earth-sunlight').isVisible(),true,'Calculation keeps the full-stage sunlight layer visible');
  assert.equal(await page.locator('.calculation-rods').isVisible(),true);
  for(const rod of await page.locator('.calculation-rod').all()){
   const bounds=await rod.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<890);

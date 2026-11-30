@@ -80,8 +80,36 @@ async function verify(page, url) {
   assert.equal(await page.locator('#panel-body input[type=range]:visible').count(), 0);
   const fixtures = () => page.evaluate(() => scenePreview.fixtures());
   const original = await fixtures();
+  const fixtureIds = original.map(lamp => lamp.id);
+  for (const id of ['road-14', 'road-15']) assert(fixtureIds.includes(id), id + ' is retained');
+  for (const id of ['path-33', 'path-43', 'path-35', 'path-36', 'road-7', 'road-8', 'path-40', 'path-31', 'path-37']) {
+    assert(!fixtureIds.includes(id), id + ' is removed');
+  }
+  const foot = id => original.find(lamp => lamp.id === id).foot;
+  const lines = [
+    ['road-14','road-12','path-32','road-2','road-11','road-15'],
+    ['path-34','road-3','road-4'],
+    ['road-22','road-18','road-5','road-3','path-32','road-9'],
+    ['road-23','road-19','road-6','road-4','road-2','road-10']
+  ];
+  for (const ids of lines) {
+    const [x,y] = foot(ids[0]);
+    const [endX,endY] = foot(ids.at(-1));
+    const dx = endX-x, dy = endY-y;
+    for (const id of ids.slice(1,-1)) {
+      const [px,py] = foot(id);
+      assert(Math.abs(dx*(py-y)-dy*(px-x))/Math.hypot(dx,dy) < .01,
+        id + ' lies on the surveyed row');
+    }
+  }
+  for (const [left, right] of [['road-3', 'road-4'], ['road-5', 'road-6']]) {
+    const a = original.find(lamp => lamp.id === left);
+    const b = original.find(lamp => lamp.id === right);
+    assert.equal(a.foot[1], b.foot[1], left + ' and ' + right + ' share a depth');
+    assert.equal(a.emitter[1], b.emitter[1], left + ' and ' + right + ' align at the lampshade');
+  }
   await page.locator('#panel-body [data-shade="full"]').click();
-  await page.getByRole('radio', {name: '较亮', exact: true}).check();
+  await page.getByRole('radio', {name: '中亮', exact: true}).check();
   await settle();
   const modified = await fixtures();
   assert.deepEqual(modified.filter((lamp, index) =>

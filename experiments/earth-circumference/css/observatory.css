@@ -223,7 +223,7 @@ body { position:relative;overflow:clip; }
 .observation-viewport:has(.shadow-measure-host.is-measuring) .measure-entry-hint,
 .observation-panel.has-shadow-result .measure-entry-hint,
 .observation-panel[data-site="subsolar"] .measure-entry-hint { display:none; }
-.stage:has(.shadow-measure-host.is-measuring) .sun-arrows { display:none!important; }
+.stage:not(.is-calculating):has(.shadow-measure-host.is-measuring) .sun-arrows { display:none!important; }
 @keyframes measure-entry-prompt { 0%,100% { border-color:#e3ca9866;box-shadow:0 5px 18px #07131c33; } 50% { border-color:#ffe1a6;box-shadow:0 5px 22px #d4aa572c; } }
 @media (prefers-reduced-motion:reduce) { .measure-entry-hint { animation:none; } }
 .subsolar-zero-note { position:absolute;top:20px;left:20px;right:76px;width:max-content;max-width:calc(100% - 96px);padding:10px 14px;border-radius:9px;background:#fff9e8eb;color:#354959;font-size:17px;font-weight:500;pointer-events:none; }
@@ -246,7 +246,6 @@ body { position:relative;overflow:clip; }
 .shadow-measure-host { position:absolute;inset:0; }
 .shadow-measure-host[hidden] { display:none; }
 .simple-calculation { top:130px;padding:28px; }
-.stage.is-calculating .sun-arrows { visibility:hidden; }
 .simple-calculation h2 { margin:0 0 24px; }
 .simple-calculation .calculation-evidence { display:flex;gap:16px;margin-bottom:24px; }
 .simple-calculation .calculation-evidence button { flex:1;display:grid;gap:10px;text-align:left;margin:0;padding:16px;background:#203b47;border:1px solid #4b6571; }
@@ -267,8 +266,6 @@ body { position:relative;overflow:clip; }
 
 .calculation-rod { fill:none;stroke:#d8c6a4;stroke-width:11;stroke-linecap:butt;filter:drop-shadow(2px 2px 2px #06121b); }
 .calculation-shadow { fill:none;stroke:#2a2118;stroke-width:16;stroke-linecap:butt;filter:drop-shadow(0 0 1px #fff6df) drop-shadow(0 0 3px #fff1cc); }
-.solar-field { pointer-events:none; }
-.solar-ray { fill:none;stroke:#ffb56a;stroke-width:2;stroke-dasharray:10 12;opacity:.55; }
 .calculation-ray { fill:none;stroke:#ffe3a8;stroke-width:3.5;stroke-linecap:round; }
 .calculation-zenith,.calculation-right { fill:none;stroke:#fff4ca;stroke-width:3; }
 .calculation-rods .zenith-label,.calculation-rods .altitude-label { font-size:16px; }
@@ -639,16 +636,17 @@ body .experiment-operation-tip,
 
 .stage:not(.is-measuring) .point-guides .prime-meridian .prime-front{stroke-dasharray:none;stroke-width:3;opacity:1}
 
-.orbit-current-date{position:absolute;left:286px;top:550px;transform:translateX(-50%);white-space:nowrap;color:#e4edef;font-family:var(--font-ui);font-size:var(--type-body);font-weight:400}
-.stage:not(.is-measuring)[data-view-mode="orbit"] .orbit-current-date{top:620px}
-
 .step-entry-note { position:absolute;right:0;top:100%;width:max-content;max-width:470px;padding:10px 14px;border:1px solid var(--control-gold);border-radius:8px;background:var(--control-night);color:var(--control-gold-light);font-size:17px;z-index:1; }
 .step-entry-note[hidden] { display:none; }
 
 
 /* The star map stays at stage size as the orbit window reveals more of it. */
 .orbit-viewport {
-  --orbit-inset: 255px 44px 125px 1020px;
+  --orbit-top: 255px;
+  --orbit-right: 44px;
+  --orbit-left: 1020px;
+  --orbit-bottom: 125px;
+  --orbit-inset: var(--orbit-top) var(--orbit-right) var(--orbit-bottom) var(--orbit-left);
   --orbit-corner: 16px;
   position: absolute;
   inset: 0;
@@ -659,6 +657,23 @@ body .experiment-operation-tip,
   transition: clip-path .55s cubic-bezier(.4,0,.2,1), opacity .55s ease;
 }
 .orbit-starfield { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .7; }
+.orbit-current-date {
+  position: absolute;
+  top: calc(var(--orbit-top) + 24px);
+  left: var(--orbit-left);
+  right: var(--orbit-right);
+  width: max-content;
+  margin-inline: auto;
+  padding: 8px 18px;
+  border: 1px solid #bdc9e27a;
+  border-radius: 999px;
+  background: var(--control-night);
+  color: #e4edef;
+  font: 400 var(--type-body)/1.3 var(--font-ui);
+  white-space: nowrap;
+  transition: top .55s cubic-bezier(.4,0,.2,1), left .55s cubic-bezier(.4,0,.2,1), right .55s cubic-bezier(.4,0,.2,1);
+}
+.stage.is-measuring .orbit-current-date { visibility: hidden; }
 .orbit-viewport::after {
   content: "";
   position: absolute;
@@ -668,7 +683,10 @@ body .experiment-operation-tip,
   transition: inset .55s cubic-bezier(.4,0,.2,1), border-radius .55s ease, opacity .55s ease;
 }
 .stage[data-view-mode="orbit"] .orbit-viewport {
-  --orbit-inset: 0px 0px 0px 0px;
+  --orbit-top: 0px;
+  --orbit-right: 0px;
+  --orbit-bottom: 0px;
+  --orbit-left: 0px;
   --orbit-corner: 0px;
 }
 .stage[data-view-mode="orbit"] .orbit-viewport::after,

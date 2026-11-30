@@ -5,7 +5,7 @@ description: 在 Astronomical-Exps 中设计和评估 Tempad Dev/Figma 原生灰
 
 # 灰度交互原型 Agent
 
-先读仓库根 AGENTS.md、README.md、docs/AGENT_GIT_WORKFLOW.md，再读 tools/prototype-flow/README.md 和 tools/prototype-flow/AGENT.md。具体实验须读其 AGENTS.md、REQUIREMENTS.md 及 Function-Spec/OPEN_DECISIONS.md。当前用户明确指令优先。
+先读仓库根 AGENTS.md、README.md、docs/AGENT_GIT_WORKFLOW.md，再读 tools/prototype-flow/README.md 和 tools/prototype-flow/AGENT.md。具体实验须读其 AGENTS.md和 REQUIREMENTS.md。当前用户明确指令优先。
 
 使用宿主 Codex Agent 推理，flow.py 做确定性编译与 Eval；不需要 API key 或后台模型服务。先区分确认需求、项目硬约束、候选方案和个人反馈，输出 JSON 流程规范。目标是 Figma 原生 Frame/Text/Prototype，不是 HTML 截图导入。
 

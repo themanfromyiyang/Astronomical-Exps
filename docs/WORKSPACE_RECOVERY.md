@@ -1,5 +1,9 @@
 # 本地工作区恢复与维护
 
+## 2026-11-26 项目参考资料归档
+
+原根目录 `Function-Spec/`、`archive/` 和 `prototypes/` 完整迁至本地仓库外的 `B:/GithubProject/_worktree-archives/Astronomical-Exps/20261126-project-reference-archive/`，包括忽略的会议资料和三个 Git bundle。移动前后核对了各目录文件数和总字节数。仓库曾跟踪的版本可在提交 `fa14dbe` 中查阅。现行功能、参数和验收项见各实验的 `REQUIREMENTS.md`。
+
 2026-11-18 更新：下方“19 个旧工作树”是 11 月 16 日的历史处置范围，不代表当前没有其他工作树。本次另建整合工作树并保留已有开发现场、草稿及未提交文件；当前范围见 [分批整合记录](LOCAL_BATCHES_20261118.md)。本轮未清理工作树、远程分支或原始素材。
 
 ## 当前状态

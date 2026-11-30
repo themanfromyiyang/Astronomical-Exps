@@ -52,9 +52,12 @@ const root=path.resolve(__dirname,'..');
     assert.equal(await page.locator('#panel-body input[type=range]:visible').count(),0);
     const before=await page.evaluate(()=>({groups:scenePreview.state().groups,fixtures:scenePreview.fixtures()}));
     const brightness=page.getByRole('group',{name:'路灯亮度'});
-    assert.equal(await brightness.getByRole('radio').count(),5);
-    await brightness.getByRole('radio',{name:'微光',exact:true}).check();
-    assert(await brightness.getByRole('radio',{name:'微光',exact:true}).isChecked());
+    assert.equal(await brightness.getByRole('radio').count(),3);
+    for (const name of ['关闭','中亮','极亮']) {
+     assert.equal(await brightness.getByRole('radio',{name,exact:true}).count(),1);
+    }
+    await brightness.getByRole('radio',{name:'中亮',exact:true}).check();
+    assert(await brightness.getByRole('radio',{name:'中亮',exact:true}).isChecked());
     await page.locator('#panel-body [data-shade="full"]').click();
     const after=await page.evaluate(()=>({groups:scenePreview.state().groups,fixtures:scenePreview.fixtures()}));
     assert.deepEqual(after.groups,before.groups,'Single-lamp controls preserve global road and path settings');
