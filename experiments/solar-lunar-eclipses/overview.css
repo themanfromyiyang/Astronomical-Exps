@@ -72,7 +72,6 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 }
 
 
-#observer{position:absolute;left:48px;top:522px;width:340px;height:340px;padding:10px;background:#101c2ded;border:1px solid #647f9b66;border-radius:16px}
 #sky{display:block;width:318px;height:286px;border-radius:10px}
 .observer-caption{display:flex;justify-content:space-between;align-items:center;font-size:17px;min-height:32px;color:#efd2a0}.observer-caption output{color:#dce7f6}
 .rail-head{top:112px;right:45px;font-size:20px}.rail-sub,.rail-rest{display:none}.rail-node{min-width:100px;min-height:52px;font-size:23px;border:0;background:transparent}.rail-node:hover,.rail-node.is-on{color:#f6d49a;background:#26384c88}
@@ -112,13 +111,9 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 /* Observation is the default entry; progression uses discrete contacts. */
 #stage[data-view=observe] .progress,#stage[data-view=observe] #back,#stage[data-view=observe] #observationOptions,#stage[data-view=observe] #overviewCameras{display:none!important}
-#observerCandidates{position:absolute;inset:0;pointer-events:none;z-index:4}
-#observerCandidates button{position:absolute;width:172px;min-height:52px;height:52px;padding:8px 10px;border-radius:12px;white-space:nowrap;word-break:keep-all;line-height:1.2;font-size:var(--type-body);pointer-events:auto;background:#18283de8;color:#ffdea2;border-color:#ffdea2}
-#observerCandidates button[aria-pressed=true]{background:#e6c590;color:#101c2d}
 #observationCameraToggle{position:absolute;left:1115px;top:36px;min-width:154px;z-index:6}
 .observation-transport{left:420px;top:805px;gap:10px}
 .observation-transport button{padding:10px 14px;font-size:20px}
-#observer{top:522px}
 #surfaceZoom{top:105px}
 
 #stage[data-view=observe] #surfaceZoom{left:370px;top:105px}
@@ -235,7 +230,17 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 /* In-scene labels replace the detached line legend. */
 #stage[data-view=observe] #shadowLegend{display:none}
-#observer{top:auto;bottom:38px;width:420px;height:auto;padding:10px;background:#e6e8eb;border:0;border-radius:22px}
+#observerWorkspace {
+  position: absolute;
+  left: 48px;
+  bottom: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 476px;
+  pointer-events: none;
+}
+#observer { width: 420px; padding: 10px; border-radius: 22px; pointer-events: auto; }
 .observer-title{position:static;height:56px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;background:none;border-radius:0;color:#101722;font-size:30px;font-weight:600;line-height:40px}
 #sky{width:100%;height:368px;border-radius:18px}
 #stage[data-eclipse-category=lunar] #sky{height:400px}
@@ -257,9 +262,22 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #observationCameras .camera-view-icon{display:block;width:40px;height:40px;object-fit:contain;pointer-events:none}
 
 /* Observation controls: keep the scene and ground window unobstructed. */
-#observerCandidates{inset:330px 48px auto auto;display:flex;flex-direction:column;align-items:center;gap:14px;width:auto;height:auto;pointer-events:auto}
-#observerCandidates::before{content:"观测点";font-size:var(--type-body);color:#e8edf6}
-#observerCandidates button{position:static;width:60px;min-width:60px;height:60px;min-height:60px;padding:0;border:1px solid #9eb1ca;background:#152337eb;border-radius:50%;font-size:var(--type-body)}
+#observerCandidates {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+#observerCandidates button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: var(--type-body);
+}
 #stage[data-eclipse-category=solar] #sweepToggle{left:906px;right:auto;top:auto;bottom:45px;width:270px;height:56px;padding:0 12px;display:flex;justify-content:space-between;align-items:center;font-size:var(--type-body)}
 .sweep-switch{width:42px;height:24px;border-radius:14px;background:#435164;padding:3px}
 .sweep-switch::after{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#e8edf6}
@@ -272,11 +290,8 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 #observationCameras{left:auto;right:714px;top:auto;bottom:45px}
 #stage[data-eclipse-category=solar] #sweepLegend{left:906px;top:auto;bottom:108px;grid-auto-flow:column;gap:15px;font-size:18px;white-space:nowrap}
-#observerCandidates button:hover,#observerCandidates button[aria-pressed=true]{background:#e5c589;border-color:#ffe0a3;color:#111c2a}
 
 .observer-title{gap:12px}
-.observer-site-tag{display:inline-flex;align-items:center;padding:4px 10px;border-radius:7px;background:#243951;color:#fff;font-size:18px;font-weight:500;line-height:26px;white-space:nowrap}
-#stage[data-eclipse-category=lunar] .observer-site-tag{display:none}
 #observer .observer-caption{justify-content:flex-end;color:#243951}
 #observer .observer-caption output{color:#243951}
 #solarPhotoLabel{margin-right:auto}

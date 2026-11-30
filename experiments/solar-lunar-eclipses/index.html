@@ -28,7 +28,6 @@
   </div>
   <button data-category="lunar" data-event="lunar" aria-pressed="false"><img src="assets/ui/lunar-eclipse-toggle.png" width="36" height="36" alt="">月食</button>
 </nav>
-<div id="observerCandidates" role="group" aria-label="地球受影面候选观测点"></div>
 <button id="sweepToggle" type="button" aria-label="隐藏全程扫掠色带" title="隐藏全程扫掠色带" aria-pressed="true" aria-controls="scene sweepLegend"><span>显示月影扫掠区域</span><span class="sweep-switch" aria-hidden="true"></span></button>
 <div id="observationCameras" role="group" aria-label="观察视角"><button id="observationSolar" aria-label="日食观察" title="日食观察" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-solar.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationOblique" aria-label="侧视" title="侧视" aria-pressed="true" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-oblique.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationSide" aria-label="正视" title="正视" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-front.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button></div>
 <div id="observationTools" hidden>
@@ -42,7 +41,10 @@
 <output id="observationGeometry"></output><output id="observerCoordinates" aria-label="观察点 A 固定模型经纬度"></output>
 </div></details></div>
 <aside id="eventTip" hidden aria-live="polite"><span id="eventText"></span><button id="enter">进入地月观测 →</button></aside>
-<section id="observer" hidden aria-label="观察点 A 地面视角"><h2 class="observer-title"><span>地面视角</span><span id="observerLabel" class="observer-site-tag">观察点 A</span></h2><canvas id="sky" role="img" aria-label="观察点 A 看到的日月食"></canvas><div class="observer-caption"><span id="solarPhotoLabel" hidden>实拍示意</span><output id="phaseName"></output></div></section>
+<div id="observerWorkspace" hidden>
+<div id="observerCandidates" role="group" aria-label="地球受影面候选观测点"></div>
+<section id="observer" hidden aria-label="观察点 A 地面视角"><h2 class="observer-title"><span>地面视角</span><span id="observerLabel" class="sr-only">观察点 A</span></h2><canvas id="sky" role="img" aria-label="观察点 A 看到的日月食"></canvas><div class="observer-caption"><span id="solarPhotoLabel" hidden>实拍示意</span><output id="phaseName"></output></div></section>
+</div>
     <div id="observerPrompt" hidden>选择观测点</div>
     <nav class="rail" id="stageRail" hidden aria-label="食相阶段">
       <svg class="rail-cv" viewBox="0 0 1600 900" aria-hidden="true">

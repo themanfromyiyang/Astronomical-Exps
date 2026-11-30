@@ -29,8 +29,7 @@
 }
 
 #stage :is(button:not(:disabled):hover, button[aria-pressed=true], #enter, #continuousPlay),
-#stage #observationModes button:is(:hover, [aria-pressed=true]),
-#stage #observerCandidates button:is(:hover, [aria-pressed=true]) {
+#stage #observationModes button:is(:hover, [aria-pressed=true]) {
   color: var(--brand-ink);
   background: var(--brand-highlight);
   border-color: var(--brand-60);
@@ -75,14 +74,21 @@
 
 #stage #observer {
   background: var(--brand-13);
-  box-shadow: inset 0 0 0 1px var(--brand-60);
 }
 #observer .observer-title,
 #observer .observer-caption,
 #observer .observer-caption output { color: var(--brand-ink); }
-#observer .observer-site-tag { color: var(--brand-ink); background: var(--brand-40); }
+#observerCandidates { background: var(--brand-22); }
+#stage #observerCandidates button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--brand-ink);
+}
+#stage #observerCandidates button:is(:hover, [aria-pressed=true]) {
+  background: var(--brand);
+  color: white;
+}
 #stage #sweepLegend,
-#observerCandidates::before,
 #splitViewLabels { color: var(--brand-13); }
 
 /* A constant ink contrast keeps even the farthest selectable rail label legible. */
@@ -100,7 +106,7 @@
   border-color: var(--brand-60);
   color: var(--brand-ink);
 }
-#stage :is(#observationModes, #observerCandidates, #observationCameras) button[aria-pressed=true],
+#stage :is(#observationModes, #observationCameras) button[aria-pressed=true],
 #stageRail .rail-node.is-on {
   box-shadow: inset 0 -3px var(--brand);
 }

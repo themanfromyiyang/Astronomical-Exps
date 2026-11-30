@@ -81,7 +81,7 @@ function eventStart(){return contacts.length?contacts[0].phi-(contacts.at(-1).ph
 function eventAngle(){const center=state.mode==='solar'?Math.PI:0;return center+Math.atan2(Math.sin(state.phi-center),Math.cos(state.phi-center));}
 function syncObservation(){
  $('referenceCase').value=state.referenceCase;if(state.observerAnchor)$('observerCoordinates').textContent='观察点 '+['A','B','C'][state.observerChoice]+' · 纬度 '+(state.observerAnchor.latitude/M.DEG).toFixed(1)+'° · 经度 '+(state.observerAnchor.longitude/M.DEG).toFixed(1)+'°（固定）';
- const visible=state.view==='observe';$('surfaceZoom').hidden=true;$('shadowLegend').hidden=!visible||state.surfaceDetail;$('surfaceDetail').hidden=true;$('surfaceZoom').setAttribute('aria-pressed',String(state.surfaceDetail));$('observationTools').hidden=!visible;$('observer').hidden=!visible||(state.mode==='solar'&&!state.observerSelected);$('stageRail').hidden=!visible||state.mode==='solar';$('observerCandidates').hidden=state.mode==='lunar';
+ const visible=state.view==='observe';$('surfaceZoom').hidden=true;$('shadowLegend').hidden=!visible||state.surfaceDetail;$('surfaceDetail').hidden=true;$('surfaceZoom').setAttribute('aria-pressed',String(state.surfaceDetail));$('observationTools').hidden=!visible;$('observerWorkspace').hidden=!visible;$('observer').hidden=!visible||(state.mode==='solar'&&!state.observerSelected);$('stageRail').hidden=!visible||state.mode==='solar';$('observerCandidates').hidden=state.mode==='lunar';
  $('observationCameras').hidden=!visible;$('observationSolar').hidden=state.mode!=='solar';for(const [id,name] of [['observationSolar','solar'],['observationOblique','oblique'],['observationSide','level']])$(id).setAttribute('aria-pressed',String(state.observationCamera===name));stage.dataset.observationCamera=state.observationCamera;
  $('observerLabel').textContent=state.mode==='lunar'?'地面观测':'观察点 '+['A','B','C'][state.observerChoice];
  const playbackEnd=contacts.at(-1)?.phi??(state.mode==='solar'&&state.observerSelected?state.solarWindow?.end:undefined);$('continuousPlay').disabled=observerTransition.active||playbackEnd===undefined||(!state.playing&&eventAngle()>=playbackEnd-1e-7);$('restartEvent').disabled=state.mode==='solar'&&!state.observerSelected;$('continuousPlay').setAttribute('aria-label',state.playing?'暂停':'播放');$('continuousPlay').title=state.playing?'暂停':'播放';$('continuousPlay').setAttribute('aria-pressed',String(state.playing));
@@ -237,7 +237,8 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
   };
   // Keep complete label bounds inside the projected shadow and outside both bodies.
   // Select another cone section rather than shifting text away from its geometry.
-  const clear=p=>p.x>100&&p.x<1450&&p.y>190&&p.y<750&&($('observer').hidden||p.x>510||p.y<365)&&!bodies.some(body=>{
+  const observerRight=state.mode==='solar'?570:510;
+  const clear=p=>p.x>100&&p.x<1450&&p.y>190&&p.y<750&&($('observer').hidden||p.x>observerRight||p.y<365)&&!bodies.some(body=>{
    const dx=Math.max(Math.abs(p.x-body.x)-32,0),dy=Math.max(Math.abs(p.y-body.y)-13,0);
    return dx*dx+dy*dy<(body.r+4)**2;
   });
