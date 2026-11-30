@@ -237,8 +237,7 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
   };
   // Keep complete label bounds inside the projected shadow and outside both bodies.
   // Select another cone section rather than shifting text away from its geometry.
-  const observerRight=state.mode==='solar'?570:510;
-  const clear=p=>p.x>100&&p.x<1450&&p.y>190&&p.y<750&&($('observer').hidden||p.x>observerRight||p.y<365)&&!bodies.some(body=>{
+  const clear=p=>p.x>100&&p.x<1450&&p.y>190&&p.y<750&&($('observer').hidden||p.x>510||p.y<365)&&!bodies.some(body=>{
    const dx=Math.max(Math.abs(p.x-body.x)-32,0),dy=Math.max(Math.abs(p.y-body.y)-13,0);
    return dx*dx+dy*dy<(body.r+4)**2;
   });

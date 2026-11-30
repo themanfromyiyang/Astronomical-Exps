@@ -243,6 +243,10 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #observer { width: 420px; padding: 10px; border-radius: 22px; pointer-events: auto; }
 .observer-title{position:static;height:56px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;background:none;border-radius:0;color:#101722;font-size:30px;font-weight:600;line-height:40px}
 #sky{width:100%;height:368px;border-radius:18px}
+/* Reserve the original viewport footprint for the rail and the solar image. */
+#stage[data-eclipse-category=solar] #observerWorkspace { min-height: 410px; }
+#stage[data-eclipse-category=solar] #observer { width: 348px; }
+#stage[data-eclipse-category=solar] #sky { height: 302px; }
 #stage[data-eclipse-category=lunar] #sky{height:400px}
 
 .observation-transport{left:auto;right:48px;top:auto;bottom:38px;gap:16px;justify-content:flex-end;z-index:3}
