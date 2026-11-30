@@ -47,8 +47,7 @@
   stroke: none;
 }
 
-#observationModes img,
-#observationCameras .camera-view-icon {
+#observationModes img {
   filter: brightness(.25);
 }
 

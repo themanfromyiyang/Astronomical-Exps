@@ -1,6 +1,6 @@
 .lunar-manual-tools{position:absolute;left:44px;bottom:44px;z-index:8}
 #manualEntry{position:absolute;left:calc(100% + 12px);bottom:0;width:max-content;display:flex;align-items:center;gap:8px}
-#manualEntry input,.manual-scale-length input{width:115px;min-height:32px;padding:4px 10px;border:1px solid var(--compact-edge);border-radius:999px;background:#0b1b27;color:var(--compact-text);font:inherit;font-variant-numeric:tabular-nums}
+#manualEntry input,.manual-scale-length input{width:115px;min-height:32px;padding:4px 10px;border:1px solid var(--brand-60);border-radius:999px;background:var(--brand-22);color:var(--brand-ink);font:inherit;font-variant-numeric:tabular-nums}
 .lunar-manual button{min-width:48px;min-height:48px;border-radius:999px;border-color:var(--compact-edge);color:var(--compact-text)}
 #manualEntry button:disabled,.lunar-manual button:disabled{opacity:.42}
 .lunar-manual{position:fixed;inset:auto;margin:0;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--stage-scale,1));width:1460px;max-width:none;max-height:none;padding:26px 32px;border:1px solid var(--brand-60);border-radius:18px;background:var(--brand-surface);color:var(--brand-on);font:var(--type-body)/1.5 var(--font-ui);box-shadow:0 24px 90px #0009}

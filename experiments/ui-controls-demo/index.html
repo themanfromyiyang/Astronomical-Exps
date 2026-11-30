@@ -21,8 +21,8 @@ a{color:#d2cdfa;text-underline-offset:5px}button{cursor:pointer}
 .settings output,.subtitle{color:var(--muted)}
 .reset{min-height:44px;border:1px solid #726a9c;border-radius:10px;background:#272849;color:inherit;font-size:17px}
 .specimen-sections{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:25px}
-.specimen-sections button{font-size:16px;min-height:44px;border:1px solid #585577;border-radius:10px;background:#282b49;color:#efeefe;padding:8px 12px}
-.specimen-sections button[aria-pressed=true]{background:#bcbbea;color:#222445;border-color:#bcbbea}
+.specimen-sections button{font-size:16px;min-height:44px;border:1px solid var(--brand-60);border-radius:10px;background:var(--brand-22);color:var(--brand-ink);padding:8px 12px}
+.specimen-sections button[aria-pressed=true]{background:var(--brand-highlight);color:var(--brand-ink);border-color:var(--brand-60)}
 .card{min-width:0}.card h3{font-size:23px}.card .row{align-items:center}
 .field-shell{display:inline-flex;padding:2px;border-radius:9px;margin:2px 4px}
 .field-shell input,.field-shell select{min-height:36px;max-width:140px;border:0;background:transparent;color:#222445;padding:2px 6px;font:inherit}
@@ -374,7 +374,7 @@ input[type=file]{max-width:100%}
   <label for="density">颗粒频率 <output id="density-value" for="density">0.72</output><input id="density" type="range" min="0.22" max="0.98" step="0.01" value="0.72"></label>
   <button class="reset" type="reset">恢复默认</button>
  </form>
- <nav id="specimen-sections" class="specimen-sections" aria-label="控件类型"></nav>
+ <nav id="specimen-sections" class="specimen-sections" data-brand-theme="data" aria-label="控件类型"></nav>
  <div class="comparison">
   <section class="column" data-method="svg"><div class="column-heading"><h2>SVG 程序纹理</h2><p class="subtitle">feTurbulence · 可调</p></div><div class="board"></div></section>
   <section class="column" data-method="png"><div class="column-heading"><h2>当前静态纹理</h2><p class="subtitle">共享 128 × 128 PNG</p></div><div class="board"></div></section>
