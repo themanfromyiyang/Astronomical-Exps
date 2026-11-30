@@ -226,7 +226,7 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
   for (const [selector, color] of [
     ['.measurement-steps .active b', 'rgb(38, 130, 161)'],
     ['.lunar-light-prompt', 'rgb(200, 216, 219)'],
-    ['#lightPanel .lunar-stepped-bar', 'rgb(21, 45, 55)'],
+    ['#lightPanel .lunar-stepped-bar', 'rgb(129, 175, 190)'],
   ]) {
     const control = page.locator(selector);
     await control.waitFor({ state: 'visible' });

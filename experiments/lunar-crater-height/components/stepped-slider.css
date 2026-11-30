@@ -17,7 +17,7 @@ main{
   --lunar-control-highlight:var(--brand-highlight);
 }
 /* The light-angle control retains the classroom pilot finish. */
-#lightPanel{
+#lightPanel .lunar-stepped-stepper{
   --lunar-control-surface:var(--brand-surface);
   --lunar-stepper-text:var(--lunar-control-pale);
 }
