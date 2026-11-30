@@ -24,6 +24,32 @@ const arch = Array.from({length: 33}, (_, i) => {
 });
 const arcAngles = Array.from({length: 25}, (_, i) => AMPLITUDE * (i / 12 - 1));
 
+const rotationAtLatitude = latitude => PRECESSION_RATE * Math.sin(latitude * Math.PI / 180);
+
+function motionAt(time, rotationRate) {
+  const rotation = time * rotationRate;
+  const swing = AMPLITUDE * Math.sin(time * 2 * Math.PI / SWING_PERIOD);
+  const reach = LENGTH * Math.sin(swing);
+  return {rotation, swing, x: reach * Math.cos(rotation), z: reach * Math.sin(rotation)};
+}
+
+// Top-down view of the same motion and history duration used by the miniature.
+export function createMiniatureTrail(latitude) {
+  const rate = rotationAtLatitude(latitude);
+  const historyDuration = TRAIL_LIMIT * SAMPLE_INTERVAL;
+  const previewSamples = TRAIL_LIMIT / 2;
+  const point = time => motionAt(time + historyDuration, rate);
+  return {
+    point,
+    path(time) {
+      return Array.from({length: previewSamples + 1}, (_, i) => {
+        const {x, z} = point(time - historyDuration * (1 - i / previewSamples));
+        return `${i ? 'L' : 'M'}${x.toFixed(2)} ${z.toFixed(2)}`;
+      }).join('');
+    },
+  };
+}
+
 export function mountGlobeObservatory(canvas) {
   const ctx = canvas.getContext('2d');
   let city, basis, projection;
@@ -31,19 +57,12 @@ export function mountGlobeObservatory(canvas) {
   let trailPath, trailConnected = false;
   let elapsed = 0, sampleTime = 0, rotationRate = 0;
 
-  function motionAt(time) {
-    const rotation = time * rotationRate;
-    const swing = AMPLITUDE * Math.sin(time * 2 * Math.PI / SWING_PERIOD);
-    const reach = LENGTH * Math.sin(swing);
-    return {rotation, swing, x: reach * Math.cos(rotation), z: reach * Math.sin(rotation)};
-  }
-
   function advance(dt) {
     if (!city) return;
     elapsed += dt;
     while (sampleTime + SAMPLE_INTERVAL <= elapsed) {
       sampleTime += SAMPLE_INTERVAL;
-      const {x, z} = motionAt(sampleTime);
+      const {x, z} = motionAt(sampleTime, rotationRate);
       samples.push({x, z});
       if (trailPath) appendSample({x, z});
     }
@@ -84,7 +103,7 @@ export function mountGlobeObservatory(canvas) {
     if (!city) return;
     const lat = city.lat * Math.PI / 180;
     // Presentation clock. Latitude controls relative rate and hemisphere direction.
-    rotationRate = PRECESSION_RATE * Math.sin(lat);
+    rotationRate = rotationAtLatitude(city.lat);
     const lon = city.lon * Math.PI / 180;
     const { axis, e2, e3 } = basis;
     const meridian = e2.map((value, i) => value * Math.cos(lon) + e3[i] * Math.sin(lon));
@@ -106,7 +125,7 @@ export function mountGlobeObservatory(canvas) {
     canvas.hidden = !city;
     if (!city) return;
     ctx.clearRect(0, 0, WIDTH, WIDTH);
-    const motion = motionAt(elapsed);
+    const motion = motionAt(elapsed, rotationRate);
     function point([x, y], connect) {
       if (connect) ctx.lineTo(CENTER + x, CENTER - y);
       else ctx.moveTo(CENTER + x, CENTER - y);
