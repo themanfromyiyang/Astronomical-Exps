@@ -7,7 +7,7 @@ body .stage {
   --control-light: var(--brand-13);
   --control-edge: var(--brand-ink);
   --control-focus: var(--brand-ink);
-  --control-night: var(--brand-surface);
+  --control-night: var(--brand);
 }
 body .astro-stage-progress { color: var(--brand-13); background: transparent; }
 body .astro-stage-progress li { color: var(--brand-13); padding: 2px 8px 2px 3px; border-radius: 999px; }
@@ -22,9 +22,9 @@ body .astro-stage-progress .current {
   color: var(--brand-ink);
 }
 body .astro-stage-progress .current .step-number {
-  background: var(--brand-surface);
-  border-color: var(--brand-surface);
-  color: var(--brand-13);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: white;
 }
 body .astro-stage-progress .step-done { color: var(--brand-13); }
 body .earth-stage-actions .stage-next {
@@ -39,9 +39,9 @@ body .orbit-transport button,
 body .observation-orbit-axis button,
 body .rod-length-control button,
 body .meridian-stepper button:not([hidden]) {
-  background: var(--brand-surface);
-  border-color: var(--brand-60);
-  color: var(--brand-13);
+  background: var(--brand-60);
+  border-color: var(--brand);
+  color: var(--brand-ink);
   border-radius: 999px;
 }
 body .earth-stage-actions .stage-back:is(:hover, :focus-visible),
@@ -65,15 +65,15 @@ body .rod-length-bar {
   background: linear-gradient(to right, var(--brand-60) var(--rod-fill), var(--brand-13) var(--rod-fill));
 }
 body .experiment-operation-tip {
-  --operation-tip-bg: var(--brand-surface);
+  --operation-tip-bg: var(--brand-22);
   --operation-tip-accent: var(--brand-60);
-  --operation-tip-text: var(--brand-13);
+  --operation-tip-text: var(--brand-ink);
 }
 
 body .calendar-card {
-  background: var(--brand-surface);
-  border-color: var(--brand-60);
-  color: var(--brand-13);
+  background: var(--brand-60);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 body .calendar-card svg {
   background: var(--brand-ink);
@@ -122,6 +122,12 @@ body .view-mode-tabs .view-mode-tab {
   color: var(--brand-ink);
 }
 body .view-mode-tabs .view-mode-tab:is(:hover, [aria-selected="true"]) {
-  background: var(--brand-surface);
-  color: var(--brand-13);
+  background: var(--brand);
+  color: white;
+}
+
+body .orbit-current-date {
+  background: var(--brand-22);
+  color: var(--brand-ink);
+  border-color: var(--brand-60);
 }
