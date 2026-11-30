@@ -143,7 +143,7 @@
   </section>
   <div class="rotation-dock">
     <div class="rotation-controls" role="group" aria-label="旋转控制">
-      <button type="button" id="r360-play" aria-label="自动播放" title="自动播放" data-playing="false"><svg class="icon rotation-play" aria-hidden="true"><use href="#icon-play"/></svg><svg class="icon rotation-pause" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg></button>
+      <button type="button" id="r360-play" aria-label="自动播放" title="自动播放" data-playing="false"><svg class="icon rotation-play" aria-hidden="true"><use href="#icon-play"/></svg><svg class="icon rotation-pause" aria-hidden="true"><g fill="currentColor" stroke="none"><rect x="7.2" y="4.5" width="3.6" height="15" rx="1.4"/><rect x="13.2" y="4.5" width="3.6" height="15" rx="1.4"/></g></svg></button>
       <button type="button" id="r360-reset" aria-label="重置视角" title="重置视角"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
       <button type="button" id="r360-light" aria-label="显示光路" aria-pressed="false" title="显示光路"><svg class="icon" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M8 2h8l1 5H7l1-5Z"/><rect x="8" y="8" width="8" height="2.4" rx="1.2"/><path d="M9.5 11h5l1.6 7.2A2.4 2.4 0 0 1 13.7 21h-3.4a2.4 2.4 0 0 1-2.4-2.8L9.5 11Zm-3.9 2.2-3 1.2.9 2.3 3-1.2-.9-2.3Zm14.8 0 3 1.2-.9 2.3-3-1.2.9-2.3Z"/></g></svg></button>
       <details class="rotation-settings"><summary aria-label="旋转设置" title="旋转设置"><svg class="icon" aria-hidden="true"><g fill="currentColor" stroke="none"><rect x="2.5" y="5.8" width="19" height="2.4" rx="1.2"/><circle cx="9" cy="7" r="3"/><rect x="2.5" y="15.8" width="19" height="2.4" rx="1.2"/><circle cx="15" cy="17" r="3"/></g></svg></summary>
@@ -156,7 +156,7 @@
       </details>
     </div>
     <div class="rotation-timeline">
-      <span class="rotation-gesture" title="按住望远镜左右拖动"><svg class="icon" role="img" aria-label="按住望远镜左右拖动"><use href="#icon-drag"/></svg><svg class="icon" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4"/></svg></span>
+      <span class="rotation-gesture" title="按住望远镜左右拖动"><svg class="icon" role="img" aria-label="按住望远镜左右拖动"><use href="#icon-drag"/></svg><svg class="icon" aria-hidden="true"><g fill="currentColor" stroke="none"><rect x="5" y="10.6" width="14" height="2.8" rx="1.4"/><path d="M8 5l5 7-5 7-2-1.6L9.5 12 6 6.6 8 5Zm8 0 5 7-5 7-2-1.6L17.5 12 14 6.6 16 5Z"/></g></svg></span>
       <input id="r360-scrub" aria-label="旋转时间帧" title="旋转进度 · 时间采样，非等角度" type="range" min="0" max="71" value="0">
       <span id="r360-frame-number" aria-hidden="true">01 / 72</span>
     </div>
