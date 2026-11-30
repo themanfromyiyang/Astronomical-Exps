@@ -11,6 +11,8 @@ const INSET_PULLBACK_TIME=.85;
 const CANNON_INSET={x:130,y:105,size:222};
 const SPEED_AXIS={x:360,y:230,w:960,stroke:18};
 const EARTH_SHOT={x:208.5,y:495,r:145};
+// Oblique solar view. Apply the same projection to the orbit, bodies and vectors.
+const SOLAR_ANGLE=.83,SOLAR_WIDTH=.58;
 const TRAJECTORY_VIEW={left:26,right:1390,top:104,bottom:637};
 const CLOSED_ORBIT_VIEW={left:24,right:1266,top:78,bottom:698};
 const CLOSED_ORBIT_CENTER_X=(CLOSED_ORBIT_VIEW.left+CLOSED_ORBIT_VIEW.right)/2;
@@ -501,15 +503,16 @@ export function createVelocityScene(hooks={}){
   const bound=st.compare?getSolar(11.2):null;
   // Anchor the projection to Earth's upper edge, directly under the callout.
   const anchor=[EARTH_SHOT.x,earthProject({x:0,y:getPath(st.v).m.r0})[1]];
-  const cos=Math.cos(.56),sin=Math.sin(.56);
-  const raw=p=>[sin*p.x+cos*(1-p.y),.16-cos*p.x+sin*(1-p.y)];
+  const cos=Math.cos(SOLAR_ANGLE),sin=Math.sin(SOLAR_ANGLE);
+  const raw=p=>[SOLAR_WIDTH*(sin*p.x+cos*(1-p.y)),-cos*p.x+sin*(1-p.y)];
   if(!solarFrame||solarFrame.compare!==st.compare){
    const [cx,cy]=raw({x:0,y:0});
    const points=[...path.pts,...(bound?.pts??[])].map(raw);
-   points.push([cx-1,cy-1],[cx+1,cy+1]);
+   points.push([cx-SOLAR_WIDTH,cy-1],[cx+SOLAR_WIDTH,cy+1]);
    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
-   const scale=Math.min(164,(anchor[0]-24)/-Math.min(...xs),(1440-anchor[0])/Math.max(...xs),
-    (anchor[1]-78)/-Math.min(...ys),(690-anchor[1])/Math.max(...ys));
+   // Reserve room for Earth's displayed radius and the two direction arrows.
+   const scale=Math.min(240,(anchor[0]-24)/-Math.min(...xs),(1320-anchor[0])/Math.max(...xs),
+    (anchor[1]-120)/-Math.min(...ys),(690-anchor[1])/(Math.max(...ys)+.21));
    solarFrame={compare:st.compare,scale};
   }
   const project=p=>{const [x,y]=raw(p);return [anchor[0]+x*solarFrame.scale,anchor[1]+y*solarFrame.scale];};
@@ -520,25 +523,22 @@ export function createVelocityScene(hooks={}){
   c.globalAlpha=alpha;
   const {project:flat,path,bound,radius:s}=solarProjection();
   const [ex,ey]=flat({x:0,y:1});
-  const angle=mix(.06,.56,camera);
+  const angle=mix(.06,SOLAR_ANGLE,camera);
+  const width=mix(1,SOLAR_WIDTH,camera);
   const inclination=mix(1.13,0,camera);
   const scale=mix(495,s,camera);
   const project=({x,y})=>{
    const across=1-y,depth=-x*Math.cos(inclination);
    return [
-    ex+scale*(across*Math.cos(angle)-depth*Math.sin(angle)),
+    ex+scale*width*(across*Math.cos(angle)-depth*Math.sin(angle)),
     ey+earthRadius+scale*(across*Math.sin(angle)+depth*Math.cos(angle))
    ];
   };
   const [cx,cy]=project({x:0,y:0});
   const sunRadius=mix(145,Math.max(10,s*.27),camera);
-  // Spend the first half of the teaching shot on the bend near perihelion.
-  // Sample the same conic by angle, then interpolate its original timestamps.
-  const sample=progress*(path.pts.length-1);
-  const lower=Math.floor(sample), upper=Math.min(lower+1,path.pts.length-1);
-  const sampleTime=mix(path.pts[lower].time,path.pts[upper].time,sample-lower);
-  const head=positionAt(path,sampleTime/path.duration);
-  if(st.started)label(c,progress<.55?'太阳引力使轨迹弯曲':'沿开放轨迹远离太阳',65,108,26);
+  // Show the near-Sun turn in detail, then advance the same orbit clock faster.
+  const head=positionAt(path,progress*(.25+.75*progress));
+  if(st.started)label(c,head.y>0?'太阳引力使飞行方向逐渐转弯':'沿临界抛物线继续远离太阳',65,108,26);
   const visual=backdrop||c;
   visual.save();
   visual.globalAlpha=alpha;
@@ -559,11 +559,11 @@ export function createVelocityScene(hooks={}){
     line(visual,projected(bound,project),'#a8c4c699',1.4,[5,6]);
     label(visual,'11.2：仍绕太阳',100,605,19,cool);
    }
-   line(visual,projected(path,project),'#d8b07475',1.5,[3,7]);
    const point=project(head),heading=project(forwardPoint(path,head));
-   line(visual,path.pts.slice(0,head.index).map(project).concat([point]),ink,2.4);
+   line(visual,[[cx,cy],point],'#a8c4c64d',1.5,[4,7]);
+   line(visual,path.pts.slice(0,head.index).map(project).concat([point]),ink,3);
    orbitVectors(visual,hooks.arrows,point,heading,[cx,cy]);
-   dot(visual,...point,4,ink);
+   dot(visual,...point,6,ink);
    if(progress>=1)continuation(visual,hooks.arrows,path,project);
    st.presentation={projectile:point,kind:'solar-escape',progress,landed:false};
   }

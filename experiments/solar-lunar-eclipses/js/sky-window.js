@@ -52,15 +52,17 @@
     var R=Math.min(this.w,this.h)*.44,side=R/.47;ctx.drawImage(options.texture,this.w/2-side/2,this.h/2-side/2,side,side);options.shadow(ctx,{width:this.w,height:this.h,dpr:this.dpr});
   };
 
-  SkyWindow.prototype.renderSolarPhoto = function (frame) {
+  SkyWindow.prototype.renderSolarPhoto = function (frame, opacity=1) {
     this.setup();
     var ctx = this.ctx;
     var side = Math.min(this.w, this.h);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.save();ctx.globalAlpha=opacity;
     ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, this.w, this.h);
+    if(opacity===1)ctx.fillRect(0, 0, this.w, this.h);
     ctx.drawImage(frame.image, frame.column * frame.size, frame.row * frame.size, frame.size, frame.size,
       (this.w - side) / 2, (this.h - side) / 2, side, side);
+    ctx.restore();
     this.canvas.dataset.solarPhotoFrame = String(frame.index);
   };
 
@@ -89,6 +91,7 @@
     var total = sky.moonR >= sky.sunR && sky.sep <= sky.moonR - sky.sunR;
     var ring = total ? M.clamp(1 - sky.sep / Math.max(1e-6, sky.moonR - sky.sunR), 0, 1) : 0;
 
+    if(sky.hypothetical)ring=M.clamp(1-vis/.08,0,1);
     if (ring > 0.001) {
       if(!this.coronaTexture){
         var corona=document.createElement('canvas');corona.width=corona.height=512;

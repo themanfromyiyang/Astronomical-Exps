@@ -108,7 +108,13 @@
               for (const [cutaway, framing] of views) {
                 await nextTask();
                 if (!current()) return;
-                urls.push(await engines[side].captureResult(cutaway, false, framing));
+                let sectionImage;
+                if (cutaway && mode === 'ground') {
+                  sectionImage = document.querySelector(`#space-ground img[data-ground="${combo.ground}"]`);
+                  await sectionImage.decode();
+                  if (!current()) return;
+                }
+                urls.push(await engines[side].captureResult(cutaway, false, framing, sectionImage));
               }
               if (!current()) return;
               await Promise.all(urls.map(async url => { const image = new Image(); image.src = url; await image.decode(); }));

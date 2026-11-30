@@ -398,7 +398,7 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
           if (++completed !== 2) return;
           if (results) {
             $('#observation').textContent = '正在整理坑体和立体剖面…';
-            const mode = factor.key === 'scene' ? 'world' : 'factor';
+            const mode = factor.key === 'scene' ? 'world' : factor.key;
             try {
               const result = await results.capture(combos, mode, () => id === runId);
               if (id !== runId) return;

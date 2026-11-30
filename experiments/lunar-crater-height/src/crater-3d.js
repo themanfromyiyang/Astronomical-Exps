@@ -499,10 +499,7 @@
   const boundaryLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');
   boundaryLayer.id='lunarBoundaryPicker';
   boundaryLayer.style.cssText='position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;touch-action:none;clip-path:circle(320px at 50% 50%)';
-  const shadowScaleLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  shadowScaleLayer.id='lunarShadowScale';
-  shadowScaleLayer.style.cssText='position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none';
-  topCanvas.after(boundaryLayer,shadowScaleLayer);
+  topCanvas.after(boundaryLayer);
   let boundaryFrame=0;
   function requestBoundaryRender(){
     if(!boundaryFrame)boundaryFrame=requestAnimationFrame(()=>{boundaryFrame=0;drawBoundaries();updateMeasurementInk();});
@@ -530,26 +527,45 @@
     return `<text data-measure-label="${kind}" x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" fill="${color}" stroke="#102330" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-size:var(--type-data-label);font-variant-numeric:tabular-nums" font-weight="500" opacity="${height?measurementAnimation.vertical:1}">${text}=${formatModelDistance(value)}</text>`;
   }
 
-  const scaleKm=20;
   const raySpacing=32;
   const grid=$('lunarManualGrid');
+  const overviewZoom=.66;
+  let cellKm=1;
+  let fractionalGrid=false;
+
+  function frameTopView(){
+    const pixelsPerUnit=topCanvas.clientWidth*overviewZoom/(topCamera.right-topCamera.left);
+    cellKm=Math.max(1,Math.round(raySpacing*kilometresPerModelUnit/pixelsPerUnit));
+    const [a,b]=view.points;
+    const length=Math.abs(b-a);
+    const count=length*kilometresPerModelUnit/cellKm;
+    fractionalGrid=!$('manualEntry').hidden && view.points.length===2 && Math.abs(count-Math.round(count))>1e-6;
+    const zoom=fractionalGrid?Math.min(3,400/(length*pixelsPerUnit)):1;
+    const x=fractionalGrid?(a+b)/2:0, z=fractionalGrid?view.cut:0;
+    topCamera.zoom=overviewZoom*zoom;
+    topCamera.position.set(x,260,z);
+    topCamera.lookAt(x,0,z);
+    topCamera.updateProjectionMatrix();
+    topCamera.updateMatrixWorld();
+    topCanvas.dataset.measureZoom=topCamera.zoom.toFixed(2);
+    $('manualGridHint').hidden=!fractionalGrid;
+  }
+
+  function fractionalDivisions(a,b,y,cell){
+    const step=Math.sign(b-a)*cell;
+    const start=a+Math.floor(Math.abs((b-a)/cell))*step;
+    let lines='';
+    for(let i=1;i<10;i++){
+      const x=start+step*i/10;
+      lines+=`<line x1="${x}" x2="${x}" y1="${y-cell/2}" y2="${y+cell/2}"/>`;
+    }
+    return `<g data-fractional-grid stroke="#d69b00" stroke-width="1.5" stroke-dasharray="5 4">${lines}</g>`;
+  }
   function drawBoundaries(){
     const w=topCanvas.clientWidth,h=topCanvas.clientHeight;
-    shadowScaleLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    // Match the nominal rim diameter to Tycho for the plan-view reference scale.
-    const scaleUnits=scaleKm/kilometresPerModelUnit;
-    const scaleStart=new THREE.Vector3(0,0,0).project(topCamera);
-    const scaleEnd=new THREE.Vector3(scaleUnits,0,0).project(topCamera);
-    const scaleCenter=w/2,scaleHalfWidth=Math.abs(scaleEnd.x-scaleStart.x)*w/4,scaleY=h/2+270;
-    const scaleLeft=scaleCenter-scaleHalfWidth,scaleRight=scaleCenter+scaleHalfWidth;
-    const scaleWidth=scaleRight-scaleLeft;
-    const cellKm=Math.max(1,Math.round(scaleKm*raySpacing/scaleWidth));
-    const cell=scaleWidth*cellKm/scaleKm;
+    const cell=w*topCamera.zoom/(topCamera.right-topCamera.left)*cellKm/kilometresPerModelUnit;
     $('manualCellKm').textContent=String(cellKm);
     grid.hidden=$('manualEntry').hidden || view.points.length!==2;
-    shadowScaleLayer.innerHTML=`<path data-model-scale d="M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6" fill="none" stroke="#f2d59a" stroke-width="2.5"/>
-      <text x="${scaleCenter}" y="${scaleY-16}" text-anchor="middle" fill="#fff0c9" stroke="#102330" stroke-width="4" paint-order="stroke" style="font-size:var(--type-body)">${scaleKm} km</text>`;
-
     boundaryLayer.hidden=!view.lightConfirmed;
     if(!view.lightConfirmed){boundaryLayer.innerHTML='';return;}
     boundaryLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -559,12 +575,15 @@
       const p=new THREE.Vector3(x,0,z).project(topCamera);
       return {x:(p.x+1)*w/2,y:(1-p.y)*h/2};
     };
-    const center=project(0,0),radius=Math.abs(project(view.radius,0).x-center.x);
-    const circle=`cx="${center.x}" cy="${center.y}" r="${radius}"`;
-    let rim=`<circle data-rim-circle ${circle} fill="none" stroke="#182c39" stroke-width="5" opacity=".55"/><circle ${circle} fill="none" stroke="#f3d79b" stroke-width="2.5" stroke-dasharray="8 6"/>`;
-    if(view.outlined) for(const pair of rimCandidates){
-      const p=project(pair.a.x,pair.a.z),selected=view.points.length===2&&view.points[0]===pair.a.x&&view.cut===pair.a.z;
-      rim+=`<g class="rim-candidate" data-rim-candidate="${pair.id}" data-side="${pair.side}" data-selected="${selected}" role="button" tabindex="0" aria-label="选择右侧山峰 A" transform="translate(${p.x},${p.y})" style="pointer-events:all;cursor:pointer"><circle r="${selected?7:12}" fill="#142b38" stroke="#f3d79b" stroke-width="1.5"/><circle class="rim-dot" r="5" fill="#f3d79b"/></g>`;
+    let rim='';
+    if(grid.hidden){
+      const center=project(0,0),radius=Math.abs(project(view.radius,0).x-center.x);
+      const circle=`cx="${center.x}" cy="${center.y}" r="${radius}"`;
+      rim=`<circle data-rim-circle ${circle} fill="none" stroke="#182c39" stroke-width="5" opacity=".55"/><circle ${circle} fill="none" stroke="#f3d79b" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+      if(view.outlined) for(const pair of rimCandidates){
+        const p=project(pair.a.x,pair.a.z),selected=view.points.length===2&&view.points[0]===pair.a.x&&view.cut===pair.a.z;
+        rim+=`<g class="rim-candidate" data-rim-candidate="${pair.id}" data-side="${pair.side}" data-selected="${selected}" role="button" tabindex="0" aria-label="选择右侧山峰 A" transform="translate(${p.x},${p.y})" style="pointer-events:all;cursor:pointer"><circle r="${selected?7:12}" fill="#142b38" stroke="#f3d79b" stroke-width="1.5"/><circle class="rim-dot" r="5" fill="#f3d79b"/></g>`;
+      }
     }
     const cutGuide=`<line data-cut-guide x1="0" x2="${w}" y1="${cutY}" y2="${cutY}" stroke="#d6e9ef" stroke-width="3.5" stroke-dasharray="9 7" opacity=".85"/>`;
     let shadowLine='';
@@ -572,12 +591,14 @@
       const [a,b]=view.points.map(x=>project(x,view.cut));
       shadowLine=animatedLeg(a.x,cutY,b.x,cutY,'horizontal','#f2d59a');
     }
+    let subdivisions='';
     if(!grid.hidden){
       const origin=project(view.points[0],view.cut);
       grid.style.backgroundSize=`${cell}px ${cell}px`;
       grid.style.backgroundPosition=`${origin.x}px ${origin.y}px`;
+      if(fractionalGrid)subdivisions=fractionalDivisions(origin.x,project(view.points[1],view.cut).x,cutY,cell);
     }
-    boundaryLayer.innerHTML=rim+(view.points.length===2?cutGuide:'')+shadowLine+(view.measuring?view.points.map((x,i)=>{
+    boundaryLayer.innerHTML=subdivisions+rim+(view.points.length===2?cutGuide:'')+shadowLine+(view.measuring?view.points.map((x,i)=>{
       const p=new THREE.Vector3(x,heightAt(x,view.cut),view.cut).project(topCamera);
       const cx=(p.x+1)*w/2,cy=(1-p.y)*h/2;
       return `<g class="lunar-picked-point" data-point="${i}" data-model-x="${x}" data-model-y="${heightAt(x,view.cut)}" data-model-z="${view.cut}">${measurementPoint(cx,cy,i)}</g>`;    }).join(''):'');
@@ -712,12 +733,7 @@
     fit(topRenderer,topCanvas,topCamera,160);
     fit(sideRenderer,sideCanvas,sideCamera,165);
     const focused=view.points.length===2&&measurementAnimation.phase!=='idle';
-    // 拉远左侧取景，为圆形观察窗中的坑缘及左侧投影留白；测量聚焦只作用于右侧剖面。
-    topCamera.zoom=.66;
-    topCamera.position.set(0,260,0);
-    topCamera.lookAt(0,0,0);
-    topCamera.updateProjectionMatrix();topCamera.updateMatrixWorld();
-    topCanvas.dataset.measureZoom=topCamera.zoom.toFixed(2);
+    frameTopView();
     let centerX=0,centerY=-7;
     sideCamera.zoom=1;
     if(focused){
@@ -745,7 +761,7 @@
     updateMeasurementInk();
 
   }
-  document.addEventListener('lunar-manual-visibility',drawBoundaries);
+  document.addEventListener('lunar-manual-visibility',requestRender);
   new ResizeObserver(requestRender).observe(topCanvas.parentElement);
   new ResizeObserver(requestRender).observe(sideCanvas.parentElement);
   function fitStage(){

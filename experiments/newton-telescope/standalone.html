@@ -619,7 +619,7 @@ window.NightSkyDefaults = Object.freeze({
   panel.innerHTML = '<div class="sky-debug-heading"><strong>夜空与前景 · 开发调试</strong><button type="button" aria-label="隐藏调试面板">×</button></div><p>Ctrl + Alt + D 切换面板，Esc 隐藏。调节值暂存在此浏览器。</p>';
   for (const [key, label, min, max, step, , unit] of fields) {
     const row = document.createElement('div'); row.className = 'sky-debug-row';
-    row.innerHTML = `<label for="sky-${key}">${label}<span>${unit}</span></label><div><input id="sky-${key}" aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}"><input aria-label="${label}数值" type="number" min="${min}" max="${max}" step="${step}"></div>`;
+    row.innerHTML = `<label for="sky-${key}">${label}<span>${unit}</span></label><div><input id="sky-${key}" aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}"><input aria-label="${label}数值" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}"></div>`;
     const pair = Array.from(row.querySelectorAll('input'));
     inputs.set(key, pair);
     for (const input of pair) input.addEventListener('input', () => {

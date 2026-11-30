@@ -25,11 +25,34 @@ export function lunarContacts(geometry){
 
 export function lunarScene(M,{phi,vector,E,er,geometry=lunarGeometry(M,vector)}){
  const moon=geometry.position(phi),project=p=>({x:E.x+p.x*er,y:E.y-p.y*er,depth:E.depth+(p.z||0)*er}),sourceScreen=E,receiverScreen=project(moon),layoutInput={origin:geometry.origin,cone:geometry.cone,receiver:moon,receiverRadius:M.RM,sourceScreen,receiverScreen,scale:er,vector:p=>[p.x,p.y,p.z||0],compression:1,horizontalScale:1},layout=createShadowLayout(layoutInput);
- return {...geometry,moon,origin:geometry.origin,receiver:{center:moon,radius:M.RM},layoutInput,layout,project,labelProject:project,model:geometry.model,length:Math.max(7,M.len(moon)+2),active:M.dot(moon,geometry.axis)>0,normalForGenerator:layout.normalForGenerator,projectGenerator:layout.projectGenerator,sourceBody:{...E,r:er},clipReceiver:{...receiverScreen,r:er*M.RM}};
+ return {...geometry,phi,moon,origin:geometry.origin,receiver:{center:moon,radius:M.RM},layoutInput,layout,project,labelProject:project,model:geometry.model,length:Math.max(7,M.len(moon)+2),active:M.dot(moon,geometry.axis)>0,normalForGenerator:layout.normalForGenerator,projectGenerator:layout.projectGenerator,sourceBody:{...E,r:er},clipReceiver:{...receiverScreen,r:er*M.RM}};
 }
 
 export function lunarLocalView(M,{scene,observer,width,height}){
- const forward=M.unit(M.sub(scene.moon,observer)),toward=M.mul(forward,-1),cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});let right=cross(forward,M.unit(observer));if(M.len(right)<1e-6)right=cross(forward,{x:0,y:1,z:0});right=M.unit(right);const up=M.unit(cross(right,forward)),vector=p=>[M.dot(p,right),M.dot(p,up),M.dot(p,toward)],radius=Math.min(width,height)*.44,scale=radius/M.RM,center={x:width/2,y:height/2,depth:0},project=p=>{const q=vector(M.sub(p,scene.moon));return {x:center.x+q[0]*scale,y:center.y-q[1]*scale,depth:q[2]*scale};},layout=createShadowLayout({origin:scene.origin,cone:scene.cone,sourceScreen:project(scene.origin),scale,vector,compression:1,horizontalScale:1});
+ const forward=M.unit(M.sub(scene.moon,observer)),toward=M.mul(forward,-1);
+ const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+ let horizontal=cross(forward,M.unit(observer));
+ if(M.len(horizontal)<1e-6)horizontal=cross(forward,{x:0,y:1,z:0});
+ horizontal=M.unit(horizontal);
+ const vertical=M.unit(cross(horizontal,forward));
+ // Keep the Moon in one ground-view framing for the entire event.
+ // Only the schematic shadow uses the two illustrated contact directions.
+ const ingressRoll=-28,egressRoll=22;
+ function projection(degrees){
+  const roll=degrees*Math.PI/180,c=Math.cos(roll),s=Math.sin(roll);
+  const right=M.sub(M.mul(horizontal,c),M.mul(vertical,s));
+  const up=M.add(M.mul(horizontal,s),M.mul(vertical,c));
+  return p=>[M.dot(p,right),M.dot(p,up),M.dot(p,toward)];
+ }
+ const vector=projection(ingressRoll);
+ let rollDegrees=egressRoll;
+ if(Math.sin(scene.phi)<0){
+  const depthAtMaximum=-scene.gap(0,true);
+  const t=depthAtMaximum>0?M.clamp(-scene.gap(scene.phi,true)/depthAtMaximum,0,1):0;
+  rollDegrees=ingressRoll+(egressRoll-ingressRoll)*t*t*(3-2*t);
+ }
+ const shadowVector=rollDegrees===ingressRoll?vector:projection(rollDegrees);
+ const radius=Math.min(width,height)*.44,scale=radius/M.RM,center={x:width/2,y:height/2,depth:0},project=p=>{const q=shadowVector(M.sub(p,scene.moon));return {x:center.x+q[0]*scale,y:center.y-q[1]*scale,depth:q[2]*scale};},layout=createShadowLayout({origin:scene.origin,cone:scene.cone,sourceScreen:project(scene.origin),scale,vector:shadowVector,compression:1,horizontalScale:1});
  return {vector,radius,center,layout,sun:vector(M.unit(M.sub(scene.model.SUN,scene.moon)))};
 }
 

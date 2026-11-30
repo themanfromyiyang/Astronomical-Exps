@@ -939,6 +939,43 @@ footer #prompt{
   --operation-tip-text: #e1ebf4;
 }
 
-#separation-pause.separation-reminder{outline:3px solid #ffe29f;outline-offset:5px;box-shadow:0 0 18px #ffd07980}
+#page-actions .control-cluster:has(> #separation-pause) { position:relative }
+#page-actions .separation-action-tip {
+  top:auto; bottom:calc(100% + 16px); left:auto; right:0; translate:none;
+  width:max-content; max-width:none; animation:none;
+  --operation-tip-bg:#142b38;
+}
+.separation-action-tip::after {
+  content:""; position:absolute; bottom:-7px; right:calc(32 * var(--type-unit) - 7px);
+  width:12px; height:12px; rotate:45deg; background:var(--operation-tip-bg);
+  border-right:1px solid #f4cb83; border-bottom:1px solid #f4cb83;
+}
 
 footer #prompt.assembly-success{color:#ffe29f;font-weight:700}
+
+.rocket-assembly-result {
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 32px));
+  padding:24px 28px;
+  border:1px solid #638399;
+  border-radius:12px;
+  background:#102c40;
+  color:#d9e8ef;
+  box-shadow:0 12px 36px #06162666;
+}
+.rocket-assembly-result::backdrop { background:#06162655 }
+.rocket-assembly-result h2 {
+  margin:0 0 6px;
+  font:600 28px/1.3 var(--font-ui);
+  color:#f1ce93;
+}
+.rocket-assembly-result p { margin:0; font:400 20px/1.5 var(--font-ui) }
+.rocket-assembly-result form {
+  display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;
+  margin-top:18px; padding-top:16px; border-top:1px solid #355368;
+}
+.rocket-assembly-result button {
+  min-height:44px; padding:8px 16px; border:1px solid #658196;
+  border-radius:8px; font:500 18px/1.4 var(--font-ui);
+}
+.rocket-assembly-result button:not(.primary) { background:#163449; color:#d9e8ef }

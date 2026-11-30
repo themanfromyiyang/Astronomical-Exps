@@ -23,6 +23,12 @@ async function verify() {
   await enter();
   assert.equal(await page.getByRole('button',{name:'重新组装'}).count(),0);
   const part = name => page.locator('[data-blueprint="'+name+'"]');
+  for (const width of [1280,1920]) {
+   await page.setViewportSize({width,height:width*9/16});
+   const [payload,tank,fairing]=await Promise.all(['Payload','Stage1LOXTank','Fairing'].map(node=>part(node).boundingBox()));
+   assert(Math.abs(payload.y+payload.height/2-tank.y-tank.height/2)<5,'payload shares the internal parts row');
+   assert(payload.y>fairing.y+fairing.height,'fairing stays in the upper row');
+  }
   const act = async (node,verb,name) => {
    await part(node).click();
    await page.getByRole('button',{name:verb+name,exact:true}).click();
@@ -136,7 +142,8 @@ async function verify() {
   const measureGaps = () => page.evaluate(() => {
    const a = RocketChapter3.adapter, host = a.host.getBoundingClientRect(), scale = host.width/a.host.clientWidth;
    const modules = Object.keys(a.manifest.modules), bounds = modules.map(n => a.screenBounds(n));
-   const labelBottom = Math.max(...modules.map(n => a.blueprint.notes.get(n).getBoundingClientRect().bottom));
+   const upperRow = ['Boosters','Fairing','Stage2','Stage1'];
+   const labelBottom = Math.max(...upperRow.map(n => a.blueprint.notes.get(n).getBoundingClientRect().bottom));
    const headingTop = a.blueprint.headings[1].getBoundingClientRect().top;
    const modelTop = host.top+scale*Math.min(...bounds.map(b => b.top));
    const modelBottom = host.top+scale*Math.max(...bounds.map(b => b.bottom));

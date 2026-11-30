@@ -87,6 +87,7 @@ export async function loadSeparationPad(rocketBase,lighting){
  }));
  const painted=new Set();
  const usedMaps=new Set();
+ const towerLighting={...lighting,flightLightMix:{value:0}};
  pad.traverse(node=>{
   if(!node.isMesh)return;
   for(const material of [node.material].flat()){
@@ -100,7 +101,7 @@ export async function loadSeparationPad(rocketBase,lighting){
     material.emissive.copy(material.color);
     material.emissiveIntensity=.78;
    }
-   applyRocketPaint(material,lighting);
+   applyRocketPaint(material,towerLighting);
   }
  });
  for(const texture of Object.values(textures))if(!usedMaps.has(texture))texture.dispose();

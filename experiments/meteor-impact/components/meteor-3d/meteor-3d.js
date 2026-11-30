@@ -1286,7 +1286,7 @@
       }
     }
 
-    async captureResult(cutaway = false, warmOnly = false, framing = { halfWidth: 14, centerY: -3 }) {
+    async captureResult(cutaway = false, warmOnly = false, framing = { halfWidth: 14, centerY: -3 }, sectionImage) {
       const started = performance.now();
       const width = this.renderer.domElement.width;
       const height = this.renderer.domElement.height;
@@ -1321,6 +1321,7 @@
       const overlay = new T.Group();
       const samples = this.sectionSamples();
       const baseY = framing.baseY ?? -9;
+      let sectionTexture;
       if (cutaway) {
         this.material.clippingPlanes = [new T.Plane(new T.Vector3(0, 0, -1), 0), new T.Plane(new T.Vector3(0, 0, 1), 20), new T.Plane(new T.Vector3(-1, 0, 0), 25.833333), new T.Plane(new T.Vector3(1, 0, 0), 25.833333)];
         // Close the clipped terrain with a real vertical face whose top vertices
@@ -1333,7 +1334,31 @@
         const geometry = new T.BufferGeometry();
         geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
         geometry.setIndex(indices); geometry.computeVertexNormals();
-        const material = new T.MeshStandardMaterial({ color: 0x7d8084, roughness: 1, side: T.DoubleSide });
+        let material;
+        // Project in world coordinates so the crater cuts through level strata.
+        const surfaceY = Math.max(...samples.map(point => point.height));
+        const textureHeight = surfaceY - baseY;
+        const textureWidth = sectionImage && textureHeight * sectionImage.naturalWidth / sectionImage.naturalHeight;
+        function mapSectionUVs(face, sideFace) {
+          const positions = face.attributes.position;
+          const uv = [];
+          for (let i = 0; i < positions.count; i++) {
+            const across = sideFace ? positions.getZ(i) : positions.getX(i);
+            uv.push(.5 + across / textureWidth,
+              (positions.getY(i) - baseY) / textureHeight);
+          }
+          face.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+        }
+        if (sectionImage) {
+          sectionTexture = new T.Texture(sectionImage);
+          sectionTexture.colorSpace = T.SRGBColorSpace;
+          sectionTexture.wrapS = T.MirroredRepeatWrapping;
+          sectionTexture.needsUpdate = true;
+          mapSectionUVs(geometry, false);
+          material = new T.MeshBasicMaterial({ map: sectionTexture, side: T.DoubleSide, toneMapped: false });
+        } else {
+          material = new T.MeshStandardMaterial({ color: 0x7d8084, roughness: 1, side: T.DoubleSide });
+        }
         overlay.add(new T.Mesh(geometry, material));
         // Same mesh-strip technique as the lunar section edge: reliable thickness
         // on WebGL implementations where native line widths are limited to 1px.
@@ -1364,9 +1389,10 @@
           const sideGeometry = new T.BufferGeometry();
           sideGeometry.setAttribute('position', new T.Float32BufferAttribute(sideVertices, 3));
           sideGeometry.setIndex(sideIndices); sideGeometry.computeVertexNormals();
+          if (sectionImage) mapSectionUVs(sideGeometry, true);
           overlay.add(new T.Mesh(sideGeometry, material.clone()));
         }
-        for (const level of [-2, -4, -6, -8]) {
+        for (const level of sectionImage ? [] : [-2, -4, -6, -8]) {
           const points = samples.filter(point => point.height > level).map(point => new T.Vector3(point.x, level, .025));
           if (points.length > 1) {
             // Independent segments avoid drawing across the open crater bowl.
@@ -1420,6 +1446,7 @@
       const queued = performance.now();
       this.scene.remove(overlay);
       overlay.traverse(object => { object.geometry?.dispose(); object.material?.dispose(); });
+      sectionTexture?.dispose();
       this.material.clippingPlanes = [];
       this.renderer.setSize(width / this.renderer.getPixelRatio(), height / this.renderer.getPixelRatio(), false);
       this._render();

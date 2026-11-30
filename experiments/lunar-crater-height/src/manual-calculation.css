@@ -2,6 +2,9 @@
 #manualEntry{width:max-content;display:grid;gap:10px;padding:12px 16px;background:#142b38f5;border:1px solid #74909d;border-radius:12px;color:#fff0c9}
 #manualEntry[hidden],#lunarManualGrid[hidden]{display:none}
 .manual-equation,.manual-actions{display:flex;align-items:center;gap:8px}
+#manualGridHint{margin-right:auto;color:#ffdfa3}
+#manualResult:not(:empty) + #manualGridHint{display:none}
+.manual-actions output:empty{margin-right:0}
 .manual-actions output{margin-right:auto;color:#ffdfa3;font-variant-numeric:tabular-nums}
 #manualEntry button{min-width:48px;min-height:46px}
 #manualConfirm:not(:disabled){background:#eed5a1;color:#142733}
