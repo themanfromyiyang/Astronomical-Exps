@@ -82,6 +82,8 @@ npm run lint:layout
 
 `npm run lint:layout` 在 1920×1080 和 1280×720 下打开八个默认入口及脚本登记的交互状态，测量可见横向分段控件的左右留白、选项间距、重叠与越界。默认识别 Tab、单选组及现有分段控件。自定义控件可在外框上加 `data-segmented-control`，选项使用直接子级按钮、标签或具有 tab/radio 角色的元素。规则允许 1 CSS px 的取整误差，违规或无法进入登记状态时返回非零退出码。完整测量及覆盖清单见 `artifacts/segmented-layout.json`。在 PowerShell 中可将 `SEGMENTED_LINT_URL` 设为夜天光离线预览的 `file://` URL 来单独复核，报告写到 `artifacts/segmented-layout-preview.json`。
 
+Windows 上通过 `npm run dev` 打开的实验和组件预览会在点击可编辑数字框时请求系统触摸键盘。`npm run lint:windows-keyboard` 需在已登录的 Windows 桌面运行，使用有界面的 Edge。它先做全项目输入声明检查，再打开八个实验的默认入口和已登记的输入场景，逐个关闭系统键盘、点击字段并核对焦点及 Windows 输入面板的实际可见区域。已发现但没有操作到的数字框会导致失败。新增按需创建数字框的交互时，把打开步骤加入 `tools/lint-windows-keyboard.cjs`。触控白板的实际按键布局与输入仍需在对应设备上检查。普通静态托管和离线 HTML 的系统键盘由浏览器和设备提供。
+
 同一命令也执行八个实验的交互状态规则。场景登记在 `tools/lint-interaction-states.cjs`，提供实际操作、状态就绪条件和固定控件定位。报告的 `interactions` 记录各阶段的测量结果。
 
 - **跨状态保持锚点**：在同一视口下，固定尺寸控件跨状态比较 x、y、宽、高。折叠或拉伸控件用 `fixedAnchors` 声明固定边或角，跨状态比较这些坐标，回到同一状态时比较该状态首次测得的完整外框。日月食分类区登记右上锚点，展开态和折叠态分别留存外框。任意测量项偏差超过 1 CSS px 即报错。

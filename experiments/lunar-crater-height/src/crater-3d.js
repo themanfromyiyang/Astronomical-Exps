@@ -274,16 +274,72 @@
   const rimTip=new ExperimentUI.OperationTip(document.querySelector('.view.top'),{top:'158px',className:'lunar-light-tip'});
   const readyTip=new ExperimentUI.OperationTip(document.querySelector('.view.side'),{className:'lunar-ready-tip'});
   function bindSteppedSlider(panelId,inputId,outputId,unit=''){
-    const input=$(inputId),output=$(outputId),bar=input.closest('label');
+    const input=$(inputId),output=$(outputId),bar=input.closest('.lunar-stepped-bar');
     const low=Number(input.min),high=Number(input.max);
     const buttons=[...$(panelId).querySelectorAll('[data-nudge]')];
     const numeric=$(inputId+'Number');
-    numeric.addEventListener('change',()=>{
-      if(numeric.value && numeric.validity.valid){
-        input.value=numeric.value;
+    const applyValue=value=>{
+      if(value!==input.value){
+        input.value=value;
         input.dispatchEvent(new Event('input'));
       }
+    };
+    const closeEditor=commit=>{
+      if(numeric.hidden)return;
+      numeric.hidden=true;
+      if(commit&&numeric.value&&numeric.validity.valid)applyValue(numeric.value);
+    };
+    const openEditor=()=>{
+      if(!numeric.hidden)return;
       numeric.value=input.value;
+      numeric.hidden=false;
+      numeric.focus({preventScroll:true});
+      numeric.select();
+      numeric.dispatchEvent(new Event('lunar-numeric-edit',{bubbles:true}));
+    };
+    let pointerValue,firstClickValue,touchStart,firstTap;
+    input.addEventListener('pointerdown',event=>{
+      pointerValue=input.value;
+      if(event.pointerType==='touch'){
+        touchStart={x:event.clientX,y:event.clientY,value:pointerValue};
+      }
+    });
+    input.addEventListener('pointercancel',()=>{touchStart=firstTap=null;});
+    input.addEventListener('pointerup',event=>{
+      if(event.pointerType!=='touch'||!touchStart)return;
+      const start=touchStart;
+      touchStart=null;
+      if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>10){
+        firstTap=null;
+        return;
+      }
+      if(firstTap&&event.timeStamp-firstTap.time<350&&Math.hypot(start.x-firstTap.x,start.y-firstTap.y)<24){
+        applyValue(firstTap.value);
+        firstTap=null;
+        openEditor();
+      }else{
+        firstTap={...start,time:event.timeStamp};
+      }
+    });
+    input.addEventListener('click',event=>{
+      if(event.detail===1)firstClickValue=pointerValue;
+    });
+    input.addEventListener('dblclick',event=>{
+      if(event.sourceCapabilities?.firesTouchEvents)return;
+      if(firstClickValue!==undefined)applyValue(firstClickValue);
+      openEditor();
+    });
+    input.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!=='F2')return;
+      event.preventDefault();
+      openEditor();
+    });
+    numeric.addEventListener('blur',()=>closeEditor(true));
+    numeric.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!=='Escape')return;
+      event.preventDefault();
+      closeEditor(event.key==='Enter');
+      input.focus({preventScroll:true});
     });
     for(const button of buttons){
       button.addEventListener('click',()=>{
@@ -293,7 +349,6 @@
     }
     return value=>{
       input.value=value;
-      numeric.value=value;
       output.value=value+unit;
       input.setAttribute('aria-valuetext',output.value);
       bar.style.setProperty('--slider-fill',100*(value-low)/(high-low)+'%');

@@ -1,3 +1,4 @@
+param([switch]$Hide, [switch]$Bounds)
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @"
 using System;
@@ -21,29 +22,47 @@ public static class LunarTouchKeyboard {
 
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
 
-    public static void Show() {
+    public static int[] Bounds() {
         var pane = (IFrameworkInputPane)Activator.CreateInstance(Type.GetTypeFromCLSID(
             new Guid("D5120AA3-46BA-44C5-822D-CA8092C1FC72")));
         try {
             Rect rect;
             pane.Location(out rect);
-            if (rect.Bottom > rect.Top) return;
+            return new int[] {rect.Left, rect.Top, rect.Right, rect.Bottom};
+        } finally { Marshal.ReleaseComObject(pane); }
+    }
+    public static void SetVisible(bool visible) {
+        var pane = (IFrameworkInputPane)Activator.CreateInstance(Type.GetTypeFromCLSID(
+            new Guid("D5120AA3-46BA-44C5-822D-CA8092C1FC72")));
+        try {
+            Rect rect;
+            pane.Location(out rect);
+            if ((rect.Bottom > rect.Top) == visible) return;
             var keyboard = (ITipInvocation)Activator.CreateInstance(Type.GetTypeFromCLSID(
                 new Guid("4CE576FA-83DC-4F88-951C-9D0782B4E376")));
-            try { keyboard.Toggle(GetForegroundWindow()); }
-            finally { Marshal.ReleaseComObject(keyboard); }
-            for (int i=0; i<20; i++) {
-                Thread.Sleep(75);
-                pane.Location(out rect);
-                if (rect.Bottom > rect.Top) return;
-            }
-            throw new InvalidOperationException("Windows did not display the touch keyboard.");
+            try {
+                var window = GetForegroundWindow();
+                for (int attempt=0; attempt<2; attempt++) {
+                    pane.Location(out rect);
+                    if ((rect.Bottom > rect.Top) == visible) return;
+                    keyboard.Toggle(window);
+                    for (int i=0; i<25; i++) {
+                        Thread.Sleep(80);
+                        pane.Location(out rect);
+                        if ((rect.Bottom > rect.Top) == visible) return;
+                    }
+                }
+            } finally { Marshal.ReleaseComObject(keyboard); }
+            throw new InvalidOperationException("Windows did not reach the requested touch keyboard state.");
         } finally { Marshal.ReleaseComObject(pane); }
     }
 }
 "@
-if (-not (Get-Process TabTip -ErrorAction SilentlyContinue)) {
+if ($Bounds) {
+    return [LunarTouchKeyboard]::Bounds()
+}
+if (-not $Hide -and -not (Get-Process TabTip -ErrorAction SilentlyContinue)) {
     Start-Process -FilePath (Join-Path $env:CommonProgramFiles 'Microsoft Shared\ink\TabTip.exe') -WindowStyle Hidden
     Start-Sleep -Milliseconds 350
 }
-[LunarTouchKeyboard]::Show()
+[LunarTouchKeyboard]::SetVisible(-not $Hide)

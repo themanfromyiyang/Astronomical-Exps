@@ -10,7 +10,8 @@
     "export": "python tools/export.py",
     "export:eight": "node tools/export-eight.cjs",
     "lint:layout": "node tools/lint-segmented-layout.cjs",
-    "lint:numeric-input": "python tools/lint_numeric_input.py"
+    "lint:numeric-input": "python tools/lint_numeric_input.py",
+    "lint:windows-keyboard": "npm run lint:numeric-input && node tools/lint-windows-keyboard.cjs"
   },
   "devDependencies": {
     "acorn": "8.19.0",

@@ -8,7 +8,7 @@
 .manual-actions output{margin-right:auto;color:#ffdfa3;font-variant-numeric:tabular-nums}
 #manualEntry button{min-width:48px;min-height:46px}
 #manualConfirm:not(:disabled){background:#eed5a1;color:#142733}
-#manualEntry input,.lunar-typed-value{box-sizing:border-box;width:98px;min-height:46px;padding:4px 8px;border:1px solid #77909b;border-radius:8px;background:#102334;color:#fff0cb;font:inherit}
+#manualEntry input{box-sizing:border-box;width:98px;min-height:46px;padding:4px 8px;border:1px solid #77909b;border-radius:8px;background:#102334;color:#fff0cb;font:inherit}
 #lunarManualGrid{position:absolute;inset:0;z-index:3;pointer-events:none;
   --grid-line:#f2b900e6;
   background-image:linear-gradient(to right,var(--grid-line) 1.5px,transparent 1.5px),linear-gradient(to bottom,var(--grid-line) 1.5px,transparent 1.5px);

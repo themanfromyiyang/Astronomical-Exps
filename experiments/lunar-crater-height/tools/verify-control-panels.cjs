@@ -7,7 +7,8 @@ const { pathToFileURL } = require('node:url');
 (async () => {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ reducedMotion: 'no-preference' });
+    const page = await browser.newPage({ reducedMotion: 'no-preference', hasTouch: true });
+    const touch = await page.context().newCDPSession(page);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -36,6 +37,38 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await altitude.textContent(),'40°');
       await page.locator('#lightPanel [data-nudge="-1"]').click();
       assert.equal(await page.locator('#angle').inputValue(),'39');
+      const checkInlineEditor=async(id,original,next)=>{
+        const slider=page.locator('#'+id),editor=page.locator('#'+id+'Number');
+        const bar=slider.locator('..');
+        const initialBox=await bar.boundingBox();
+        assert(await editor.isHidden());
+        await slider.dblclick();
+        assert(await editor.isVisible());
+        assert.equal(await editor.inputValue(),original,'Double click edits the pre-click value');
+        assert.deepEqual(await bar.boundingBox(),initialBox);
+        await editor.fill(next);
+        await editor.press('Escape');
+        assert(await editor.isHidden());
+        assert.equal(await slider.inputValue(),original);
+        await slider.dblclick();
+        await editor.fill(next);
+        await editor.press('Enter');
+        assert(await editor.isHidden());
+        assert.deepEqual(await bar.boundingBox(),initialBox);
+        assert.equal(await slider.inputValue(),next);
+        const {x,y,width,height}=initialBox;
+        const touchPoints=[{x:x+width*.75,y:y+height/2}];
+        const time=Date.now()/1000;
+        for(const offset of [0,.15]){
+          await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints,timestamp:time+offset});
+          await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:time+offset+.05});
+        }
+        assert(await editor.isVisible());
+        assert.equal(await editor.inputValue(),next,'Double tap edits the pre-tap value');
+        await editor.press('Escape');
+        assert.equal(await slider.inputValue(),next);
+      };
+      await checkInlineEditor('angle','39','42');
       await accessibleCenters('#confirmLight');
       assert(await page.getByText('角度合适，可前往测量！').isVisible());
       await page.screenshot({path:path.join(os.tmpdir(),`lunar-near-light-${viewport.width}.png`)});
@@ -65,6 +98,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#rimRadius').inputValue(),'115');
       await page.locator('#rimPanel [data-nudge="-5"]').click();
       assert.equal(await page.locator('#rimRadius').inputValue(),'110');
+      await checkInlineEditor('rimRadius','110','120');
       assert(await page.locator('#lightPanel').isHidden());
       assert.equal(await page.locator('[data-ray-handle]').count(),0,'Confirmed light has no drag control');
       assert.equal(await page.locator('#rimPanel #rimRadius').count(), 1);

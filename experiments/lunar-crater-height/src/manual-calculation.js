@@ -23,11 +23,16 @@
       field.setAttribute('virtualkeyboardpolicy','manual');
     }
   }
-  document.addEventListener('click', event => {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement) || !['decimal','numeric'].includes(input.inputMode)) return;
-    input.focus({preventScroll:true});
-    if (location.hostname === '127.0.0.1' && new URLSearchParams(location.search).has('windows-keyboard')) {
+  function requestKeyboard() {
+    const rider=location.origin === 'http://localhost:63342' && /Windows/.test(navigator.userAgent);
+    const preview=document.documentElement.dataset.windowsKeyboard === 'native';
+    if (rider || preview) {
+      const endpoint=rider?'http://localhost:18793/windows-touch-keyboard':'/windows-touch-keyboard';
+      const request=rider?{body:'show'}:{headers:{'X-Numeric-Input':'show'}};
+      fetch(endpoint,{...request,method:'POST',referrerPolicy:'no-referrer'}).then(response => {
+        if (!response.ok) console.warn('Windows touch keyboard unavailable', response.status);
+      }).catch(error => console.warn('Windows touch keyboard unavailable', error));
+    } else if (location.hostname === '127.0.0.1' && new URLSearchParams(location.search).has('windows-keyboard')) {
       fetch('/lunar-touch-keyboard', {
         method:'POST', headers:{'X-Lunar-Input':'show'}
       }).then(response => {
@@ -36,6 +41,14 @@
     } else {
       keyboard?.show?.();
     }
+  }
+  document.addEventListener('lunar-numeric-edit',requestKeyboard);
+  document.addEventListener('click', event => {
+    if (document.documentElement.dataset.windowsKeyboard === 'native') return;
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !['decimal','numeric'].includes(input.inputMode)) return;
+    input.focus({preventScroll:true});
+    requestKeyboard();
   });
   trigger.addEventListener('click', () => setOpen(form.hidden));
   form.addEventListener('input', () => {

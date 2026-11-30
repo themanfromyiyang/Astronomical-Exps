@@ -54,7 +54,7 @@ class LunarPreview(SimpleHTTPRequestHandler):
         try:
             with PANE_LOCK:
                 subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File",
-                                str(HERE / "show-touch-keyboard.ps1")],
+                                str(ROOT / "tools" / "show-touch-keyboard.ps1")],
                                creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=8)
         except (OSError, subprocess.SubprocessError):
             self.send_error(503)

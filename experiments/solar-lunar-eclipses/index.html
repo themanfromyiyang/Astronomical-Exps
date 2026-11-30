@@ -17,7 +17,7 @@
 <div id="shadowLegend" hidden aria-label="当前影斑边界"><span class="current-shadow-label">当前影斑</span><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div>
 <section id="surfaceDetail" hidden role="region" aria-label="受影面放大观察"><div class="surface-header"><strong id="surfaceTitle">地球受影面</strong><div><button id="surfaceClose">关闭</button></div></div><canvas id="surfaceCanvas" role="img" aria-label="受影球面本影和半影分布"></canvas><div class="surface-legend"><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div></section>
 <div id="eventControls">
-<button id="whatIfToggle" type="button" aria-label="假如：拖动月球" title="假如：拖动月球" aria-pressed="false" aria-controls="whatIfNote moonHandle"><span aria-hidden="true">if</span></button>
+<button id="whatIfToggle" type="button" aria-label="假如：拖动月球" title="假如：拖动月球" aria-pressed="false" aria-controls="whatIfNote moonHandle distanceSteps"><span aria-hidden="true">if</span></button>
 <nav id="observationModes" aria-label="观察类别">
   <button id="solarCategory" data-category="solar" aria-pressed="true" aria-controls="eventTypes" aria-expanded="false"><img src="assets/ui/solar-eclipse-toggle.png" width="36" height="36" alt="">日食</button>
   <div class="eclipse-event-disclosure">
@@ -29,8 +29,15 @@
   <button data-category="lunar" data-event="lunar" aria-pressed="false"><img src="assets/ui/lunar-eclipse-toggle.png" width="36" height="36" alt="">月食</button>
 </nav>
 </div>
-<p role="status" id="whatIfNote" hidden><strong>沿连线拖动月球</strong><span>沿当前地月连线拉近或推远，观察月影变化。</span><small>改变地月距离或月球大小都是假设，不代表天体的真实运动。</small></p>
+<p role="status" id="whatIfNote" hidden><strong>调整地月距离</strong><span>沿连线拖动月球，或点击距离栏的加减按钮。初始距离取平均值 384,400 km。</span><small>改变地月距离或月球大小都是假设，不代表天体的真实运动。</small></p>
 <div id="moonHandle" hidden role="slider" tabindex="0" aria-label="假设的地月距离" aria-describedby="whatIfNote" aria-valuemin="100" aria-valuemax="100"></div>
+<div id="distanceSteps" role="group" aria-label="假设地月距离调节（千米）" hidden>
+  <button type="button" data-step="-5000" aria-label="拉近5,000 千米">−5,000</button>
+  <button type="button" data-step="-1000" aria-label="拉近1,000 千米">−1,000</button>
+  <label class="distance-track"><input id="distanceRange" type="range" step="1" aria-label="假设地月距离（千米）"><span>假设地月距离</span><output id="distanceValue" for="distanceRange">384,400 km</output></label>
+  <button type="button" data-step="1000" aria-label="推远1,000 千米">+1,000</button>
+  <button type="button" data-step="5000" aria-label="推远5,000 千米">+5,000</button>
+</div>
 <div id="observerCandidates" role="group" aria-label="地球受影面候选观测点"></div>
 <button id="sweepToggle" type="button" aria-label="隐藏全程扫掠色带" title="隐藏全程扫掠色带" aria-pressed="true" aria-controls="scene sweepLegend"><span>显示月影扫掠区域</span><span class="sweep-switch" aria-hidden="true"></span></button>
 <div id="observationCameras" role="group" aria-label="观察视角"><button id="observationSolar" aria-label="日食观察" title="日食观察" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-solar.svg?v=sun-earth-moon-20261118" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationOblique" aria-label="侧视" title="侧视" aria-pressed="true" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-oblique.svg?v=sun-earth-moon-20261118" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationSide" aria-label="正视" title="正视" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-front.svg?v=sun-earth-moon-20261118" width="40" height="40" alt="" aria-hidden="true"></button></div>

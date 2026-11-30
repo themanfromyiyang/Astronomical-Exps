@@ -9,9 +9,12 @@
 .lunar-stepped-bar{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 12px;border:1px solid #668392;border-radius:8px;background:#182c39;color:#fff0cb}
 .lunar-stepped-bar::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--slider-fill,0%);z-index:-1;background:#716044;border-radius:7px;pointer-events:none}
 .lunar-stepped-bar output{font-variant-numeric:tabular-nums}
-.lunar-stepped-bar input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.lunar-stepped-bar input::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
-.lunar-stepped-bar input::-moz-range-thumb{width:1px;height:40px;border:0}
+.lunar-stepped-bar input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:manipulation}
+.lunar-stepped-bar input[type=range]::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
+.lunar-stepped-bar input[type=range]::-moz-range-thumb{width:1px;height:40px;border:0}
+.lunar-stepped-bar:has(.lunar-typed-value:not([hidden])) :is(output,input[type=range]){visibility:hidden}
+.lunar-stepped-bar .lunar-typed-value{position:absolute;inset:0 0 0 auto;box-sizing:border-box;width:36%;padding:0 12px;border:0;border-left:1px solid #668392;border-radius:0;background:#102334;color:inherit;font:inherit;text-align:right;appearance:textfield}
+.lunar-stepped-bar .lunar-typed-value::-webkit-inner-spin-button{appearance:none;margin:0}
 .lunar-stepped-bar:focus-within{outline:3px solid #9bdcfb;outline-offset:2px}
 .lunar-light-tip{--operation-tip-bg:#142b38f2}
 .lunar-light-prompt:not([hidden]){animation:lunar-light-pulse 800ms ease-in-out 2}
@@ -31,5 +34,3 @@
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])){grid-template-columns:var(--lunar-action-height) 144px 144px}
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])) > #height{grid-column:3}
 .lunar-stage-actions > #manualCalculation[aria-expanded="true"]{background:#2b4c5e;border-color:#e4c787}
-
-.lunar-stepped-slider{grid-template-columns:auto minmax(0,1fr) auto auto}
