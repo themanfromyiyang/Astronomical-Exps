@@ -8,7 +8,8 @@
 | Compact UI | [compact-ui.css](compact-ui.css) | 提示、Toast、行内数值、圆形图标按钮与比例尺的表面 |
 | ExperimentLayout | [experiment-layout.css](experiment-layout.css) | 页面安全区、左上标题、右上状态槽和右下主次操作；纯布局，不管理主题与业务 |
 | ExperimentProgress | [experiment-progress.js](experiment-progress.js) / experiment-progress.css | 折叠任务清单与阶段导航 |
-| OperationTip | [operation-tip.js](operation-tip.js) / operation-tip.css | 顶部展开式操作提示 |
+| InfoTooltip | [info-tip.js](info-tip.js) / info-tip.css | 对象说明，含标题、正文与共享关闭按钮 |
+| OperationTip | [operation-tip.js](operation-tip.js) / operation-tip.css | 指向实际控件的图标与短句操作提示 |
 | NameBubble | [name-bubble.js](name-bubble.js) / components.css | 名称气泡 |
 | AffordanceHint | [affordance.js](affordance.js) / components.css | 物体轮廓提示 |
 | GestureHint | [gesture.js](gesture.js) / components.css | 点击与拖动手势引导 |
@@ -145,21 +146,28 @@ const pitch = new SharedComponents.SceneRotationControl(stageElement, {
 
 `onChange(value, context)` 每帧调用，`context` 含 `from`、`to`、`delta`、`direction` 和 `progress`；`onComplete` 仅在到达目标角度后调用。`orientation: 'horizontal'` 时，`direction: -1` 表示左转、`1` 表示右转；`orientation: 'vertical'` 时，`-1` 表示下探、`1` 表示上抬。动画采用恒定角速度并在目标角度精确停下。`setValue` 会取消正在进行的动画，适合拖动、自动环视、复位和视口重建时同步。减少动态效果开启时立即到达目标；与所有公共组件一样，它不读取实验内部状态，也不计算完成、解锁或科学结果。
 
-## OperationTip 顶部操作提示
+## InfoTooltip 对象说明
 
-短提示使用胶囊外观。既有 `--operation-tip-bg`、`--operation-tip-accent` 和 `--operation-tip-text` 可覆盖主题，未指定时沿用 Compact UI 的表面、边界和文字色。
-
-加载 shared/components/operation-tip.css 和 shared/components/operation-tip.js。宿主传入定位容器（position:relative/absolute），组件在其顶部中央显示，随固定舞台等比缩放。默认距顶部 64px，可通过 top 或 --operation-tip-top 配置。
+加载 `info-tip.css`、`popup-close.css` 和 `info-tip.js`。宿主提供定位容器和现有关闭回调。对象说明使用文本写入共享标题和说明，容器用 `aria-labelledby` 与 `aria-describedby` 关联它们。调用 `hide()` 后恢复容器原来的可访问属性。宿主可按原有定位策略设置 `data-tip-side="above"` 或 `"below"` 与 `--info-pointer-x`。
 
 ```js
-const tip = new ExperimentUI.OperationTip(stageElement, { top: '64px' });
-tip.show('放下以安装镜片'); // 首次出现播放 180ms 淡入
-// 高频连续 show 不重新开始动画、不重复更新文本。
-tip.hide(); // 离开目标或结束交互，立即收起；再次 show 重新展开
-tip.destroy(); // 宿主卸载时移除实例
+const info = new ExperimentUI.InfoTooltip(card, { onClose: clearSelection });
+info.show('凹面主镜', '把平行光线反射并会聚到焦点。');
+info.hide();
 ```
 
-组件不读取课程状态、不判定拖放、不安装镜片；宿主控制 show/hide。文字使用 textContent，role=status 温和播报，不抢焦点、不拦截指针。支持 --operation-tip-bg、--operation-tip-accent、--operation-tip-text。减少动态效果模式下关闭展开动画。接入示例：[牛顿拖动提示](../../experiments/newton-telescope/js/mirror-drag-visual.js)；[独立预览](../../previews/components/operation-tip.html)。
+## OperationTip 操作提示
+
+加载 `operation-tip.css` 和 `operation-tip.js`。宿主提供有定位的舞台与真实操作目标。共享组件按目标位置选择上方或下方，在目标上绑定提示 ID 并显示高亮，收起后解除关联。语义图标从 `adjust`、`select`、`drag`、`ready` 中选择。
+
+```js
+const tip = new ExperimentUI.OperationTip(stageElement, { target: angleControl, icon: 'adjust' });
+tip.show('调整太阳高度角');
+tip.hide();
+tip.destroy();
+```
+
+同一实例可调用 `show(短句, 新目标)` 切换关联。宿主负责何时显示和收起，组件负责定位、播报和目标高亮。减少动态效果模式保留静态高亮。[独立预览](../../previews/components/operation-tip.html)。
 
 ## Compact UI
 

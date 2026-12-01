@@ -8,7 +8,8 @@
 | GestureHint | components/gesture.js + components.css | show/hide/destroy；目标、tap/drag、手势 ID |
 | NameBubble | components/name-bubble.js + components.css | show/hide/destroy；目标和纯文本 |
 | AffordanceHint | components/affordance.js + components.css | 宿主传目标与轮廓；setEnabled/destroy |
-| OperationTip | components/operation-tip.js/css | show/hide/destroy；宿主传根节点、top |
+| InfoTooltip | components/info-tip.js/css | 对象标题、说明和共享关闭按钮 |
+| OperationTip | components/operation-tip.js/css | show/hide/destroy；宿主传舞台、目标和语义图标 |
 | ExperimentProgress | components/experiment-progress.js/css | setState、setExpanded、getTabId、destroy、onRequest |
 | StageCompletionDialog | components/stage-completion.js/css | show(data,onConfirm)、dismiss(confirm)、destroy |
 | GlobeShaderRenderer | components/globe-shader-renderer/index.js | createGlobeShaderRenderer；init/draw/resize/setStyle/setTextureUrl/dispose；贴图、网格、光照配置 |

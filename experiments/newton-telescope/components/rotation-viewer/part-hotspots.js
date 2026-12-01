@@ -18,10 +18,8 @@
     const layer=document.createElement('div'); layer.className='newton-part-hotspots';
     layer.setAttribute('aria-label','望远镜可查看部件');host.append(layer);
     const popup=document.createElement('section');popup.className='newton-part-popover';popup.hidden=true;
-    popup.setAttribute('role','dialog');popup.setAttribute('aria-label','望远镜部件介绍');
-    popup.innerHTML='<button type="button" class="newton-part-close brand-popup-close" aria-label="关闭部件介绍"></button><h3></h3><p></p>';
     host.append(popup);
-    const title=popup.querySelector('h3'),description=popup.querySelector('p');
+    const info=new ExperimentUI.InfoTooltip(popup,{closeLabel:'关闭部件介绍',onClose:()=>close()});
     const raycaster = new T.Raycaster(), toCamera=new T.Vector3(), project=new T.Vector3();
     const allKeys=Object.keys(PARTS);
     let selected=null, focusPoint=null, press=null, pressTimer=0, inputTimer=0, destroyed=false;
@@ -39,18 +37,17 @@
       button.addEventListener('click',e=>{e.stopPropagation();choose(key,anchors.get(key)||bounding[key]?.center);},{signal});
       dots.set(key,button);layer.append(button);
     }
-    function close(clear=true){popup.hidden=true;selected=null;focusPoint=null;if(clear)api.selectPart(null);for(const dot of dots.values())dot.classList.remove('is-selected');}
+    function close(clear=true){info.hide();popup.hidden=true;selected=null;focusPoint=null;if(clear)api.selectPart(null);for(const dot of dots.values())dot.classList.remove('is-selected');}
     function choose(key,point){
       if(!key||!PARTS[key]){close();return;}
       selected=key;focusPoint=(point?.isVector3?point.clone():anchors.get(key)?.clone()||bounding[key]?.center.clone());
       // A paused object lets visitors actually read the card instead of chasing it.
       const autoButton=dock.querySelector('[data-real-action="auto"]');
       if(autoButton?.getAttribute('aria-pressed')==='true')autoButton.click();
-      api.selectPart(key);title.textContent=PARTS[key].name;description.textContent=PARTS[key].detail;
-      popup.hidden=false;popupSize={w:popup.offsetWidth,h:popup.offsetHeight};for(const [k,dot] of dots)dot.classList.toggle('is-selected',k===key);
+      api.selectPart(key);info.show(PARTS[key].name,PARTS[key].detail);
+      popupSize={w:popup.offsetWidth,h:popup.offsetHeight};for(const [k,dot] of dots)dot.classList.toggle('is-selected',k===key);
       update(true);
     }
-    popup.querySelector('.newton-part-close').addEventListener('click',()=>close(),{signal});
     root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden){e.stopPropagation();close();}}, {signal});
     root.addEventListener('pointerdown',e=>{
       if(e.target===canvas||e.target.closest('.rotation-stage canvas'))return;
@@ -140,8 +137,11 @@
         if(!target){popup.hidden=true;return;}
         const screen=reposition(popup,target);
         if(!screen){popup.hidden=true;return;}
-        const x=Math.max(12,Math.min(screen.w-popupSize.w-12,screen.x+24+popupSize.w<screen.w?screen.x+24:screen.x-popupSize.w-24)),
-          y=Math.max(12,Math.min(screen.h-popupSize.h-12,screen.y-popupSize.h-56));
+        const above=screen.y>=popupSize.h+24;
+        const x=Math.max(12,Math.min(screen.w-popupSize.w-12,screen.x-popupSize.w/2)),
+          y=Math.max(12,Math.min(screen.h-popupSize.h-12,above?screen.y-popupSize.h-24:screen.y+24));
+        popup.dataset.tipSide=above?'above':'below';
+        popup.style.setProperty('--info-pointer-x',Math.max(14,Math.min(popupSize.w-14,screen.x-x))+'px');
         popup.style.left=x+'px';popup.style.top=y+'px';
       }
     }

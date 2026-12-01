@@ -32,7 +32,7 @@
     $('#assembly-checklist').textContent=`${s.installed.includes('primary')?'✓':'○'} 凹面主镜　${s.installed.includes('secondary')?'✓':'○'} 平面副镜`;
     if(s.stage==='mirrors'){$('#feedback-eyebrow').textContent='01 / 光学组件认识';$('#feedback-title').textContent=s.mirrorMounted&&!lensView?m.title:'先观察空光路';$('#feedback-mirror').hidden=!(s.mirrorMounted&&!lensView);$('#feedback-mirror').src='assets/optical/'+s.mirror+'.png';$('#feedback-mirror').alt=m.title;$('#feedback-symbol').hidden=true;$('#feedback-summary').textContent=s.mirrorMounted&&!lensView?m.summary:'光束直行 · 镜片尚未放入';$('#feedback-description').textContent=s.mirrorMounted&&!lensView?m.description:'实验台左侧发出平行光。将一块镜片放入光路，比较放入前后的变化。实际光束用暖金实线表示；虚焦点延长线使用蓝色虚线。';$('#feedback-formula').textContent=`任务：实际放入并观察五类镜片 · ${stageOneCount} / ${N.course.lessonTypes.length}`;}
     if(s.stage==='assembly'){$('#feedback-mirror').hidden=true;$('#feedback-symbol').hidden=false;$('#feedback-eyebrow').textContent='02 / 望远镜组装';$('#feedback-title').textContent=s.assemblyDone?'光路已接通':'两面镜子的分工';$('#feedback-symbol').textContent=s.assemblyDone?'✓':`${s.installed.length} / 2`;$('#feedback-summary').textContent=s.assemblyDone?'主镜 → 副镜 → 目镜':'选择零件，寻找安装位';$('#feedback-description').textContent=s.assemblyDone?'望远镜已组装完成。点击望远镜，通过阶段完成提示进入自动 360° 检视。':'凹面主镜位于镜筒后端；45° 平面副镜位于前部，将会聚光折向侧面的目镜。';$('#feedback-formula').textContent='目镜是透镜组件，不是第三面反射镜';}
-    if(lastStage!==s.stage){N.store.set({running:false});$('#part-tooltip').hidden=true;lastStage=s.stage;}
+    if(lastStage!==s.stage){N.store.set({running:false});N.app.partInfo.hide();lastStage=s.stage;}
     syncOptics(optical);renderRecords(s);
   }
   function syncOptics(s){

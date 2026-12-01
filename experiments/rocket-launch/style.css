@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:1px solid rgba(216,176,116,.55
 }
 #chapters button:hover{background:none;color:var(--ink);border-bottom-color:var(--warm-dim)}
 #chapters button.active{background:none;color:var(--warm);border-bottom-color:var(--warm)}
-#feedback.readout-big{font-size:30px;color:var(--warm);letter-spacing:.10em;margin-top:26px}
+#feedback.readout-big:not([data-tooltip="info"]){font-size:30px;color:var(--warm);letter-spacing:.10em;margin-top:26px}
 
 .workspace{display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px;flex:1;min-height:0;padding-top:22px}
 aside{padding:8px 20px 0 0;min-height:0}
@@ -80,7 +80,7 @@ h2{font-family:var(--font-display,serif);font-weight:400;font-size:32px;margin:2
 }
 #controls>button:hover{background:none;border-bottom-color:rgba(232,224,204,.42);color:#f2ead8}
 #controls>button.active{border-bottom-color:rgba(216,176,116,.62);color:var(--warm)}
-#feedback{font-size:21px;line-height:1.7;color:var(--ink);margin:16px 0 0;letter-spacing:.04em}
+#feedback:not([data-tooltip="info"]){font-size:21px;line-height:1.7;color:var(--ink);margin:16px 0 0;letter-spacing:.04em}
 
 .stage{position:relative;min-height:0;overflow:hidden}
 canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
@@ -181,7 +181,7 @@ footer button{font-size:17px;letter-spacing:0;border-radius:10px;min-height:50px
 .assembly-slot.filled{background:none;border:0}
 .assembly-art{position:absolute;inset:0;width:1100px;height:650px;pointer-events:none}
 #app[data-step="6"] #controls.matching .control-cluster:last-child{grid-template-columns:1fr}
-#app[data-step="6"] #feedback{font-size:18px}
+#app[data-step="6"] #feedback:not([data-tooltip="info"]){font-size:18px}
 .assembly-piece img{height:68px;width:76px}
 .assembly-piece .piece-preview{position:relative;display:block;width:124px;height:70px;overflow:hidden;pointer-events:none}
 .assembly-piece .piece-preview img{position:absolute;left:28px;top:-27px;width:68px;height:124px;object-fit:contain;transform:rotate(-90deg)}
@@ -201,7 +201,7 @@ footer button{font-size:17px;letter-spacing:0;border-radius:10px;min-height:50px
 #controls.structure-controls .control-cluster:first-child{grid-template-columns:1fr}
 #controls.structure-controls button{padding:8px 6px;min-height:44px;font-size:17px}
 #app[data-step="6"] h2{margin-bottom:16px}
-#app[data-step="6"] #feedback{font-size:18px;line-height:1.5;margin-top:12px}
+#app[data-step="6"] #feedback:not([data-tooltip="info"]){font-size:18px;line-height:1.5;margin-top:12px}
 #app[data-step="8"] #controls .control-cluster:first-child{flex-direction:column}
 #recordList{max-height:none;overflow:visible}
 dialog{width:min(1100px,94vw);max-height:85vh}
@@ -348,7 +348,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app[data-step="6"] aside{height:144px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:10px;padding:8px 12px;background:none}
 #app[data-step="6"] #controls.structure-controls{width:100%;align-self:stretch;grid-template-columns:138px 1fr 1.4fr;gap:16px}
 #app[data-step="6"] #controls.structure-controls button{font-size:16px;min-height:48px}
-#app[data-step="6"] #feedback{min-height:26px;font-size:17px;line-height:1.5;margin:0;padding-left:154px}
+#app[data-step="6"] #feedback:not([data-tooltip="info"]){min-height:26px;font-size:17px;line-height:1.5;margin:0;padding-left:154px}
 #app[data-step="6"] #feedback:empty{display:block;visibility:hidden}
 #app[data-step="7"] .workspace{display:block}
 #app[data-step="7"] .stage{position:absolute;inset:0 0 88px}
@@ -521,7 +521,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 @media(prefers-reduced-motion:reduce){#app.launch-transition .rocket-3d{transition:none}}
 
 /* 2026-11-15: selected part information stays prominent in the main view. */
-#app[data-step="6"] #feedback{position:absolute;left:32px;top:-510px;width:550px;min-height:90px;padding:22px 26px;font-size:28px;line-height:1.5;color:#f0eadb;background:#10172bec;border-left:3px solid #d8b074;pointer-events:none}
+#app[data-step="6"] #feedback:not([data-tooltip="info"]){position:absolute;left:32px;top:-510px;width:550px;min-height:90px;padding:22px 26px;font-size:28px;line-height:1.5;color:#f0eadb;background:#10172bec;border-left:3px solid #d8b074;pointer-events:none}
 #app[data-step="6"] #feedback:empty{visibility:hidden}
 #app[data-step="4"] aside{height:172px;align-items:center}
 #app[data-step="4"] #controls{display:flex;flex-wrap:wrap;gap:10px 18px}
@@ -564,7 +564,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #controls.structure-controls .control-cluster{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border:0;padding:0;background:none}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #controls.structure-controls .control-cluster:first-child{grid-template-columns:1fr}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #controls.structure-controls button{min-height:44px;padding:5px 4px}
-#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback{position:absolute;left:32px;top:-390px;width:440px;min-height:0;max-width:440px;padding:14px 18px;background:#092438ec;border-left:2px solid #a5dce9;color:#ebf3ef;pointer-events:none}
+#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback:not([data-tooltip="info"]){position:absolute;left:32px;top:-390px;width:440px;min-height:0;max-width:440px;padding:14px 18px;background:#092438ec;border-left:2px solid #a5dce9;color:#ebf3ef;pointer-events:none}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback:empty{display:none}
 #app[data-rocket-phase="assemble"] .assembly-3d-piece,#app[data-rocket-phase="assemble"] .assembly-3d-return{bottom:10px;background:#0b2b40ed;min-height:44px}
 #app[data-rocket-phase="assemble"] #controls.structure-controls::after{content:none}
@@ -573,7 +573,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) .stage{overflow:visible}
 #app[data-rocket-phase="assemble"] .assembly-3d-piece,#app[data-rocket-phase="assemble"] .assembly-3d-return{bottom:-52px}
 #app[data-rocket-phase="assemble"] #controls>.control-cluster:nth-child(4),#app[data-rocket-phase="assemble"] #controls>.control-cluster:nth-child(5){top:50px}
-#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback{left:auto;right:16px;top:-446px;width:340px;max-width:340px;z-index:5}
+#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback:not([data-tooltip="info"]){left:auto;right:16px;top:-446px;width:340px;max-width:340px;z-index:5}
 /* Full-screen drafting sheet; model and projected outline keep the same coordinates. */
 #app>.rocket-blueprint{position:absolute;inset:0;width:100%;height:100%;z-index:0;border-radius:0}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) header,#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) .workspace,#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) footer{z-index:2}
@@ -588,7 +588,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) button[role="switch"][aria-checked="true"]::after{background:radial-gradient(circle at 27px 11px,#263b49 7px,transparent 8px),#d6b57e}
 #app[data-rocket-phase="assemble"] .assembly-3d-piece,#app[data-rocket-phase="assemble"] .assembly-3d-return{background:#102d43e8;border-color:#9ebbd24d;color:#dce4e7}
 #app[data-rocket-phase="assemble"] .assembly-3d-piece:is(.selected,:hover,:focus-visible),#app[data-rocket-phase="assemble"] .assembly-3d-return:is(:hover,:focus-visible){background:#354c59;color:#edcd97;border-color:#d6b57e}
-#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback{left:-264px;right:auto;top:-20px;width:232px;max-width:232px;background:#102b40e6;border-left-color:#d6b57e;color:#e3e8e5;padding:14px 16px}
+#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback:not([data-tooltip="info"]){left:-264px;right:auto;top:-20px;width:232px;max-width:232px;background:#102b40e6;border-left-color:#d6b57e;color:#e3e8e5;padding:14px 16px}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) .rocket-3d-label{background:#102b40ed;color:#edcd97;border-bottom-color:#d6b57e}
 .rocket-model-shadows{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .rocket-model-shadows[hidden]{display:none}
@@ -614,7 +614,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #controls{display:none}
 #app[data-rocket-phase="assemble"] #controls{display:block;position:absolute;right:16px;bottom:16px;width:auto;pointer-events:auto}
 #app[data-rocket-phase="assemble"] #controls>.control-cluster{display:block;position:static;border:0;background:none;padding:0}
-#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback{top:auto;bottom:30px;pointer-events:none}
+#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #feedback:not([data-tooltip="info"]){top:auto;bottom:30px;pointer-events:none}
 .rocket-blueprint-targets button.blueprint-label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:5px 10px;clip-path:none!important;background:#10334ed9!important;border:1px solid #9fc7df55;border-radius:20px;font-size:var(--type-body);font-weight:400;line-height:var(--type-leading);white-space:nowrap;transform:translate(-50%,-50%);transition:background .1s,color .1s}
 .rocket-blueprint-targets button.blueprint-label::before{content:'';width:10px;height:10px;border:1.5px solid #a8d5e3;border-radius:50%;flex:none}
 .rocket-blueprint-targets button.blueprint-label:is(:hover,:focus-visible,[aria-pressed="true"]){background:#344d5beF!important;border-color:#e8bf7e;color:#f0cd8d}
@@ -630,26 +630,11 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 .blueprint-note{position:absolute;transform:translate(-50%,-50%);font-size:var(--type-body);font-weight:400;line-height:var(--type-leading);white-space:nowrap;color:#d7e8ef;pointer-events:none}
 .rocket-blueprint-targets button.blueprint-graphic-target,.rocket-blueprint-targets button.blueprint-graphic-target:is(:hover,:focus-visible,[aria-pressed="true"],:active){padding:0;min-height:0;border:0;border-radius:0;background:transparent!important;box-shadow:none;outline:none;transform:none}
 #app[data-rocket-phase="recognize"] #feedback[data-floating="true"]{
- position:fixed;inset:auto;min-height:0;max-width:330px;margin:0;z-index:8;pointer-events:auto;
+ position:fixed;inset:auto;min-height:0;margin:0;z-index:8;pointer-events:auto;
 }
 /* Larger model workbench; details attach to the selected 3D object. */
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) .stage{left:-16px;right:-20px;top:-126px;bottom:-8px}
-#app #feedback[data-floating="true"]{
- --rocket-tip-surface:var(--brand-22);--rocket-tip-edge:var(--brand-60);
- padding:7px 13px 11px;background:var(--rocket-tip-surface);color:var(--brand-ink);
- border:1px solid var(--rocket-tip-edge);border-radius:10px;box-shadow:0 3px 10px #071b303d;
-}
-#feedback[data-tip-side]::before{
- content:"";position:absolute;left:calc(50% - 4px);width:8px;height:8px;
- background:var(--rocket-tip-surface);transform:rotate(45deg);pointer-events:none;
-}
-#feedback[data-tip-side="above"]::before{bottom:-5px;border-right:1px solid var(--rocket-tip-edge);border-bottom:1px solid var(--rocket-tip-edge)}
-#feedback[data-tip-side="below"]::before{top:-5px;border-left:1px solid var(--rocket-tip-edge);border-top:1px solid var(--rocket-tip-edge)}
-.rocket-info-title{display:block;min-height:36px;padding-right:44px;font-size:var(--type-body);font-weight:600;line-height:1.35}
-.rocket-info-copy{display:block;font-size:16px;line-height:1.45}
 .blueprint-note[data-active="true"]{color:#f2cb74;font-size:var(--type-data-label);font-weight:500;text-shadow:0 0 8px #e8bf7e30}
-.rocket-info-close{position:absolute;right:3px;top:0;pointer-events:auto}
-@media(forced-colors:active){#feedback[data-tip-side]::before{display:none}}
 
 /* Consistent navigation contrast across every rocket chapter. */
 #app::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,12,25,.68) 0%,rgba(2,12,25,.49) 15%,rgba(2,12,25,.14) 25%,transparent 36%)}
