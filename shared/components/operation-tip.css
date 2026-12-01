@@ -99,6 +99,10 @@
   pointer-events: none;
 }
 
+.operation-spotlight__aperture--round {
+  border-radius: 50%;
+}
+
 .operation-spotlight__aperture::after {
   position: absolute;
   inset: 0;

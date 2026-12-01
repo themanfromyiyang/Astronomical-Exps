@@ -20,11 +20,12 @@
   }
 
   class OperationTip {
-    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false } = {}) {
+    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false, spotlightBounds } = {}) {
       if (!Object.hasOwn(icons, icon)) throw new TypeError('Unknown operation icon ' + icon);
       this.root = root;
       this.defaultTarget = target;
       this.spotlight = spotlight;
+      this.spotlightBounds = spotlightBounds;
       this.visible = false;
       this.node = document.createElement('div');
       this.node.id = 'operation-tip-' + ++nextId;
@@ -87,7 +88,7 @@
         this.hide();
         return;
       }
-      if (this.showSpotlight(target)) return;
+      if (this.showSpotlight(this.spotlightBounds?.(this.target) ?? target)) return;
       this.node.hidden = false;
       this.visible = true;
       const scaleX = root.width / (this.root.offsetWidth || root.width);
@@ -180,10 +181,11 @@
       }
       this.dialogTitle.textContent = this.message.textContent;
       const pad = 8;
-      this.aperture.style.left = left - pad + 'px';
-      this.aperture.style.top = top - pad + 'px';
-      this.aperture.style.width = right - left + 2 * pad + 'px';
-      this.aperture.style.height = bottom - top + 2 * pad + 'px';
+      this.aperture.classList.toggle('operation-spotlight__aperture--round', target.shape === 'circle');
+      this.aperture.style.left = target.left - pad + 'px';
+      this.aperture.style.top = target.top - pad + 'px';
+      this.aperture.style.width = target.right - target.left + 2 * pad + 'px';
+      this.aperture.style.height = target.bottom - target.top + 2 * pad + 'px';
 
       const card = this.card.getBoundingClientRect();
       const center = (left + right) / 2;

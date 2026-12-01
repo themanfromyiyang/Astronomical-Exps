@@ -28,7 +28,18 @@ async function inspectTooltips(page) {
       } else if (apertures.length !== 1 || !visible(aperture)) {
         row.problems.push('expected one visible spotlight aperture');
       } else {
-        const control = target.getBoundingClientRect();
+        let control = target.getBoundingClientRect();
+        const globe = window.__globe;
+        if (target === globe?.canvas) {
+          const stage = globe.stage.getBoundingClientRect();
+          const { centre, radius } = globe.camera();
+          const scale = stage.width / 1600;
+          control = new DOMRect(stage.left + (centre.x - radius) * scale,
+            stage.top + (centre.y - radius) * scale, radius * 2 * scale, radius * 2 * scale);
+          if (parseFloat(getComputedStyle(aperture).borderTopLeftRadius) !== 50) {
+            row.problems.push('projected globe aperture must be circular');
+          }
+        }
         const hole = aperture.getBoundingClientRect();
         const left = Math.max(0, control.left);
         const top = Math.max(0, control.top);
@@ -37,8 +48,9 @@ async function inspectTooltips(page) {
         // A one CSS pixel allowance covers rounding after responsive scaling.
         if (right <= left || bottom <= top || hole.left > left + 1 || hole.top > top + 1 ||
             hole.right < right - 1 || hole.bottom < bottom - 1 ||
-            Math.abs(hole.left + hole.right - left - right) > 2 ||
-            Math.abs(hole.top + hole.bottom - top - bottom) > 2 ||
+            Math.abs(hole.left + hole.right - control.left - control.right) > 2 ||
+            Math.abs(hole.top + hole.bottom - control.top - control.bottom) > 2 ||
+            hole.width > control.width + 18 || hole.height > control.height + 18 ||
             (hole.width >= innerWidth && hole.height >= innerHeight)) {
           row.problems.push('spotlight aperture does not isolate its target rectangle');
         }

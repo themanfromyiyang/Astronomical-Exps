@@ -28,7 +28,16 @@ export function mountMeridianSelection(scene){
   </div>
   <p id="longitude-error" role="status" hidden></p>`;
  const stepper=control.querySelector('.meridian-stepper');
- const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:stepper,icon:'select',spotlight:true,className:'earth-pick-hint'});
+ function spotlightBounds(target){
+  if(target!==scene.canvas)return;
+  // The transparent canvas is larger than the rendered globe.
+  const {centre,radius}=scene.camera();
+  const stage=scene.stage.getBoundingClientRect();
+  const scale=stage.width/scene.stage.offsetWidth;
+  return {left:stage.left+(centre.x-radius)*scale,right:stage.left+(centre.x+radius)*scale,
+   top:stage.top+(centre.y-radius)*scale,bottom:stage.top+(centre.y+radius)*scale,shape:'circle'};
+ }
+ const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:stepper,icon:'select',spotlight:true,spotlightBounds,className:'earth-pick-hint'});
  const viewTabs=scene.stage.querySelector('.view-mode-tabs');
  const surfaces=[control,...control.querySelectorAll('button,.meridian-stepper-field')];
  if(viewTabs)surfaces.push(viewTabs,...viewTabs.querySelectorAll('.view-mode-tab'));
