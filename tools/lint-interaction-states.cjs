@@ -37,6 +37,8 @@ const scenarios = {
       forward: async () => {
         await checkLunarInlineEditor(page, 'angle', record);
         await forward.click();
+        await page.locator('#rimRadius').waitFor();
+        await inspectAndAcknowledgeSpotlight(page, 'rimRadius', record);
         await checkLunarInlineEditor(page, 'rimRadius', record);
       }, back: () => back.click(),
       a: () => forward.waitFor({ state: 'visible' }),
