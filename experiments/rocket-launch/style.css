@@ -854,39 +854,82 @@ footer #prompt{
 
 
 
-/* Both progress tracks occupy the same top-right course navigation slot. */
+/* The chapter and flight tracks share the left navigation slot. */
 #rocket-navigation {
   position: absolute;
   z-index: 5;
-  top: 40px;
-  right: 40px;
-  text-align: right;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+#rocket-navigation :is(#chapters > .brand-stepper, #separation-progress) {
+  position: absolute;
+  top: 125px;
+  left: 40px;
 }
 #rocket-navigation .brand-stepper {
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(40 * var(--brand-unit));
 }
-#rocket-navigation .brand-stepper > li {
+#chapters > .brand-stepper {
+  pointer-events: auto;
+}
+#rocket-navigation .brand-stepper > li:not(.rocket-substeps) {
   min-block-size: 55px;
+}
+#rocket-navigation .brand-stepper > li + li::before,
+#app #steps button + button::after {
+  inset-block-start: calc(-32 * var(--brand-unit));
+  inset-inline-start: calc(25.5 * var(--brand-unit));
+  inline-size: calc(5 * var(--brand-unit));
+  block-size: calc(24 * var(--brand-unit));
+  transform: none;
+  background: radial-gradient(circle closest-side, var(--brand-40) 94%, transparent 100%)
+    center top / 100% calc(8 * var(--brand-unit)) repeat-y;
+  mask: none;
+}
+#chapters .brand-stepper > .rocket-substeps {
+  block-size: auto;
+  margin-block-start: calc(-16 * var(--brand-unit));
+  padding: 0;
+}
+#chapters .brand-stepper > .rocket-substeps[hidden],
+#chapters .brand-stepper > .rocket-substeps::before {
+  display: none;
 }
 #steps:not([hidden]) {
   display: flex;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 30px;
-  margin-top: 8px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(32 * var(--brand-unit));
+  margin: 0;
+  padding-inline-start: calc(58 * var(--brand-unit) - 28.67px);
 }
 #app #steps button {
+  --substep-pill-inset: 9px;
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  box-sizing: border-box;
+  /* Reserve seven ideographs plus space for the marker and padding. */
+  min-inline-size: calc(7ic + 52px);
   min-height: 55px;
-  padding: 0;
+  padding: 0 22px 0 10px;
   border: 0;
-  border-radius: 0;
+  border-block: var(--substep-pill-inset) solid transparent;
+  border-radius: 999px;
   background: none;
   color: var(--brand-40);
   font: 400 var(--type-body) / 1.2 var(--font-ui);
   white-space: nowrap;
+}
+#app #steps button + button::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-28 * var(--brand-unit) - var(--substep-pill-inset));
+  inset-inline-start: calc(14.585px - 2.5 * var(--brand-unit));
+  pointer-events: none;
 }
 #app #steps button::before {
   content: "";
@@ -900,11 +943,14 @@ footer #prompt{
 #app #steps button:is([aria-current="step"], :hover, :focus-visible) {
   color: var(--brand-13);
 }
+#app #steps button[aria-current="step"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-40) 32%, transparent), transparent) padding-box;
+  font-weight: 600;
+}
 #app #steps button:is([aria-current="step"], :hover, :focus-visible)::before {
   background: var(--brand-60);
   border-color: var(--brand-60);
 }
-#separation-progress li:not([aria-current="step"]) > span,
 .separation-progress-status {
   position: absolute;
   width: 1px;

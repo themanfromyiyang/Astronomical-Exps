@@ -231,17 +231,26 @@ function renderNavigation(){
   item.onclick=()=>{if(chapter!==i)go(chapterSteps[i][0]);};
   item.onkeydown=event=>{
    const {key}=event;
-   if(!['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(key))return;
+   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(key))return;
    event.preventDefault();
    event.stopPropagation();
    if(key==='Enter'||key===' '){item.click();return;}
    const count=chapterSteps.length;
-   const next=key==='Home'?0:key==='End'?count-1:(i+(key==='ArrowRight'?1:-1)+count)%count;
+   const next=key==='Home'?0:key==='End'?count-1:(i+(['ArrowDown','ArrowRight'].includes(key)?1:-1)+count)%count;
    item.tabIndex=-1;
-   list.children[next].tabIndex=0;
-   list.children[next].focus();
+   const nextChapter=list.querySelectorAll(':scope > [role="button"]')[next];
+   nextChapter.tabIndex=0;
+   nextChapter.focus();
   };
   list.append(item);
+  if(chapter===i){
+   const substeps=document.createElement('li');
+   substeps.className='rocket-substeps';
+   substeps.setAttribute('role','presentation');
+   substeps.hidden=chapter===0;
+   substeps.append(steps);
+   list.append(substeps);
+  }
  });
  steps.hidden=chapter===0;
  if(chapter===1){for(const [mode,label]of [['horizontal','高山大炮'],['vertical','垂直发射']]){const b=button(label,()=>{if(velScene.state.mode!==mode)openVelocityMode(mode);},steps);if(velScene.state.mode===mode)b.setAttribute('aria-current','step');}return;}
