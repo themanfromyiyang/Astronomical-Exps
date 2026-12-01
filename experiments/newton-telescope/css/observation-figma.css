@@ -64,8 +64,8 @@
 .observation-section-mode .observation-display-mode{left:875px;top:214px}
 .observation-section-mode .observation-section-caption{left:480px;top:590px;padding:6px 10px;border-radius:8px;background:#102b48e6}
 .observatory[data-stage=observation] #sky,.observatory[data-stage=observation] .landscape,.observatory[data-stage=observation] #viewport,.observatory[data-stage=observation] .console{visibility:hidden;pointer-events:none}
-.observatory[data-stage=observation] .introduction{z-index:30;left:52.8px;top:45px;display:flex;flex-direction:column;gap:12px}
-.observatory[data-stage=observation] .introduction h1{order:0;font-size:50.88px;line-height:61.056px;letter-spacing:4px;font-weight:700;color:#dbe8ff;background:none;text-shadow:none}
+.observatory[data-stage=observation] .introduction{z-index:30;inset:calc(48 * var(--type-unit)) auto auto calc(48 * var(--type-unit));display:flex;flex-direction:column;gap:calc(12 * var(--type-unit))}
+.observatory[data-stage=observation] .introduction h1{order:0;color:var(--brand-on)}
 .observatory[data-stage=observation] .title-rule{order:-1;margin:0;width:59px;height:3px;box-shadow:none}
 .observatory[data-stage=observation] .english-title{order:2;margin:0;font-size:17.6px;letter-spacing:4.928px;line-height:22.5px}
 .observatory[data-stage=observation] #course-progress{left:auto;right:48px;top:48px}

@@ -24,16 +24,68 @@
   outline-color: var(--brand-focus);
 }
 
-/* ---- Page heading ---- */
-.observatory .title-rule,
-.observatory .description-rule {
+/* ---- Page heading: shared 48/500/1.2/1 anchored to the 48px safe area ---- */
+.observatory[data-stage] .introduction {
+  inset: calc(48 * var(--type-unit)) auto auto calc(48 * var(--type-unit));
+  color: var(--brand-on);
+}
+.observatory[data-stage] .description-rule {
   background: var(--brand-60);
   box-shadow: none;
 }
-.observatory .introduction h1 {
-  background: linear-gradient(#ffffff, var(--brand-40));
-  background-clip: text;
-  -webkit-background-clip: text;
+.observatory[data-stage] .introduction h1 {
+  margin: 0;
+  background: none;
+  color: inherit;
+  font-size: calc(48 * var(--type-unit));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: calc(1 * var(--type-unit));
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+/* ---- Stage progress: horizontal brand stepper (top-right) ---- */
+#course-progress {
+  --brand-unit: var(--type-unit);
+  position: absolute;
+  right: calc(48 * var(--type-unit));
+  top: calc(48 * var(--type-unit));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(10 * var(--type-unit));
+}
+#course-progress:focus,
+#course-progress:focus-visible { outline: none; }
+.newton-stepper > li { position: relative; }
+.newton-stepper > li::after {
+  content: "";
+  position: absolute;
+  inset: calc(-5 * var(--type-unit));
+}
+.newton-stepper > li[aria-disabled="true"] {
+  opacity: .55;
+  cursor: default;
+}
+#course-progress .course-restart {
+  margin: 0;
+  align-self: flex-end;
+  border: 0;
+  background: none;
+  color: var(--newton-muted);
+  font: 500 calc(16 * var(--type-unit)) / 1.2 var(--font-ui, system-ui, sans-serif);
+  cursor: pointer;
+}
+#course-progress .newton-objective-summary {
+  position: absolute;
+  left: auto;
+  right: 0;
+  top: calc(100% + calc(12 * var(--type-unit)));
+  width: auto;
+  max-width: calc(520 * var(--type-unit));
+  text-align: right;
+  transform: none;
 }
 
 /* ---- Stage progress rail (left menu) ---- */

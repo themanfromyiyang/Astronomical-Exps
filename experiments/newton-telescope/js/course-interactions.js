@@ -2,9 +2,9 @@
 (function(N){
  'use strict';
  const $=s=>document.querySelector(s),course=N.course;
- const progress=new NewtonTaskProgress($('#course-progress'),{onRequest:id=>course.requestEnter(id,{manual:true})});
- const restart=document.createElement('button');restart.type='button';restart.id='restart-course';restart.className='course-restart';restart.textContent='重新开始实验';progress.popup.append(restart);
- restart.addEventListener('click',()=>{course.restart();progress.setExpanded(false);});
+ const progress=new NewtonStepper($('#course-progress'),{onRequest:id=>course.requestEnter(id,{manual:true})});
+ const restart=document.createElement('button');restart.type='button';restart.id='restart-course';restart.className='course-restart';restart.textContent='重新开始实验';$('#course-progress').append(restart);
+ restart.addEventListener('click',()=>{course.restart();});
  const disconnect=connectNewtonProgress({course,view:progress,manualNavigation:true});
  // Catalog paths are relative to the preview page; resolve them without copying artwork.
  const hand=ExperimentHints.handIcons.find(icon=>icon.id==='grab');
