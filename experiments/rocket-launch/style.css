@@ -888,8 +888,7 @@ footer #prompt{
 #rocket-navigation .brand-stepper > li:not(.rocket-substeps) {
   min-block-size: 55px;
 }
-#rocket-navigation .brand-stepper > li + li::before,
-#app #steps button + button::after {
+#separation-progress .brand-stepper > li + li::before {
   inset-block-start: calc(-32 * var(--brand-unit));
   inset-inline-start: calc(25.5 * var(--brand-unit));
   inline-size: calc(5 * var(--brand-unit));
@@ -899,20 +898,50 @@ footer #prompt{
     center top / 100% calc(8 * var(--brand-unit)) repeat-y;
   mask: none;
 }
+#chapters .brand-stepper {
+  --chapter-gap: calc(40 * var(--brand-unit));
+  --chapter-child-gap: calc(24 * var(--brand-unit));
+  --chapter-rail-inset: calc(8 * var(--brand-unit));
+  --chapter-rail-width: max(1.875px, calc(2 * var(--brand-unit)));
+}
+#chapters .brand-stepper > li + li[role="button"]::before,
+#chapters .brand-stepper > .rocket-substeps:not([hidden]):has(+ li[role="button"])::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(28 * var(--brand-unit) - var(--chapter-rail-width) / 2);
+  inline-size: var(--chapter-rail-width);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-40) 50%, transparent);
+  mask: none;
+  transform: none;
+  pointer-events: none;
+}
+#chapters .brand-stepper > li + li[role="button"]::before {
+  inset-block-start: calc(var(--chapter-rail-inset) - var(--chapter-gap));
+  block-size: calc(var(--chapter-gap) - 2 * var(--chapter-rail-inset));
+}
+#chapters .brand-stepper > .rocket-substeps:not([hidden]) + li[role="button"]::before {
+  display: none;
+}
 #chapters .brand-stepper > .rocket-substeps {
   block-size: auto;
-  margin-block-start: calc(-16 * var(--brand-unit));
+  margin-block-start: calc(var(--chapter-child-gap) - var(--chapter-gap));
   padding: 0;
 }
 #chapters .brand-stepper > .rocket-substeps[hidden],
-#chapters .brand-stepper > .rocket-substeps::before {
+#chapters .brand-stepper > .rocket-substeps:not(:has(+ li[role="button"]))::before {
   display: none;
+}
+#chapters .brand-stepper > .rocket-substeps:not([hidden]):has(+ li[role="button"])::before {
+  inset-block-start: calc(var(--chapter-rail-inset) - var(--chapter-child-gap));
+  inset-block-end: calc(var(--chapter-rail-inset) - var(--chapter-gap));
+  block-size: auto;
 }
 #steps:not([hidden]) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: calc(32 * var(--brand-unit));
+  gap: calc(8 * var(--brand-unit));
   margin: 0;
   padding-inline-start: calc(58 * var(--brand-unit) - 28.67px);
 }
@@ -934,13 +963,6 @@ footer #prompt{
   font: 400 var(--type-body) / 1.2 var(--font-ui);
   white-space: nowrap;
 }
-#app #steps button + button::after {
-  content: "";
-  position: absolute;
-  inset-block-start: calc(-28 * var(--brand-unit));
-  inset-inline-start: calc(14.585px - 2.5 * var(--brand-unit));
-  pointer-events: none;
-}
 #app #steps button::before {
   content: "";
   box-sizing: content-box;
@@ -961,7 +983,7 @@ footer #prompt{
   display: block;
   position: absolute;
   z-index: -1;
-  inset: 9px 0;
+  inset: 9px 0 9px 8px;
   border-radius: 999px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--brand-40) 32%, transparent), transparent);
   pointer-events: none;
