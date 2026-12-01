@@ -6,8 +6,13 @@
  root.innerHTML='<button class="newton-focus-dot" type="button" aria-label="拖动焦点调节焦距"><span aria-hidden="true">↔</span></button><div class="newton-focus-tip"><button type="button" data-focus-direction="-1" aria-label="焦点向左移动150毫米">‹</button><output aria-live="off"><strong class="newton-focus-name"></strong><span class="newton-focus-value"></span></output><button type="button" data-focus-direction="1" aria-label="焦点向右移动150毫米">›</button></div>';
  const dot=root.querySelector('.newton-focus-dot'),tip=root.querySelector('.newton-focus-tip'),output=root.querySelector('output');let drag=null,moveFrame=0,pendingX=null,motion=null,motionFrame=0;
  const stage=view.closest('.observatory');
+ let dragTipAcknowledged=false;
  const dragTip=new ExperimentUI.OperationTip(stage,{
-  target:dot,icon:'drag',spotlight:true,className:'focus-operation-tip',
+  target:dot,icon:'drag',spotlight:'newton-focus-drag',className:'focus-operation-tip',
+  onAcknowledge:()=>{
+   dragTipAcknowledged=true;
+   dragTip.hide();
+  },
   spotlightBounds:target=>({...target.getBoundingClientRect().toJSON(),shape:'circle'}),
  });
  const lensActive=s=>stage.dataset.trayPage==='lenses'&&Boolean(s.lens);
@@ -49,6 +54,7 @@
  for(const button of tip.querySelectorAll('button'))button.onclick=()=>nudge(Number(button.dataset.focusDirection));
  const off=N.course.subscribe(s=>{const visible=s.stage==='mirrors'&&(lensActive(s)||s.mirrorMounted&&s.mirror!=='plane');root.hidden=!visible;root.inert=!visible;if(!visible)dragTip.hide();if(motion&&!motion.applying&&(s.stage!=='mirrors'||config(s).key!==motion.c.key||N.course.resetVersion!==motion.reset||Math.abs(config(s).value-motion.value)>1e-6))stopMotion();if(drag&&(s.stage!=='mirrors'||config(s).key!==drag.c.key||N.course.resetVersion!==drag.reset)){cancelAnimationFrame(moveFrame);moveFrame=0;pendingX=null;const id=drag.id;drag=null;delete root.dataset.dragging;if(dot.hasPointerCapture(id))dot.releasePointerCapture(id);}const c=config(s),virtual=c.lens?s.lens==='concave':s.mirror==='convex';output.querySelector('.newton-focus-name').textContent=virtual?'虚焦点 F':'实焦点 F';output.querySelector('.newton-focus-value').textContent='焦距 '+Math.round(c.lens?N.lensOptics.focalLength(s):c.value)+' mm'+(c.lens?'（示意）':'');dot.setAttribute('aria-label',output.textContent+'，左右拖动调节');});
  function syncDragTip(){
+  if(dragTipAcknowledged)return;
   if(dot.hidden||root.hidden||stage.inert||N.stageObjective?.pending||N.mirrorDragVisual?.active)dragTip.hide();
   else {dragTip.show('左右拖动调节焦距');dragTip.reposition();}
  }

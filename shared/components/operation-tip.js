@@ -20,12 +20,13 @@
   }
 
   class OperationTip {
-    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false, spotlightBounds } = {}) {
+    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false, spotlightBounds, onAcknowledge } = {}) {
       if (!Object.hasOwn(icons, icon)) throw new TypeError('Unknown operation icon ' + icon);
       this.root = root;
       this.defaultTarget = target;
       this.spotlight = spotlight;
       this.spotlightBounds = spotlightBounds;
+      this.onAcknowledge = onAcknowledge;
       this.visible = false;
       this.node = document.createElement('div');
       this.node.id = 'operation-tip-' + ++nextId;
@@ -148,6 +149,7 @@
         const focusable = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
         const receiver = control.matches(focusable) ? control : control.querySelector(focusable);
         receiver?.focus({ preventScroll: true });
+        this.onAcknowledge?.();
       });
       this.root.append(dialog);
       this.dialog = dialog;
