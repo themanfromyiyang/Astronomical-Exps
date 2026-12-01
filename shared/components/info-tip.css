@@ -5,7 +5,7 @@
   width: calc(380 * var(--tip-unit));
   max-width: calc(100% - 24px);
   padding: calc(16 * var(--tip-unit)) calc(20 * var(--tip-unit));
-  border: 1px solid color-mix(in srgb, var(--brand-ink) 28%, var(--brand-tooltip, #f8e19b));
+  border: 1px solid color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip, #f8e19b));
   border-radius: calc(16 * var(--tip-unit));
   background: var(--brand-tooltip, #f8e19b);
   color: var(--brand-ink);
@@ -28,10 +28,15 @@
   overflow-wrap: anywhere;
 }
 
-.experiment-info-tooltip .experiment-info-tooltip__close {
+.experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__close {
   position: absolute;
   top: calc(8 * var(--tip-unit));
   right: calc(10 * var(--tip-unit));
+  background: color-mix(in srgb, var(--brand-ink) 12%, var(--brand-tooltip, #f8e19b));
+}
+
+.experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__close:is(:hover, :active) {
+  background: color-mix(in srgb, var(--brand-ink) 20%, var(--brand-tooltip, #f8e19b));
 }
 
 .experiment-info-tooltip[data-tip-side]::before {

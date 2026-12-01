@@ -9,7 +9,7 @@
   width: max-content;
   max-width: calc(100% - 16px);
   padding: calc(6 * var(--tip-unit)) calc(20 * var(--tip-unit));
-  border: calc(2 * var(--tip-unit)) solid color-mix(in srgb, var(--brand-ink, #173743) 28%, var(--brand-tooltip, #f8e19b));
+  border: calc(2 * var(--tip-unit)) solid color-mix(in srgb, var(--brand-ink, #173743) 45%, var(--brand-tooltip, #f8e19b));
   border-radius: calc(10 * var(--tip-unit));
   background: var(--brand-tooltip, #f8e19b);
   color: var(--brand-ink, #173743);
@@ -57,7 +57,9 @@
   fill: currentColor;
 }
 
-.experiment-operation-tip__icon path + path { fill: var(--brand, #2682a1); }
+.experiment-operation-tip__icon path + path {
+  fill: color-mix(in srgb, currentColor 72%, var(--brand-tooltip, #f8e19b));
+}
 
 [data-operation-target][aria-describedby] {
   box-shadow: 0 0 0 3px var(--brand-60, #81afbe);
