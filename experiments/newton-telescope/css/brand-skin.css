@@ -98,7 +98,7 @@
 /* ---- Restart: bottom-right secondary slot ---- */
 #restart-course {
   position: absolute;
-  right: calc(48 * var(--type-unit));
+  left: calc(48 * var(--type-unit));
   bottom: calc(48 * var(--type-unit));
   z-index: 7;
   block-size: calc(64 * var(--type-unit));
@@ -110,9 +110,6 @@
   color: var(--brand-on);
   font: 400 calc(24 * var(--type-unit)) / 1.2 var(--font-ui, system-ui, sans-serif);
   cursor: pointer;
-}
-.observatory[data-stage="mirrors"] #restart-course {
-  right: calc(48 * var(--type-unit) + 224 * var(--type-unit) + 16 * var(--type-unit));
 }
 #restart-course:where(:hover, :focus-visible) {
   border-color: var(--brand-60);
