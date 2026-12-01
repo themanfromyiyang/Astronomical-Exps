@@ -49,8 +49,8 @@
   border-color: var(--brand-60);
 }
 #app #rocket-navigation .brand-stepper > li:is([aria-current="step"], [role="button"]:hover) {
-  color: var(--brand-on);
-  background: var(--brand-surface);
+  color: var(--brand-ink);
+  background: var(--brand-60);
 }
 #app #velocity-preset-axis button {
   --tip-bg: var(--brand-60);
