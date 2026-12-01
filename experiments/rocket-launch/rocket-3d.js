@@ -4,7 +4,7 @@ import {addRocketHardware} from './rocket-hardware.js?v=tianzhou-solar';
 import {createRocketExhaust} from './rocket-exhaust.js?v=flight-refinement-20261117';
 import {RocketAssemblyParts} from './rocket-assembly-parts.js?v=assembly-original-position';
 import * as T from './vendor/three/three.module.js';
-import {StagingRig} from './staging-rig.js?v=fixed-ascent-scale';
+import {StagingRig} from './staging-rig.js?v=visible-liquid';
 import {RocketAssemblyGuide} from './rocket-assembly-guide.js?v=tianzhou-solar';
 import {RocketSelectionOutline} from './rocket-selection-outline.js?v=tianzhou-solar';
 import {RocketBlueprint} from './rocket-blueprint.js?v=course-refinements-20261118';
