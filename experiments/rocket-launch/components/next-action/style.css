@@ -1,13 +1,13 @@
 /* Sequential navigation uses the quieter button treatment. */
 #app #next.rocket-next-action {
   display:flex;align-items:center;justify-content:center;
-  gap:calc(10 * var(--type-unit));min-width:calc(224 * var(--type-unit));
+  min-width:calc(224 * var(--type-unit));
   min-height:calc(64 * var(--type-unit));padding:0 20px;
-  border:0;border-radius:999px;
-  background:var(--brand-22);color:var(--brand-ink);white-space:nowrap;
+  border:1px solid var(--brand-60);border-radius:999px;
+  background:transparent;color:var(--brand-40);white-space:nowrap;
 }
 #app #next.rocket-next-action:where(:hover,:focus-visible):not(:disabled) {
-  background:var(--brand-highlight);
+  border-color:var(--brand-40);color:var(--brand-13);
 }
 #app #next.rocket-next-action:focus-visible {
   outline:3px solid var(--brand-focus);outline-offset:5px;
