@@ -6,7 +6,7 @@ const tokenByRow = new Map([
   ['主色', '--brand'], ['60', '--brand-60'], ['40', '--brand-40'],
   ['22', '--brand-22'], ['13', '--brand-13'],
   ['--brand-surface', '--brand-surface'], ['--brand-ink', '--brand-ink'],
-  ['--brand-focus', '--brand-focus'],
+  ['--brand-focus', '--brand-focus'], ['--brand-tooltip', '--brand-tooltip'],
 ]);
 
 function readPalettes() {
