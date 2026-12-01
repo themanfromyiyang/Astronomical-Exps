@@ -5,6 +5,7 @@ const { resolve } = require('node:path');
 const { inspectInteraction } = require('./lint-interaction-states.cjs');
 const { inspectPalette, pages: brandPages } = require('./lint-brand-palette.cjs');
 const { inspectStepper, stepperHosts } = require('./lint-brand-stepper.cjs');
+const { inspectTooltips } = require('./lint-brand-tooltip.cjs');
 
 const root = resolve(__dirname, '..');
 const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
@@ -97,6 +98,11 @@ async function main() {
     async function collect(experiment, viewport, state) {
       if (!preview) {
         brandChecks.push({ experiment, viewport, state, ...await inspectPalette(page, brandPages[experiment]) });
+      }
+      if (strictPalette) {
+        for (const tip of await inspectTooltips(page)) {
+          ruleChecks.push({ rule: 'brand-tooltip', experiment, viewport, state, ...tip });
+        }
       }
       if (!preview && stepperHosts[experiment]) {
         const result = await inspectStepper(page, stepperHosts[experiment], viewport);
