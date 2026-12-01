@@ -120,10 +120,6 @@
 .operation-spotlight:has(.newton-install-gesture) .operation-spotlight__aperture {
   border-radius: min(1.25vw, 2.2222vh);
 }
-/* Keep the drag trail readable: park this card to the right of the trail. */
-.operation-spotlight:has(.newton-install-gesture) .operation-spotlight__card {
-  margin-inline-start: 21.5vw;
-}
 
 /* ---- Stage progress rail (left menu) ---- */
 .observatory .progress-rail {
