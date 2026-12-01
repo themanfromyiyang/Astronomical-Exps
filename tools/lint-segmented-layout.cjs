@@ -184,6 +184,9 @@ async function main() {
               await step.and(stepper.locator('[aria-current="step"]')).waitFor();
               await page.locator('.newton-objective[open] .newton-objective__confirm').click();
               await page.locator('.newton-objective[open]').waitFor({ state: 'hidden' });
+              if (id === 'mirrors') {
+                await page.locator('.operation-spotlight[open] .newton-install-gesture').waitFor();
+              }
               await collect(experiment, viewport, label);
               await acknowledgeSpotlight(page);
             }

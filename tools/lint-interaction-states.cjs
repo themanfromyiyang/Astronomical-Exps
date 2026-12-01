@@ -125,6 +125,7 @@ const scenarios = {
       });
     };
     await dismissObjective();
+    await page.locator('.operation-spotlight[open] .newton-install-gesture').waitFor();
     const enter = async id => {
       await button(id).click();
       await current(id);

@@ -38,6 +38,37 @@ async function inspectTooltips(page) {
         row.problems.push('expected one visible spotlight aperture');
       } else {
         let control = target.getBoundingClientRect();
+        const hole = aperture.getBoundingClientRect();
+        const apertureStyle = getComputedStyle(aperture);
+        let padding = 8;
+        let groupPadding;
+        const decoration = target.matches('#table-mirror-page') && dialog.querySelector('.newton-install-gesture');
+        if (decoration) {
+          const scale = target.closest('.observatory').getBoundingClientRect().width / 1920;
+          const apertureScale = hole.width / parseFloat(apertureStyle.width);
+          const optics = [...target.querySelectorAll('[data-mirror] > img,[data-table-lens] > img')];
+          const labels = [...target.querySelectorAll('[data-mirror] > span,[data-table-lens] > span')];
+          if (optics.length !== 5 || labels.length !== 5 ||
+              ![...optics, ...labels].every(visible)) {
+            row.problems.push('installation spotlight must cover five visible specimens and labels');
+          } else {
+            const boxes = [...optics, ...labels].map(node => node.getBoundingClientRect());
+            const left = Math.min(...boxes.map(box => box.left));
+            const top = Math.min(...boxes.map(box => box.top));
+            const right = Math.max(...boxes.map(box => box.right));
+            const bottom = Math.max(...boxes.map(box => box.bottom));
+            control = new DOMRect(left, top, right - left, bottom - top);
+            groupPadding = padding = 16 * scale;
+          }
+          if (!cornerRadii(aperture).every(radius =>
+              radius.endsWith('px') && Math.abs(parseFloat(radius) * apertureScale - 24 * scale) <= 1)) {
+            row.problems.push('installation spotlight aperture must have scaled 24px corners');
+          }
+          const layers = ['.exp-gesture', '.exp-drag-trail'].map(selector => decoration.querySelector(selector));
+          if (!layers.every(layer => visible(layer) && getComputedStyle(layer).pointerEvents === 'none')) {
+            row.problems.push('installation spotlight requires a visible noninteractive gesture and trail');
+          }
+        }
         const globe = window.__globe;
         if (target === globe?.canvas) {
           const stage = globe.stage.getBoundingClientRect();
@@ -47,10 +78,9 @@ async function inspectTooltips(page) {
             stage.top + (centre.y - radius) * scale, radius * 2 * scale, radius * 2 * scale);
         }
         if ((target === globe?.canvas || target.matches('.newton-focus-dot')) &&
-            getComputedStyle(aperture).borderTopLeftRadius !== '50%') {
+            apertureStyle.borderTopLeftRadius !== '50%') {
           row.problems.push('spotlight aperture must follow the circular target');
         }
-        const hole = aperture.getBoundingClientRect();
         const left = Math.max(0, control.left);
         const top = Math.max(0, control.top);
         const right = Math.min(document.documentElement.clientWidth, control.right);
@@ -60,11 +90,18 @@ async function inspectTooltips(page) {
             hole.right < right - 1 || hole.bottom < bottom - 1 ||
             Math.abs(hole.left + hole.right - control.left - control.right) > 2 ||
             Math.abs(hole.top + hole.bottom - control.top - control.bottom) > 2 ||
-            hole.width > control.width + 18 || hole.height > control.height + 18 ||
+            hole.width > control.width + 2 * (padding + 1) ||
+            hole.height > control.height + 2 * (padding + 1) ||
             (hole.width >= innerWidth && hole.height >= innerHeight)) {
           row.problems.push('spotlight aperture does not isolate its target rectangle');
         }
-        if (getComputedStyle(aperture).boxShadow === 'none') row.problems.push('spotlight mask is missing');
+        if (groupPadding !== undefined &&
+            [control.left - hole.left, control.top - hole.top,
+              hole.right - control.right, hole.bottom - control.bottom]
+              .some(inset => Math.abs(inset - groupPadding) > 1)) {
+          row.problems.push('installation spotlight aperture must pad the specimen group on all sides');
+        }
+        if (apertureStyle.boxShadow === 'none') row.problems.push('spotlight mask is missing');
         row.target = target.id || target.tagName.toLowerCase();
         row.apertureBounds = hole.toJSON();
         row.targetBounds = control.toJSON();

@@ -74,6 +74,8 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
             await page.locator('.meridian-measure-host[data-phase=done]').waitFor();
           } else if (experiment === 'newton-telescope') {
             await page.locator('.newton-objective__confirm').click();
+            await modal.locator('.newton-install-gesture').waitFor();
+            await ack();
             const mirror = await page.locator('[data-mirror=concave]').boundingBox();
             const clamp = await page.evaluate(() => {
               const viewport = document.getElementById('viewport');
