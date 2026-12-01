@@ -150,13 +150,17 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
               const row = await checkLightBulb('#' + id);
               assert.deepEqual(row.problems, [], label);
               if (label === '助推器分离') {
-                const tip = page.locator('#' + id);
-                await tip.evaluate(node => { node.style.backgroundColor = 'var(--brand-22)'; });
-                try {
-                  const broken = await checkLightBulb('#' + id);
-                  assert(broken.problems.includes('rocket separation tip and pointer must use the brand highlight and 45% ink border'));
-                } finally {
-                  await tip.evaluate(node => node.style.removeProperty('background-color'));
+                const wrongColor = 'rocket separation tip and pointer must use the brand highlight and 45% ink border';
+                const tipSelector = '#' + id;
+                for (const selector of [tipSelector, tipSelector + '::after']) {
+                  const override = await page.addStyleTag({
+                    content: selector + ' { background-color: var(--brand-22) !important; }'
+                  });
+                  try {
+                    assert((await checkLightBulb(tipSelector)).problems.includes(wrongColor), selector);
+                  } finally {
+                    await override.evaluate(node => node.remove());
+                  }
                 }
               }
               const geometry = await page.locator('#' + id).evaluate(tip => {
