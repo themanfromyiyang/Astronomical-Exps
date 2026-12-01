@@ -4,6 +4,7 @@ import {STAGING_PLANS as PLANS,sampleStaging} from './staging-model.js';
 import {comparisonFlight,comparisonFrame,comparisonHeightY,comparisonRange,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=scrolling-window';
 import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js?v=readable-axis';
 const AXIS_LEFT=94;
+const HEIGHT_FILLS=['#c1d3e4','#e0c9c6','#c8d8db'];
 const backdrop=new Image();
 const launchPad=new Image();
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,26 +73,28 @@ function drawSpeedReadout(c,panel,speed,accent,font){
  c.restore();
 }
 
-function drawResult(c,x,y,height,color,font){
+function drawResult(c,x,y,height,color,fill,font){
  c.save();
  c.font=font(36,500);
  const text=String(Math.round(height));
- const width=Math.max(68,c.measureText(text).width+18);
+ const width=Math.max(68,c.measureText(text).width+20);
+ c.textAlign='center';
  c.textBaseline='middle';
  c.beginPath();
- c.roundRect(x-width/2,y-58,width,42,10);
- c.fillStyle='#192e43';
+ c.roundRect(x-width/2,y-63,width,44,22);
+ c.fillStyle=fill;
  c.fill();
  c.strokeStyle=color;
- c.lineWidth=1.5;
+ c.lineWidth=1;
  c.stroke();
- c.beginPath();
- c.moveTo(x-6,y-16);
- c.lineTo(x,y-8);
- c.lineTo(x+6,y-16);
- c.stroke();
- c.fillStyle=color;
- c.fillText(text,x,y-37);
+ c.fillStyle='#152d37';
+ c.fillText(text,x,y-41);
+ for(const [radius,paint] of [[20,color+'23'],[12,color],[8,'#152d37'],[6,fill]]){
+  c.beginPath();
+  c.arc(x,y,radius,0,Math.PI*2);
+  c.fillStyle=paint;
+  c.fill();
+ }
  c.restore();
 }
 
@@ -131,11 +134,7 @@ export function drawStagingComparison(c,lesson){
   }
   if(launched){
    if(lesson.complete){
-    c.beginPath();
-    c.arc(x,y,7,0,Math.PI*2);
-    c.fillStyle=plan.color;
-    c.fill();
-    drawResult(c,x,y,height,plan.color,font);
+    drawResult(c,x,y,height,plan.color,HEIGHT_FILLS[index],font);
    }else{
     drawAltitudeFlight(c,x,y,COMPARISON_BOTTOM,plan.color);
     c.font=font(36,500);
