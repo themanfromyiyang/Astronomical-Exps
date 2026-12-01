@@ -913,6 +913,7 @@ footer #prompt{
   border-radius: 999px;
   background: radial-gradient(circle closest-side, var(--brand-40) 94%, transparent 100%)
     center top / 100% calc(8 * var(--brand-unit)) repeat-y;
+  opacity: .5;
   mask: none;
   transform: none;
   pointer-events: none;
