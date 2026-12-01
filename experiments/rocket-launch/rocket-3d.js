@@ -1,10 +1,10 @@
 import {createSeparationVapor} from './separation-vapor.js';
-import {COMPARISON_WIDTH,COMPARISON_HEIGHT} from './comparison-flight.js?v=taller-comparison';
+import {COMPARISON_WIDTH,COMPARISON_HEIGHT,COMPARISON_BOTTOM} from './comparison-flight.js?v=shared-height-axis';
 import {addRocketHardware} from './rocket-hardware.js?v=tianzhou-solar';
 import {createRocketExhaust} from './rocket-exhaust.js?v=flight-refinement-20261117';
 import {RocketAssemblyParts} from './rocket-assembly-parts.js?v=assembly-original-position';
 import * as T from './vendor/three/three.module.js';
-import {StagingRig} from './staging-rig.js?v=fixed-ascent-scale';
+import {StagingRig} from './staging-rig.js?v=shared-height-axis';
 import {RocketAssemblyGuide} from './rocket-assembly-guide.js?v=tianzhou-solar';
 import {RocketSelectionOutline} from './rocket-selection-outline.js?v=tianzhou-solar';
 import {RocketBlueprint} from './rocket-blueprint.js?v=course-refinements-20261118';
@@ -658,11 +658,23 @@ export class Rocket3D {
   this.layer.style.transform=`translate(${dx}px,${dy}px) scale(${1+.012*ignition*groundShock})`;
   this.dirty=true;
  }
+ renderComparison(){
+  const {renderer,camera}=this;
+  const width=this.layer.clientWidth,height=this.layer.clientHeight;
+  if(!width||!height)return;
+  const scale=Math.min(width/COMPARISON_WIDTH,height/COMPARISON_HEIGHT);
+  const ground=Math.round(height/2+(COMPARISON_HEIGHT/2-COMPARISON_BOTTOM)*scale);
+  renderer.clear();
+  renderer.setScissor(0,ground,width,height-ground);
+  renderer.setScissorTest(true);
+  try{renderer.render(this.scene,camera);}
+  finally{renderer.setScissorTest(false);}
+ }
  update(dt,{animate=false,effectTime=0,flames=false,exhaustStage=0,renderFrame=true}={}){
   if(!this.ready||!this.mode||document.hidden)return;
   if(this.assemblyMotion){const m=this.assemblyMotion;m.elapsed+=dt;const t=Math.max(0,Math.min(1,m.elapsed/m.duration));m.amount.value=m.direction==='out'?t:1-t;m.tick.value=this.reducedMotion.matches?0:Math.floor(Math.max(0,m.elapsed)*12);this.dirty=true;if(t===1){this.assemblyMotion=null;if(m.direction==='out'){this.model.visible=false;}this.clearDissolve();m.onComplete?.();}}
   this.updateSelection(dt);
-  if(this.mode==='comparison'){if(this.dirty){this.renderer.render(this.scene,this.camera);this.dirty=false;}return;}
+  if(this.mode==='comparison'){if(this.dirty){this.renderComparison();this.dirty=false;}return;}
   if(animate){this.mixer.update(dt);if(this.launchTime!==null){this.launchTime+=dt;const u=T.MathUtils.smoothstep(this.launchTime,0,1.6);this.layout.rotation.z=Math.PI/2*(1-u);this.layout.scale.setScalar(1);const aspect=this.host.clientWidth/this.host.clientHeight,half=22*(1-u)+36*u+3*Math.sin(Math.PI*u);this.camera.left=-half*aspect;this.camera.right=half*aspect;this.camera.top=half;this.camera.bottom=-half;this.camera.updateProjectionMatrix();this.layout.position.y=Math.min(8,Math.max(0,this.launchTime-1.6)*3);
     this.scene.updateMatrixWorld(true);this.launchBox??=new T.Box3();this.launchBox.setFromObject(this.model);const box=this.launchBox;
     const fit=Math.max(half,Math.abs(box.min.y)*1.06,Math.abs(box.max.y)*1.06,Math.abs(box.min.x)/aspect*1.06,Math.abs(box.max.x)/aspect*1.06);
