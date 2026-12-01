@@ -175,7 +175,7 @@ module.exports = { inspectTooltips };
 async function acknowledgeSpotlight(page) {
   const dialog = page.locator('dialog.operation-spotlight[data-operation-spotlight][open]');
   if (await dialog.count() === 0) return;
-  await dialog.getByRole('button', { name: /[\p{L}\p{N}]/u }).click();
+  await dialog.getByRole('button', { name: /[\p{L}\p{N}]/u }).press('Enter');
   await dialog.waitFor({ state: 'hidden' });
 }
 module.exports.acknowledgeSpotlight = acknowledgeSpotlight;

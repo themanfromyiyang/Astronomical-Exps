@@ -177,11 +177,16 @@ async function main() {
             await collect(experiment, viewport, '参数');
           }
           if (experiment === 'newton-telescope') {
-            await page.locator('.newton-objective__confirm').click();
-            await collect(experiment, viewport, '镜片认识');
-            await acknowledgeSpotlight(page);
-            await page.locator('.newton-task-progress__toggle').click();
-            await collect(experiment, viewport, '实验进度');
+            const stepper = page.locator('.newton-stepper');
+            for (const [id, label] of [['mirrors', '镜片认识'], ['assembly', '望远镜组装'], ['observation', '天体观测']]) {
+              const step = stepper.locator(`[data-step="${id}"]`);
+              if (id !== 'mirrors') await step.click();
+              await step.and(stepper.locator('[aria-current="step"]')).waitFor();
+              await page.locator('.newton-objective[open] .newton-objective__confirm').click();
+              await page.locator('.newton-objective[open]').waitFor({ state: 'hidden' });
+              await collect(experiment, viewport, label);
+              await acknowledgeSpotlight(page);
+            }
           }
           if (experiment === 'solar-lunar-eclipses') {
             for (const kind of ['annular', 'lunar']) {

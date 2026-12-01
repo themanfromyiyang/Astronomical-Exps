@@ -112,19 +112,29 @@ const scenarios = {
     };
   },
   'newton-telescope': async page => {
-    await page.locator('.newton-objective__confirm').click();
-    await page.locator('.newton-objective[open]').waitFor({ state: 'hidden' });
-    // The objective folds into the progress button and pulses it once.
-    await page.locator('#course-progress').evaluate(async node => {
-      await Promise.all(node.getAnimations().map(animation => animation.finished));
-    });
-    const trigger = page.locator('.newton-task-progress__toggle');
-    const popup = page.locator('.newton-task-progress__popup');
+    const stepper = page.locator('.newton-stepper');
+    const button = id => stepper.locator(`[data-step="${id}"]`);
+    const objective = page.locator('.newton-objective[open]');
+    const confirm = objective.locator('.newton-objective__confirm');
+    const current = id => button(id).and(stepper.locator('[aria-current="step"]')).waitFor();
+    const dismissObjective = async () => {
+      await confirm.click();
+      await objective.waitFor({ state: 'hidden' });
+      await page.locator('#course-progress').evaluate(async node => {
+        await Promise.all(node.getAnimations().map(animation => animation.finished));
+      });
+    };
+    await dismissObjective();
+    const enter = async id => {
+      await button(id).click();
+      await current(id);
+      await dismissObjective();
+    };
     return {
-      name: '实验进度开合', anchors: [trigger],
-      forward: () => trigger.click(), back: () => trigger.click(),
-      a: () => popup.waitFor({ state: 'hidden' }),
-      b: () => popup.getByRole('tablist').waitFor()
+      name: '实验进度节点往返',
+      anchors: ['mirrors', 'assembly', 'observation'].map(button),
+      forward: () => enter('observation'), back: () => enter('mirrors'),
+      a: () => current('mirrors'), b: () => current('observation')
     };
   },
   'rocket-launch': async page => {
