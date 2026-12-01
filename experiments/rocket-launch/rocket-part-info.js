@@ -2,7 +2,7 @@ import {Vector3} from './vendor/three/three.module.js';
 import {selectionContours} from './selection-contours.js?v=tianzhou-solar';
 /** An app-coordinate note anchored to the selected figure, with a directional bubble. */
 export class RocketPartInfo {
- constructor(adapter){this.adapter=adapter;this.element=document.querySelector('#feedback');this.closeButton=document.createElement('button');this.closeButton.type='button';this.closeButton.className='rocket-info-close';this.closeButton.setAttribute('aria-label','关闭部件详情');this.closeButton.textContent='×';this.closeButton.onclick=event=>{event.stopPropagation();this.adapter.onDismissInspection?.();};}
+ constructor(adapter){this.adapter=adapter;this.element=document.querySelector('#feedback');this.closeButton=document.createElement('button');this.closeButton.type='button';this.closeButton.className='rocket-info-close brand-popup-close';this.closeButton.setAttribute('aria-label','关闭部件详情');this.closeButton.onclick=event=>{event.stopPropagation();this.adapter.onDismissInspection?.();};}
  setContent(title,body){
   const heading=document.createElement('span'),description=document.createElement('span');
   heading.className='rocket-info-title';heading.textContent=title;

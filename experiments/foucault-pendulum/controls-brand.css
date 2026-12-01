@@ -17,8 +17,8 @@
 #paramButton .parameter-button-label, .precession-readout dt { color: var(--brand-13); }
 #trailOverviewToggle { background: var(--brand-surface); border-color: var(--brand-60); }
 #trailOverviewToggle span { background: var(--brand-40); }
-#trailOverviewToggle[aria-checked="true"] { background: var(--brand-highlight); border-color: var(--brand-60); }
-#trailOverviewToggle[aria-checked="true"] span { background: var(--brand-ink); }
+#trailOverviewToggle:is(:hover, [aria-checked="true"]) { background: var(--brand-highlight); border-color: var(--brand-60); }
+#trailOverviewToggle:is(:hover, [aria-checked="true"]) span { background: var(--brand-ink); }
 .fp-parameter-dialog {
   background: var(--brand-22);
   border-color: var(--brand-60);
@@ -31,8 +31,6 @@
 }
 .fp-parameter-dialog :is(.fp-formula, .fp-observation-note, legend small) { color: var(--brand-ink); }
 .fp-parameter-dialog .fp-blueprint { border-color: var(--brand-ink); }
-.fp-parameter-dialog button:focus-visible { outline-color: var(--brand-ink); }
-.fp-parameter-dialog .fp-demo-speed button:focus-visible { outline-color: var(--brand-13); }
 .fp-demo-speed button {
   border: 1px solid var(--brand-60);
   border-radius: 999px;
@@ -43,15 +41,14 @@
   background: var(--brand-highlight);
   color: var(--brand-ink);
 }
-.fp-parameter-dialog :is(.fp-close, .fp-options button, footer button) {
+.fp-parameter-dialog :is(.fp-options button, footer button) {
   border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: var(--brand-40);
   color: var(--brand-ink);
 }
-.fp-parameter-dialog footer button { background: var(--brand-13); }
-.fp-parameter-dialog :is(.fp-close, .fp-options button, footer button):hover {
-  background: var(--brand-40);
+.fp-parameter-dialog footer button:hover {
+  background: var(--brand-60);
 }
 .fp-parameter-dialog :is(.fp-options button:is(:hover, [aria-pressed="true"]), footer [data-apply]) {
   background: var(--brand-ink);
@@ -60,6 +57,12 @@
 .fp-parameter-settings footer button, .fp-parameter-settings footer [data-apply] {
   font-size: var(--type-body);
   font-weight: 600;
+}
+.fp-parameter-dialog .fp-formula {
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--brand-13);
 }
 
 #stage .stage-next {
@@ -78,6 +81,5 @@
 }
 
 #stage .stage-next svg { vertical-align: middle; }
-.fp-parameter-dialog .fp-close { display: grid; place-items: center; }
 #trailOverviewToggle { border-radius: 999px; }
 #trailOverviewToggle span { border-radius: 50%; }

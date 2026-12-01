@@ -559,9 +559,6 @@
   font-weight: 600;
   box-shadow: none;
 }
-.newton-objective__confirm:focus-visible {
-  outline: 2px solid var(--brand-ink);
-}
 
 /* ---- Observation details drawer ---- */
 .observatory .observation-details {

@@ -107,7 +107,7 @@
 
 .observation-discovery{position:absolute;z-index:5;left:50%;bottom:17%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 22px;border:1px solid #b7cde4;border-radius:16px;background:#162b48ed;color:#f2e7ca;font-size:26px;white-space:nowrap}
 .observation-discovery button{min-height:48px;padding:7px 22px;border:1px solid #f4dda7;border-radius:9px;background:#e8d19a;color:#18344d;font-size:24px;font-weight:700;cursor:pointer}
-.observation-discovery button:hover,.observation-discovery button:focus-visible{background:#ffebbb;outline:2px solid #d1e5ff;outline-offset:3px}
+.observation-discovery button:hover,.observation-discovery button:focus-visible{background:#ffebbb}
 .observation-discovery[hidden],.observation-discovery [hidden]{display:none!important}
 .observation-discovery button{pointer-events:auto}
 

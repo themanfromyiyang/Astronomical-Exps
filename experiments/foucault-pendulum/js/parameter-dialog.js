@@ -12,7 +12,7 @@ export function mountParameterDialog(stage,{getParameters,getScenePose,onApply,o
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-labelledby','parameterTitle');
   overlay.innerHTML=`<section id="parameterDialog" class="fp-parameter-dialog">
-    <header><h2 id="parameterTitle">调整单摆参数</h2><p class="fp-observation-note" role="status" hidden>请先完成前置操作</p><button class="fp-close" type="button" aria-label="关闭参数弹窗"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m5 2 7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7-7-7Z"/></svg></button></header>
+    <header><h2 id="parameterTitle">调整单摆参数</h2><p class="fp-observation-note" role="status" hidden>请先完成前置操作</p><button class="fp-close brand-popup-close" type="button" aria-label="关闭参数弹窗"></button></header>
     <div class="fp-parameter-body">
       <div class="fp-blueprint">
         <svg viewBox="0 0 940 630" role="img" aria-label="单摆蓝图：静止位置、摆动范围及持续摆动的淡色单摆">

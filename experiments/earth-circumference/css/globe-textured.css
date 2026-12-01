@@ -327,7 +327,6 @@ html, body {
   touch-action: none;
   outline: none;
 }
-.timeline:focus-visible { box-shadow: 0 0 0 2px #b8c4ff inset; border-radius: 8px; }
 /* 刻度尺用参考图拆片：原图 1413px 宽 → 1103.9 逻辑像素 */
 .scale-img {
   position: absolute;
@@ -637,7 +636,7 @@ html, body {
 @media(prefers-reduced-motion:reduce){.astro-name-bubble{animation:none}}
 .astro-stage-progress { position:absolute;z-index:30; }
 .stage-next {padding:12px 25px;color:#fff0c9;background:#28446b;border:1px solid #c4d8ef;border-radius:14px 12px 15px 11px;font:22px/1.3 inherit;cursor:pointer;box-shadow:0 3px 10px #07122680;animation:stage-next-in .45s ease-out; }
-.stage-next[hidden] { display:none; }.stage-next:hover,.stage-next:focus-visible { background:#385c89;outline:2px solid #ffe5ad;outline-offset:3px; }
+.stage-next[hidden] { display:none; }.stage-next:hover,.stage-next:focus-visible { background:#385c89; }
 @keyframes stage-next-in { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
 @media(prefers-reduced-motion:reduce){.stage-next{animation:none}}
 .brush-flow { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }.brush-flow[hidden]{display:none;}
@@ -645,7 +644,7 @@ html, body {
 .stage > .panel { display:none; }
 @media(prefers-reduced-motion:reduce){.brush-flow{display:none;}}
 .stage-back {background:#192f50;color:#e2efff;border:1px solid #a8c9e8;border-radius:14px 12px 15px 11px;box-shadow:0 3px 10px #07122680;font:34px/1 system-ui;cursor:pointer; }
-.stage-back[hidden] { display:none; }.stage-back:hover,.stage-back:focus-visible { background:#385c89;outline:2px solid #ffe5ad;outline-offset:3px; }
+.stage-back[hidden] { display:none; }.stage-back:hover,.stage-back:focus-visible { background:#385c89; }
 .observation-footer:empty { display:none; }
 .calculation-outline { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0; }
 .calculation-outline circle { fill:none; }

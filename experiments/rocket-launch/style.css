@@ -648,8 +648,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 .rocket-info-title{display:block;min-height:36px;padding-right:44px;font-size:var(--type-body);font-weight:600;line-height:1.35}
 .rocket-info-copy{display:block;font-size:16px;line-height:1.45}
 .blueprint-note[data-active="true"]{color:#f2cb74;font-size:var(--type-data-label);font-weight:500;text-shadow:0 0 8px #e8bf7e30}
-.rocket-info-close{position:absolute;right:3px;top:0;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:#1b3735;font-size:23px;line-height:44px;font-weight:400;pointer-events:auto}
-.rocket-info-close:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
+.rocket-info-close{position:absolute;right:3px;top:0;pointer-events:auto}
 @media(forced-colors:active){#feedback[data-tip-side]::before{display:none}}
 
 /* Consistent navigation contrast across every rocket chapter. */

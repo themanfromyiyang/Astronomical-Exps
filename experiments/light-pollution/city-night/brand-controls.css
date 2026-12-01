@@ -46,19 +46,13 @@
   border-color: var(--control-line);
   color: var(--brand-13);
 }
-.layout aside .panel-head button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 50%;
-}
 .layout #global-dimming,
 .layout #global-dimming:is(:hover, [aria-expanded=true]) {
   color: var(--brand-ink);
   background: var(--brand-highlight);
   border-color: var(--brand-22);
 }
-.layout #global-dimming[aria-expanded=true] { outline: 2px solid var(--brand-60); }
+.layout #global-dimming[aria-expanded=true] { background: var(--brand-40); }
 .layout .marker-editor-bar button:hover,
 .layout .lane-dev button:is(:hover, [aria-pressed=true]),
 .layout #city-halo-dev button:hover {
@@ -82,11 +76,6 @@
 .layout #city-halo-dev input { accent-color: var(--brand-40); }
 .layout .lane-dev div { padding: .35cqw; border-radius: .6cqw; }
 .layout .lane-dev span { color: var(--brand-13); text-shadow: none; }
-.layout :is(button, input, select):focus-visible,
-.layout .lighting-step-bar input:focus-visible + span {
-  outline: 2px solid var(--brand-13);
-  outline-offset: -3px;
-}
 .layout .marker .completion .ui-icon { width: 78%; height: 78%; }
 
 /* Light surface for the ten source controls and the shared dimming popup. */
@@ -101,46 +90,37 @@
 .layout aside .panel-head {
   border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
 }
-.layout aside :is(button, select, .lighting-step-bar, label.warmth-control) {
+.layout aside :is(button:not(.brand-popup-close), select, .lighting-step-bar, label.warmth-control) {
   background: var(--brand-13);
   border-color: var(--brand-60);
   color: var(--brand-ink);
 }
-.layout aside .panel-head button,
 .layout aside .shade-choices button {
-  background: transparent;
+  background: var(--brand-40);
   border-color: transparent;
 }
 .layout aside .shade-choices button { white-space: nowrap; }
 .layout aside #detail {
-  background: var(--brand-13);
+  background: var(--brand-40);
   border: 0;
   color: var(--brand-ink);
   font-size: var(--type-body);
   font-weight: 600;
 }
 .layout :is(aside, #global-dimming-panel) .lighting-step-bar label > span {
-  background: transparent;
+  background: var(--brand-40);
   color: var(--brand-ink);
 }
 .layout :is(aside, #global-dimming-panel) .lighting-step-bar label:hover > span,
-.layout aside button:hover {
-  background: var(--brand-40);
+.layout aside button:not(.brand-popup-close):hover {
+  background: var(--brand-60);
   color: var(--brand-ink);
 }
 .layout :is(aside, #global-dimming-panel) .lighting-step-bar input:checked + span,
 .layout aside button:is([aria-pressed=true], [aria-selected=true]),
+.layout aside .shade-choices button:hover,
 .layout aside .lighting-step-bar label:hover input:checked + span {
   background: var(--brand-ink);
   border-color: transparent;
   color: var(--brand-13);
-}
-.layout :is(aside, #global-dimming-panel) :is(button, input, select):focus-visible,
-.layout :is(aside, #global-dimming-panel) .lighting-step-bar input:focus-visible + span {
-  outline-color: var(--brand-ink);
-  outline-offset: 2px;
-}
-.layout :is(aside, #global-dimming-panel) .lighting-step-bar input:checked:focus-visible + span {
-  outline-color: var(--brand-13);
-  outline-offset: -4px;
 }

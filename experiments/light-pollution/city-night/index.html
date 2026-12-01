@@ -14,13 +14,14 @@ aside[data-detail="true"]::before{display:none}aside .beam-toggle{display:flex;a
 <link rel="stylesheet" href="../../../shared/typography/typography.css">
 <link rel="stylesheet" href="typography.css?v=four-shades">
 <link rel="stylesheet" href="../../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../../shared/components/popup-close.css">
 <link rel="stylesheet" href="brand-controls.css">
 <div class="layout"><h1 class="masthead">光污染实验</h1><div class="markers"></div><main><canvas id="scene" width="2736" height="1536" aria-label="可切换灯罩与独立调光的动态城市夜景"></canvas><span class="corner">2736 × 1536 · 2K</span></main><button id="global-dimming" type="button" aria-label="调光" aria-expanded="false" aria-controls="global-dimming-panel">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path class="global-pictogram" d="M9 10a3 3 0 1 1 6 0ZM11 2h2v2h-2ZM5 6l1-2 2 2-1 1Zm14 0-2 1-1-1 2-2ZM3 15h5v-3h8v2h5v7H3Zm2 2v2h2v-2Zm5-3v2h2v-2Zm0 4v2h2v-2Zm5-2v3h2v-3Z" fill="#332d76" fill-rule="evenodd"/></svg></button>
 <section id="global-dimming-panel" aria-labelledby="global-dimming-title" hidden>
-<div class="panel-head"><h2 id="global-dimming-title">调光</h2><button id="close-global-dimming" type="button" aria-label="关闭调光">×</button></div>
+<div class="panel-head"><h2 id="global-dimming-title">调光</h2><button id="close-global-dimming" type="button" aria-label="关闭调光" class="brand-popup-close"></button></div>
 <div id="global-lighting-steps"></div>
-</section><aside aria-label="光源调节面板" hidden><div class="panel-head"><h2 id="panel-title">路灯</h2><button id="close-panel" aria-label="关闭调节面板">×</button></div><div id="panel-body"></div><button class="detail-button" id="detail">查看局部</button><div class="legacy-controls">
+</section><aside aria-label="光源调节面板" hidden><div class="panel-head"><h2 id="panel-title">路灯</h2><button id="close-panel" aria-label="关闭调节面板" class="brand-popup-close"></button></div><div id="panel-body"></div><button class="detail-button" id="detail">查看局部</button><div class="legacy-controls">
 <select id="view" aria-label="场景视图"><option value="scene">完整场景</option><option value="road">路灯与车流</option><option value="path">步道灯</option><option value="wall">住宅墙灯</option><option value="parking">停车场地灯</option></select>
 
 <div class="tabs"><button id="tab-fixtures" aria-pressed="true">灯具</button><button id="tab-buildings" aria-pressed="false">建筑</button></div>

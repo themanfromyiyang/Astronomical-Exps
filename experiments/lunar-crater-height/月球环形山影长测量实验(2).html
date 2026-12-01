@@ -6,6 +6,7 @@
 <title>环形山高度测量实验</title>
 <link rel="stylesheet" href="../../shared/typography/typography.css">
 <link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/popup-close.css">
 <link rel="stylesheet" href="../../shared/components/brand-controls.css">
 <link rel="stylesheet" href="./src/manual-calculation.css">
 <style>
@@ -98,7 +99,7 @@ main::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;b
 <dialog id="lunarManualDialog" class="lunar-manual" aria-labelledby="manualTitle">
   <header class="manual-heading">
     <h2 id="manualTitle">高度计算器</h2>
-    <button id="manualClose" type="button" aria-label="关闭高度计算器"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8L13.8 12l5.6 5.6-1.8 1.8L12 13.8l-5.6 5.6-1.8-1.8L10.2 12 4.6 6.4l1.8-1.8Z"/></svg></button>
+    <button id="manualClose" type="button" aria-label="关闭高度计算器" class="brand-popup-close"></button>
   </header>
   <p id="manualEmpty">暂无记录。选中测量点并确认手动测量后，结果会显示在这里。</p>
   <div id="manualRecords" class="manual-records" aria-label="手动测量记录"></div>

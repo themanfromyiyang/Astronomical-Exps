@@ -195,7 +195,7 @@ body { position:relative;overflow:clip; }
 .observation-tip[hidden] { display:none; }
 .observation-tip::before { content:"";position:absolute;left:-9px;top:38px;width:14px;height:14px;background:#203b47;border-left:2px solid #b9cbd1;border-bottom:2px solid #b9cbd1;transform:rotate(45deg); }
 .observation-tip svg { display:block;width:100%;height:100%;border-radius:6px;overflow:hidden; }
-.observation-tip:hover,.observation-tip:focus-visible { background:#35515b;border-color:#f4dfb6;outline:2px solid #f4dfb6;outline-offset:3px; }
+.observation-tip:hover,.observation-tip:focus-visible { background:#35515b;border-color:#f4dfb6; }
 .observation-panel { left:890px;top:124px;width:640px;z-index:20;opacity:0;visibility:hidden;transform:translateY(32px) scale(.94);transform-origin:50% 60%;transition:opacity .45s,transform .7s cubic-bezier(.4,0,.2,1),visibility .7s;pointer-events:none; }
 .stage.is-measuring:not(.is-calculating) .observation-panel { opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:.15s; }
 .stage.is-measuring:not(.is-calculating) .axis-layer { display:block!important;visibility:visible; }
@@ -482,7 +482,7 @@ body { position:relative;overflow:clip; }
 /* Calculation: replayable variables and substitution, in reading order. */
 .calculation-center-button { position:absolute;z-index:12;width:52px;height:52px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer; }
 .calculation-center-button[hidden] { display:none; }
-.calculation-center-button:hover,.calculation-center-button:focus-visible { outline:2px solid #f4dfb6;outline-offset:2px;background:#f5d58c20; }
+.calculation-center-button:hover,.calculation-center-button:focus-visible { background:#f5d58c20; }
 .simple-calculation { top:116px;padding:24px; }
 .simple-calculation h2 { margin-bottom:16px; }
 .calculation-inputs { display:flex;gap:30px;color:var(--control-muted);font-size:16px;margin-bottom:16px; }

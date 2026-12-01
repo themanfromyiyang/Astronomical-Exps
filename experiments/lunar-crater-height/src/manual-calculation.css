@@ -1,7 +1,7 @@
 .lunar-manual-tools{position:absolute;left:44px;bottom:44px;z-index:8}
 #manualEntry{position:absolute;left:calc(100% + 12px);bottom:0;width:max-content;display:flex;align-items:center;gap:8px}
 #manualEntry input,.manual-scale-length input{width:115px;min-height:32px;padding:4px 10px;border:1px solid var(--brand-60);border-radius:999px;background:var(--brand-22);color:var(--brand-ink);font:inherit;font-variant-numeric:tabular-nums}
-.lunar-manual button{min-width:48px;min-height:48px;border-radius:999px;border:0;background:var(--brand-13);color:var(--brand-ink)}
+.lunar-manual button:not(.brand-popup-close){min-width:48px;min-height:48px;border-radius:999px;border:0;background:var(--brand-40);color:var(--brand-ink)}
 #manualEntry button:disabled,.lunar-manual button:disabled{opacity:.42}
 .lunar-manual{position:fixed;inset:auto;margin:0;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--stage-scale,1));width:1460px;max-width:none;max-height:none;padding:26px 32px;border:1px solid var(--brand-60);border-radius:18px;background:var(--brand-22);color:var(--brand-ink);font:var(--type-body)/1.5 var(--font-ui);box-shadow:0 24px 64px #02060bb3}
 .lunar-manual::backdrop{background:#020913d9}
@@ -25,8 +25,7 @@
 #manualScaleBar{display:block;flex:none}
 #manualFormula{white-space:nowrap}
 
-.lunar-manual button:hover:not(:disabled){background:var(--brand-40)}
-.lunar-manual :is(button,input):focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
+.lunar-manual button:hover:not(:disabled,.brand-popup-close){background:var(--brand-60)}
 .lunar-manual #manualScaleBar path{stroke:var(--brand-ink)}
 
 .step-entry-note.experiment-compact-toast{--compact-surface:var(--brand-22);--compact-text:var(--brand-ink)}

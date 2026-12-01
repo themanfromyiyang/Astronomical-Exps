@@ -181,8 +181,7 @@
 #app :is(.rocket-launch-toast, #launch-altitude-detail) { border-radius: 999px; }
 #app .launch-altitude-pages { bottom: 0; }
 #app .launch-altitude-pages button { position: relative; }
-#app .launch-altitude-pages button,
-#app .rocket-info-close {
+#app .launch-altitude-pages button {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -191,10 +190,7 @@
   border-radius: 50%;
   font-size: 0;
 }
-#app .rocket-info-close { color: var(--brand-ink); background: var(--brand-40); }
-#app .rocket-info-close:is(:hover, :focus-visible) { background: var(--brand-13); }
-#app .launch-altitude-pages button::before,
-#app .rocket-info-close::before {
+#app .launch-altitude-pages button::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -206,9 +202,6 @@
 }
 #app .launch-altitude-pages button::before { clip-path: polygon(18% 0, 96% 50%, 18% 100%); }
 #app .launch-altitude-pages button:first-child::before { transform: rotate(180deg); }
-#app .rocket-info-close::before {
-  clip-path: polygon(15% 0, 50% 35%, 85% 0, 100% 15%, 65% 50%, 100% 85%, 85% 100%, 50% 65%, 15% 100%, 0 85%, 35% 50%, 0 15%);
-}
 #app #separation-progress li::before {
   background: var(--brand-60);
   border: none;
