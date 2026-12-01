@@ -52,13 +52,9 @@
   width: calc(28 * var(--tip-unit));
   height: calc(28 * var(--tip-unit));
   padding: calc(4 * var(--tip-unit));
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--brand-ink, #173743) 18%, var(--brand-22, #c8d8db));
+  background: transparent;
+  border: 0;
   fill: currentColor;
-}
-
-.experiment-operation-tip__icon path + path {
-  fill: var(--brand, #2682a1);
 }
 
 [data-operation-target][aria-describedby] {
@@ -167,7 +163,6 @@
   width: var(--spotlight-disc);
   height: var(--spotlight-disc);
   padding: calc((var(--spotlight-disc) - 24px) / 2);
-  background: color-mix(in srgb, var(--spotlight-ink) 18%, var(--spotlight-color));
 }
 
 .operation-spotlight__title {
@@ -211,10 +206,6 @@
   fill: var(--spotlight-ink);
 }
 
-
-.operation-spotlight__card .experiment-operation-tip__icon path + path {
-  fill: color-mix(in srgb, currentColor 72%, var(--spotlight-color));
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .operation-spotlight[open] .operation-spotlight__card {

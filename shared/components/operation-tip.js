@@ -1,11 +1,11 @@
 /* The experiment decides when an action is needed and when it is complete. */
 (() => {
-  const icons = {
-    adjust: ['M2 5h20v3H2zm0 11h20v3H2z', 'M6 2h4v9H6zm8 11h4v9h-4z'],
-    select: ['M5 2v18l4-4 3 6 3-1-3-6h6z', 'M16 2h2v4h-2zm3 5h4v2h-4z'],
-    drag: ['M10 5a2 2 0 1 1 4 0v6l1-1h4a3 3 0 0 1 3 3v2l-3 8h-9L5 16a2 2 0 0 1 3-2l2 2z', 'M3 4h5v2H3zm1 4h4v2H4z'],
-    ready: ['M2 12l3-3 4 4 9-9 3 3L9 19z', 'M18 14h4v3h-4z'],
-  };
+  const supportedIcons = new Set(['bulb', 'adjust', 'select', 'drag', 'ready']);
+  const bulbPaths = [
+    'M12 2a7 7 0 0 0-4.2 12.6c.5.4.8.9.9 1.4h6.6c.1-.6.4-1 .9-1.4A7 7 0 0 0 12 2z',
+    'M9.5 17.4h5v1.6h-5zm.9 2.6h3.2v1.5h-3.2z',
+  ];
+  const checkPath = 'M2 12l3-3 4 4 9-9 3 3L9 19z';
   let nextId = 0;
   const acknowledgedTargets = new WeakSet();
   const acknowledgedKeys = new Set();
@@ -20,8 +20,8 @@
   }
 
   class OperationTip {
-    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false, spotlightBounds, onAcknowledge, spotlightDecoration } = {}) {
-      if (!Object.hasOwn(icons, icon)) throw new TypeError('Unknown operation icon ' + icon);
+    constructor(root = document.body, { target, icon = 'bulb', className = '', spotlight = false, spotlightBounds, onAcknowledge, spotlightDecoration } = {}) {
+      if (!supportedIcons.has(icon)) throw new TypeError('Unknown operation icon ' + icon);
       this.root = root;
       this.defaultTarget = target;
       this.spotlight = spotlight;
@@ -41,10 +41,12 @@
       symbol.setAttribute('class', 'experiment-operation-tip__icon');
       symbol.setAttribute('viewBox', '0 0 24 24');
       symbol.setAttribute('aria-hidden', 'true');
-      symbol.dataset.operationIcon = icon;
-      for (const geometry of icons[icon]) {
+      // Legacy icon options are accepted, but all operation tips share this symbol.
+      symbol.dataset.operationIcon = 'bulb';
+      for (const [index, geometry] of bulbPaths.entries()) {
         const path = document.createElementNS(symbol.namespaceURI, 'path');
         path.setAttribute('d', geometry);
+        if (index === 1) path.setAttribute('fill-opacity', '.62');
         symbol.append(path);
       }
       this.symbol = symbol;
@@ -126,7 +128,7 @@
         <div class="operation-spotlight__card">
           <span class="operation-spotlight__title" id="${this.node.id}-spotlight-title"></span>
           <button type="button" class="operation-spotlight__confirm" aria-label="我知道了" autofocus>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${icons.ready[0]}"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${checkPath}"/></svg>
           </button>
         </div>
       `;
