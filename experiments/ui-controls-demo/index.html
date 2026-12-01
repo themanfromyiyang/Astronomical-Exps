@@ -392,7 +392,7 @@ input[type=file]{max-width:100%}
   const operationPreview = document.getElementById('compact-demo-tip');
   const measurementAction = operationPreview.querySelector('button');
   const operationTip = new ExperimentUI.OperationTip(operationPreview, { target: measurementAction, icon: 'ready' });
-  operationTip.show('角度合适，点击前往测量');
+  operationTip.show('开始测量');
   measurementAction.addEventListener('click', () => operationTip.hide());
   const brandDemo = document.getElementById('compact-components');
   const brandOptions = [...brandDemo.querySelectorAll('[data-brand-option]')];

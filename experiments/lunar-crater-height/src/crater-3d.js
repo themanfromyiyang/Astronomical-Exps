@@ -314,7 +314,7 @@
     $('confirmLight').hidden=view.lightConfirmed||!lightReady;
     if(view.lightConfirmed||lightReady)lightTip.hide();
     else lightTip.show('调节太阳高度角');
-    if(!view.lightConfirmed&&lightReady)readyTip.show('角度合适，点击前往测量');
+    if(!view.lightConfirmed&&lightReady)readyTip.show('开始测量');
     else readyTip.hide();
     if(view.lightConfirmed&&!view.outlined)rimTip.show('调节辅助圆贴合坑缘');
     else rimTip.hide();
