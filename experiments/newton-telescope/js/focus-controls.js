@@ -6,7 +6,10 @@
  root.innerHTML='<button class="newton-focus-dot" type="button" aria-label="拖动焦点调节焦距"><span aria-hidden="true">↔</span></button><div class="newton-focus-tip"><button type="button" data-focus-direction="-1" aria-label="焦点向左移动150毫米">‹</button><output aria-live="off"><strong class="newton-focus-name"></strong><span class="newton-focus-value"></span></output><button type="button" data-focus-direction="1" aria-label="焦点向右移动150毫米">›</button></div>';
  const dot=root.querySelector('.newton-focus-dot'),tip=root.querySelector('.newton-focus-tip'),output=root.querySelector('output');let drag=null,moveFrame=0,pendingX=null,motion=null,motionFrame=0;
  const stage=view.closest('.observatory');
- const dragTip=new ExperimentUI.OperationTip(stage,{target:dot,icon:'drag',spotlight:true,className:'focus-operation-tip'});
+ const dragTip=new ExperimentUI.OperationTip(stage,{
+  target:dot,icon:'drag',spotlight:true,className:'focus-operation-tip',
+  spotlightBounds:target=>({...target.getBoundingClientRect().toJSON(),shape:'circle'}),
+ });
  const lensActive=s=>stage.dataset.trayPage==='lenses'&&Boolean(s.lens);
  function config(s=N.course.get()){const lens=lensActive(s);return{lens,key:lens?'lens:'+s.lens:'mirror:'+s.mirror,range:lens?N.lensOptics.focalRange:{...N.mirrorParts.limits(s.mirror),step:1},value:lens?Math.abs(N.lensOptics.focalLength(s)):s.mirrorFocal};}
  function set(value,c=config()){if(c.lens){const shape=N.lensOptics.shapeFromFocal(N.course.get().lens,value);N.course.get().lens==='concave'?N.course.setConcaveShape(shape):N.course.setConvexShape(shape);}else N.course.setMirrorFocal(value);}

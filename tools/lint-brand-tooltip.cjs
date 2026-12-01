@@ -36,9 +36,10 @@ async function inspectTooltips(page) {
           const scale = stage.width / 1600;
           control = new DOMRect(stage.left + (centre.x - radius) * scale,
             stage.top + (centre.y - radius) * scale, radius * 2 * scale, radius * 2 * scale);
-          if (parseFloat(getComputedStyle(aperture).borderTopLeftRadius) !== 50) {
-            row.problems.push('projected globe aperture must be circular');
-          }
+        }
+        if ((target === globe?.canvas || target.matches('.newton-focus-dot')) &&
+            getComputedStyle(aperture).borderTopLeftRadius !== '50%') {
+          row.problems.push('spotlight aperture must follow the circular target');
         }
         const hole = aperture.getBoundingClientRect();
         const left = Math.max(0, control.left);
