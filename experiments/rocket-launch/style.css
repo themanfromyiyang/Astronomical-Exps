@@ -896,6 +896,11 @@ footer #prompt{
 }
 
 
+.experiment-operation-tip.separation-tip[data-tooltip="operation"] {
+  background: var(--brand-tooltip);
+  border-color: color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip));
+}
+
 #separation-pause::before {
   content:"";
   box-sizing:border-box;

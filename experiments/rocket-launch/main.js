@@ -133,7 +133,7 @@ function syncSeparation(){
  if(separation.phase==='waiting'||waitingForWings){
   reminderTimer=setTimeout(()=>{
    if(step!==8||!pause.isConnected)return;
-   reminderTip=new ExperimentUI.OperationTip(app,{target:pause});
+   reminderTip=new ExperimentUI.OperationTip(app,{target:pause,className:'separation-tip'});
    reminderTip.show(waitingForWings?'太阳翼可以展开了':separationHints[separation.index]);
    if(waitingForWings)rocket3D.showSeparationHighlight('Solar_L_1','Solar_R_1');
    else rocket3D.showSeparationHighlight(['Boosters','Stage1','Fairing','Payload'][separation.index]);
