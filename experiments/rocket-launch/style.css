@@ -915,7 +915,6 @@ footer #prompt{
 #app > .direction-orbit-intro { z-index: 3 }
 #app[data-direction-intro] > .workspace { visibility: hidden }
 #app[data-vertical-flight] > :is(header, #chapters, footer) { z-index: 4 }
-#page-actions .control-cluster:has(> #separation-pause) { position:relative }
 
 .rocket-assembly-result {
   box-sizing:border-box;
