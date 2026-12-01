@@ -71,6 +71,7 @@
   --spotlight-unit: var(--brand-unit, var(--type-unit, 1px));
   --spotlight-color: var(--brand-tooltip, #f8e19b);
   --spotlight-ink: var(--brand-ink, #173743);
+  --spotlight-disc: max(44px, calc(44 * var(--spotlight-unit)));
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -122,8 +123,7 @@
   width: max-content;
   max-width: calc(100% - 24px);
   --spotlight-card-inset: max(9px, calc(10 * var(--spotlight-unit) - 1px));
-  padding-block: var(--spotlight-card-inset);
-  padding-inline: max(13px, calc(14 * var(--spotlight-unit) - 1px)) var(--spotlight-card-inset);
+  padding: var(--spotlight-card-inset);
   border: 1px solid color-mix(in srgb, var(--spotlight-ink) 45%, var(--spotlight-color));
   border-radius: 999px;
   background: var(--spotlight-color);
@@ -152,9 +152,9 @@
 }
 
 .operation-spotlight__card .experiment-operation-tip__icon {
-  width: calc(24 * var(--spotlight-unit));
-  height: calc(24 * var(--spotlight-unit));
-  padding: calc(4 * var(--spotlight-unit));
+  width: var(--spotlight-disc);
+  height: var(--spotlight-disc);
+  padding: calc((var(--spotlight-disc) - 24px) / 2);
   background: color-mix(in srgb, var(--spotlight-ink) 18%, var(--spotlight-color));
 }
 
@@ -171,8 +171,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: max(44px, calc(44 * var(--spotlight-unit)));
-  height: max(44px, calc(44 * var(--spotlight-unit)));
+  width: var(--spotlight-disc);
+  height: var(--spotlight-disc);
   min-width: 0;
   min-height: 0;
   padding: 0;
