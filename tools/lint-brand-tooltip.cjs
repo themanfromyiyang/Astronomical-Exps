@@ -9,6 +9,56 @@ async function inspectTooltips(page) {
       return [style.borderTopLeftRadius, style.borderTopRightRadius,
         style.borderBottomRightRadius, style.borderBottomLeftRadius];
     };
+    const bulbPaths = [
+      'M12 2a7 7 0 0 0-4.2 12.6c.5.4.8.9.9 1.4h6.6c.1-.6.4-1 .9-1.4A7 7 0 0 0 12 2z',
+      'M9.5 17.4h5v1.6h-5zm.9 2.6h3.2v1.5h-3.2z',
+    ];
+    const checkPath = 'M2 12l3-3 4 4 9-9 3 3L9 19z';
+    const transparent = color => color === 'transparent' || /^rgba\([^,]+,[^,]+,[^,]+,\s*0\)$/.test(color);
+    const borderWidths = style => [
+      style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth
+    ];
+    const inspectBulb = (container, report, mustBeVisible = true) => {
+      const icons = [...container.querySelectorAll('.experiment-operation-tip__icon')];
+      const icon = icons[0];
+      if (icons.length !== 1 || (mustBeVisible && !visible(icon)) || !(icon instanceof SVGSVGElement) ||
+          icon.dataset.operationIcon !== 'bulb' || icon.getAttribute('aria-hidden') !== 'true' ||
+          icon.getAttribute('viewBox') !== '0 0 24 24' ||
+          icon.children.length !== bulbPaths.length || !bulbPaths.every((path, index) =>
+            icon.children[index].matches('path') && icon.children[index].getAttribute('d')?.trim() === path)) {
+        report('expected one decorative shared bulb with the canonical SVG paths');
+        return;
+      }
+      const style = getComputedStyle(icon);
+      if (!transparent(style.backgroundColor) || style.backgroundImage !== 'none' ||
+          style.boxShadow !== 'none' || borderWidths(style).some(width => width !== '0px')) {
+        report('operation tooltip bulb must have a transparent background, no shadow and no border');
+      }
+    };
+    const inspectConfirmation = (card, report) => {
+      const buttons = [...card.querySelectorAll('button')];
+      const button = buttons[0];
+      if (buttons.length !== 1 || !visible(button) || !button.matches('.operation-spotlight__confirm')) {
+        report('expected one visible spotlight confirmation control');
+        return;
+      }
+      const { width, height } = button.getBoundingClientRect();
+      const style = getComputedStyle(button);
+      const fillsHalf = (radius, size) => radius.endsWith('%')
+        ? parseFloat(radius) >= 50 : parseFloat(radius) >= size / 2 - .5;
+      const isRound = cornerRadii(button).every(radius => {
+        const [horizontal, vertical = horizontal] = radius.split(' ');
+        return fillsHalf(horizontal, width) && fillsHalf(vertical, height);
+      });
+      if (Math.abs(width - height) > 1 || !isRound || transparent(style.backgroundColor) ||
+          borderWidths(style).some(width => width !== '2px')) {
+        report('spotlight confirmation must be a filled circle with a 2px border');
+      }
+      const glyphs = [...button.querySelectorAll('svg path')];
+      if (glyphs.length !== 1 || !visible(glyphs[0]) || glyphs[0].getAttribute('d')?.trim() !== checkPath) {
+        report('spotlight confirmation must contain the shared checkmark');
+      }
+    };
     const tokens = (node, attr) => (node.getAttribute(attr) || '').split(/\s+/).filter(Boolean);
     const targets = [...document.querySelectorAll('[data-operation-target],[aria-describedby]')];
     const rows = [];
@@ -27,6 +77,10 @@ async function inspectTooltips(page) {
       const card = dialog.querySelector('.operation-spotlight__card');
       if (!visible(card) || !cornerRadii(card).every(radius => radius === '999px')) {
         row.problems.push('spotlight card must have 999px corner radii');
+      }
+      if (visible(card)) {
+        inspectBulb(card, problem => row.problems.push(problem));
+        inspectConfirmation(card, problem => row.problems.push(problem));
       }
       const linkedTargets = spotlightTargets.filter(target => target.dataset.operationSpotlightTarget === id);
       const apertures = [...dialog.querySelectorAll('.operation-spotlight__aperture')];
@@ -121,8 +175,11 @@ async function inspectTooltips(page) {
       const linked = attr => tip.id ? targets.filter(target => tokens(target, attr).includes(tip.id)) : [];
       const byDescription = linked('aria-describedby');
       const byMarker = linked('data-operation-target');
-      if (kind === 'operation' && !row.visible && (byDescription.length || byMarker.length)) {
-        report('hidden operation keeps a target association');
+      if (kind === 'operation') {
+        inspectBulb(tip, report, row.visible);
+        if (!row.visible && (byDescription.length || byMarker.length)) {
+          report('hidden operation keeps a target association');
+        }
       }
       if (!row.visible) {
         if (row.problems.length) rows.push(row);
@@ -148,11 +205,6 @@ async function inspectTooltips(page) {
           report('operation tip must have 999px corner radii');
         }
         requireText('.experiment-operation-tip__message', 'message');
-        const icons = tip.querySelectorAll('.experiment-operation-tip__icon');
-        if (icons.length !== 1 || !visible(icons[0]) || icons[0].getAttribute('aria-hidden') !== 'true' ||
-            !['adjust', 'select', 'drag', 'ready'].includes(icons[0].dataset.operationIcon)) {
-          report('expected one visible semantic icon hidden from assistive technology');
-        }
         if (tip.getAttribute('role') !== 'status') report('operation must have role=status');
         if (tip.querySelector('h1,h2,h3,h4,h5,h6,[role=heading],.experiment-info-tooltip__title,button,a[href],input,select,textarea,[role=button],[tabindex],[contenteditable]')) {
           report('operation must have no title or interactive controls');

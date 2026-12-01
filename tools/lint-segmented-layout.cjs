@@ -242,6 +242,30 @@ async function main() {
         await browser.close();
         browser = undefined;
       }
+      if (strictPalette) {
+        const demo = 'ui-controls-demo';
+        activeCheck = `${demo} ${width} operation tooltip`;
+        browser = await chromium.launch(channel ? { channel } : {});
+        page = await browser.newPage({ reducedMotion: 'reduce', viewport });
+        try {
+          await openExperiment(page, demo);
+          const trigger = page.locator('#show-operation-tip');
+          await trigger.click();
+          await page.locator('dialog.operation-spotlight[open]').waitFor();
+          await collectTooltips(demo, viewport, '遮罩操作提示');
+          await acknowledgeSpotlight(page);
+          await trigger.click();
+          await page.locator('.experiment-operation-tip:visible').waitFor();
+          await collectTooltips(demo, viewport, '轻量操作提示');
+        } catch (error) {
+          if (!browser.isConnected()) throw error;
+          errors.push({ experiment: demo, viewport, rule: 'brand-tooltip', message: error.message });
+        } finally {
+          await page.close();
+          await browser.close();
+          browser = undefined;
+        }
+      }
     }
   } catch (error) {
     const hint = browser && !browser.isConnected()

@@ -12,7 +12,7 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
         page.setDefaultTimeout(7000);
         const modal = page.locator('dialog.operation-spotlight[open]');
         const checked = async () => {
-          await modal.waitFor();
+          await modal.waitFor({ timeout: 15000 });
           const rows = await inspectTooltips(page);
           assert.deepEqual(rows.flatMap(row => row.problems), []);
           const row = rows.find(row => row.kind === 'spotlight');
@@ -22,6 +22,14 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
           assert(Math.abs(box.width - box.height) <= 1, JSON.stringify(box));
           console.log(width, experiment, row.id, row.target, 'aperture',row.apertureBounds.width,row.apertureBounds.height,'target',row.targetBounds.width,row.targetBounds.height);
           return button;
+        };
+        const checkLightBulb = async (selector, timeout) => {
+          const tip = page.locator(selector);
+          await tip.waitFor({ timeout });
+          const id = await tip.getAttribute('id');
+          const row = (await inspectTooltips(page)).find(row => row.id === id && row.kind === 'operation' && row.visible);
+          assert(row);
+          assert.deepEqual(row.problems.filter(problem => problem.includes('bulb')), []);
         };
         const ack = async (keyboard = false) => {
           const button = await checked();
@@ -46,6 +54,7 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
             await nudge.tap();
             assert.equal(Number(await angle.inputValue()), Number(initial)+5);
             assert.equal(await modal.count(),0);
+            await checkLightBulb('.lunar-ready-tip:visible');
             await page.locator('#confirmLight').tap();
             await ack();
             await page.locator('#start').tap();
@@ -89,7 +98,7 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
             await page.mouse.move(clamp.x, clamp.y, { steps: 12 });
             // A second dragover at the destination also works on engines that coalesce mouse moves.
             await page.mouse.move(clamp.x + 1, clamp.y);
-            await page.locator('.mirror-install-tip:visible').waitFor();
+            await checkLightBulb('.mirror-install-tip:visible');
             assert.equal(await modal.count(), 0);
             await page.mouse.up();
             await page.waitForFunction(() => Newton.course.get().mirrorMounted);
@@ -124,7 +133,14 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
             if (!await pump.count()) await page.locator('#steps button').nth(1).click();
             await pump.waitFor();
             assert.equal(await modal.count(),0);
-            await page.locator('.balloon-operation-tip:visible').waitFor();
+            await checkLightBulb('.balloon-operation-tip:visible');
+            await page.locator('#chapters > button').nth(1).click();
+            await page.getByRole('button', { name: '垂直发射', exact: true }).click();
+            await ack();
+            await page.locator('#chapters > button').last().click();
+            await page.getByRole('button', { name: '分级分离', exact: true }).click();
+            await page.locator('#separation-start').click({ timeout: 30000 });
+            await checkLightBulb('#separation-pause ~ .experiment-operation-tip:visible', 40000);
           } else {
             const trigger = page.locator('#show-operation-tip');
             await page.locator('[data-brand-option=analysis]').click();
@@ -133,7 +149,7 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
             assert.equal(await modal.locator('.operation-spotlight__card').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(241, 206, 210)');
             await ack();
             await trigger.click();
-            await page.locator('.experiment-operation-tip:visible').waitFor();
+            await checkLightBulb('.experiment-operation-tip:visible');
             assert.equal(await modal.count(),0);
           }
           console.log('PASS',width,experiment);
