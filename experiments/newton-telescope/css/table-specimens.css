@@ -51,6 +51,8 @@
 .newton-focus-dot>span{position:absolute;left:0;right:0;top:8px;font-size:27px;line-height:30px;color:#fff0c2}
 .newton-focus-dot::after{display:none}
 .newton-focus-dot::before{content:'';position:absolute;inset:-8px;border:2px solid #ffe3a1;border-radius:50%;pointer-events:none;opacity:.55}
+.newton-focus-dot[data-operation-spotlight-target]{box-shadow:none}
+.newton-focus-dot[data-operation-spotlight-target]::before{visibility:hidden}
 .newton-focus-control[data-dragging] .newton-focus-dot::before{animation:none;opacity:1}
 @media(prefers-reduced-motion:no-preference){
  .observatory[data-stage=mirrors] .newton-focus-control:not([hidden]):not([data-dragging]) .newton-focus-dot::before{animation:newton-focus-breathe 1.8s ease-in-out infinite}
