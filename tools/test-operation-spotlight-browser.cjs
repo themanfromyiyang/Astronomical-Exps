@@ -140,7 +140,36 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
             await page.locator('#chapters > button').last().click();
             await page.getByRole('button', { name: '分级分离', exact: true }).click();
             await page.locator('#separation-start').click({ timeout: 30000 });
-            await checkLightBulb('#separation-pause ~ .experiment-operation-tip:visible', 40000);
+            const pause = page.locator('#separation-pause');
+            for (const label of ['助推器分离', '一级与二级分离', '整流罩分离', '载荷释放', '展开太阳翼']) {
+              await page.getByRole('button', { name: label, exact: true }).waitFor({ timeout: 60000 });
+              await page.waitForFunction(() => document.querySelector('#separation-pause').hasAttribute('data-operation-target'), null, { timeout: 15000 });
+              const id = await pause.getAttribute('data-operation-target');
+              assert((await pause.getAttribute('aria-describedby')).split(/\s+/).includes(id));
+              await checkLightBulb('#' + id);
+              const geometry = await page.locator('#' + id).evaluate(tip => {
+                const box = tip.getBoundingClientRect();
+                const stage = document.querySelector('#app').getBoundingClientRect();
+                const target = document.querySelector('#separation-pause').getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(tip.querySelector('.experiment-operation-tip__message'));
+                const lines = Array.from(range.getClientRects());
+                const pointer = getComputedStyle(tip, '::after');
+                const pointerX = box.left + (tip.clientLeft + parseFloat(pointer.left)) * box.width / tip.offsetWidth;
+                return {
+                  lines: lines.length,
+                  textFits: lines.every(line => line.left >= box.left && line.right <= box.right &&
+                    line.top >= box.top && line.bottom <= box.bottom),
+                  inStage: box.left >= stage.left && box.right <= stage.right &&
+                    box.top >= stage.top && box.bottom <= stage.bottom,
+                  pointsAtButton: pointer.content !== 'none' && pointerX >= target.left && pointerX <= target.right &&
+                    (tip.dataset.tipSide === 'above' ? box.bottom <= target.top : box.top >= target.bottom)
+                };
+              });
+              assert.deepEqual(geometry, { lines: 1, textFits: true, inStage: true, pointsAtButton: true }, label + ' ' + JSON.stringify(geometry));
+              await pause.click();
+              await page.locator('#' + id).waitFor({ state: 'detached' });
+            }
           } else {
             const trigger = page.locator('#show-operation-tip');
             await page.locator('[data-brand-option=analysis]').click();
