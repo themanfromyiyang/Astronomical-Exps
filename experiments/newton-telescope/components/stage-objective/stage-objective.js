@@ -12,7 +12,6 @@
  dialog.setAttribute('aria-labelledby','newton-objective-title');dialog.setAttribute('aria-describedby','newton-objective-body');
  dialog.innerHTML='<article class="newton-objective__paper"><img class="newton-objective__clip" src="'+clip+'" alt=""><p class="newton-objective__kicker"></p><h2 id="newton-objective-title"></h2><p id="newton-objective-body"></p><button type="button" class="newton-objective__confirm">开始实验 →</button></article>';
  document.body.append(dialog);
- const summary=document.createElement('p');summary.className='newton-objective-summary';summary.hidden=true;anchor.append(summary);
  const next=document.querySelector('#finish-mirrors');stage.append(next);
  let current=null,token=0,fold=null,pulse=null,opening=null,previewTimer=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,7 +20,7 @@
  function sync(s){
   next.hidden=s.stage!=='mirrors';
   if(s.stage===current)return;
-  cancel();current=s.stage;summary.hidden=true;summary.textContent=goals[current].body;pending(false);stage.inert=true;
+  cancel();current=s.stage;pending(false);stage.inert=true;
   const epoch=token;
   async function present(){
    await N.workbenchTransition?.whenIdle?.();
@@ -52,7 +51,6 @@
   if(epoch!==token)return;
   dialog.close();fold?.cancel();fold=null;dialog.classList.remove('is-folding');stage.inert=false;
   if(!reduced.matches)pulse=anchor.animate([{transform:'scale(1)'},{transform:'scale(1.13)',offset:.45},{transform:'scale(1)'}],{duration:300});
-  summary.hidden=false;
   anchor.dispatchEvent(new CustomEvent('newton-objective-stored',{detail:{stage:current}}));
   anchor.tabIndex=-1;anchor.focus({preventScroll:true});
  };
