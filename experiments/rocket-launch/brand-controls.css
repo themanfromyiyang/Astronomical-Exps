@@ -166,6 +166,11 @@
 #app .launch-altitude-pages button:first-child::before { transform: rotate(180deg); }
 
 .rocket-assembly-completion {
+  /* The dialog is outside the scaled 1600 x 900 scene. */
+  --type-unit: min(calc(100vw / 1920), calc(100vh / 1080));
+  --type-title: calc(48 * var(--type-unit));
+  --type-body: calc(24 * var(--type-unit));
+  --type-leading: calc(32 * var(--type-unit));
   width: min(720px, calc(100vw - 56px));
 }
 .rocket-assembly-completion .completion-paper {
@@ -194,14 +199,17 @@
 .rocket-assembly-completion .completion-paper .completion-title {
   margin: 0 90px 24px 0;
   color: inherit;
-  font-size: clamp(26px, 4vw, 40px);
-  font-weight: 600;
+  font-size: var(--type-title);
+  font-weight: 500;
   letter-spacing: normal;
 }
 .rocket-assembly-completion .completion-body {
   border-top-color: color-mix(in srgb, var(--brand-60) 40%, transparent);
   color: #3C5560;
-  font-size: 20px;
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: var(--type-leading);
+  font-variant-numeric: tabular-nums;
 }
 .rocket-assembly-completion .completion-actions {
   justify-content: center;
@@ -215,7 +223,7 @@
   border-radius: 999px;
   color: var(--brand-on);
   box-shadow: none;
-  font-size: 24px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .rocket-assembly-completion .completion-actions .completion-confirm:is(:hover, :focus-visible) {
