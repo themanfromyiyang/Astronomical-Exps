@@ -884,7 +884,7 @@ footer #prompt{
   border: 0;
   border-radius: 0;
   background: none;
-  color: rgb(216 225 225 / 74%);
+  color: var(--brand-40);
   font: 400 var(--type-body) / 1.2 var(--font-ui);
   white-space: nowrap;
 }
@@ -894,19 +894,15 @@ footer #prompt{
   flex: none;
   width: 6.67px;
   height: 6.67px;
-  border: 1.25px solid rgb(216 225 225 / 42%);
+  border: 1.25px solid var(--brand-40);
   border-radius: 50%;
 }
 #app #steps button:is([aria-current="step"], :hover, :focus-visible) {
-  color: #eef3f6;
+  color: var(--brand-13);
 }
 #app #steps button:is([aria-current="step"], :hover, :focus-visible)::before {
   background: var(--brand-60);
   border-color: var(--brand-60);
-}
-#app #steps button:focus-visible {
-  outline: 2px solid var(--brand-focus);
-  outline-offset: 2px;
 }
 #separation-progress li:not([aria-current="step"]) > span,
 .separation-progress-status {
