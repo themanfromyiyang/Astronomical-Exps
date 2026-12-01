@@ -52,8 +52,8 @@ export function mountCalculationDistance(scene, host, { onStart, onDone }) {
   function activate(event){
     if(!scene.calculating||!['pickStart','pickEnd','committing'].includes(host.dataset.phase))return;
     if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return;
-    // Capture only during the fixed-pair interaction; ignore all background clicks.
-    if(event.target.closest('.calculation-panel,.calculation-center-button,.stage-back,.astro-stage-progress'))return;
+    // Modal dialogs handle their own confirmation; the map only captures background clicks.
+    if(event.target.closest('dialog:modal,.calculation-panel,.calculation-center-button,.stage-back,.astro-stage-progress'))return;
     event.preventDefault();event.stopPropagation();
     if(host.dataset.phase==='pickStart'&&selected.contains(event.target))phase('pickEnd');
     else if(host.dataset.phase==='pickEnd'&&reference.contains(event.target))connect();
