@@ -115,6 +115,7 @@
 .layout aside #detail {
   background: var(--brand-13);
   border: 0;
+  color: var(--brand-ink);
   font-size: var(--type-body);
   font-weight: 600;
 }

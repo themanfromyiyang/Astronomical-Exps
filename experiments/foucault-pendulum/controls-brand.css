@@ -29,7 +29,7 @@
   background: transparent;
   border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
 }
-.fp-parameter-dialog :is(.fp-formula, .fp-observation-note) { color: var(--brand-ink); }
+.fp-parameter-dialog :is(.fp-formula, .fp-observation-note, legend small) { color: var(--brand-ink); }
 .fp-parameter-dialog .fp-blueprint { border-color: var(--brand-ink); }
 .fp-parameter-dialog button:focus-visible { outline-color: var(--brand-ink); }
 .fp-parameter-dialog .fp-demo-speed button:focus-visible { outline-color: var(--brand-13); }

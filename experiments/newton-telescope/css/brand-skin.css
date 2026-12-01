@@ -332,6 +332,12 @@
   border: 2px solid var(--brand-60);
   box-shadow: 0 24px 64px #02060bb3;
 }
+.newton-objective__clip {
+  top: -14px;
+  width: 54px;
+  height: auto;
+  filter: saturate(.55) drop-shadow(0 2px 3px #14294444);
+}
 .newton-objective .newton-objective__paper h2 {
   color: inherit;
 }
@@ -554,7 +560,7 @@
   box-shadow: none;
 }
 .newton-objective__confirm:focus-visible {
-  outline-color: var(--brand-ink);
+  outline: 2px solid var(--brand-ink);
 }
 
 /* ---- Observation details drawer ---- */
