@@ -100,7 +100,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#lunarShadowScale').count(),0);
       assert.equal(await page.locator('#rimPanel [data-nudge]').count(),2);
       assert.equal(await page.locator('[data-rim-handle]').count(),0);
-      assert(await page.getByText('调节辅助圆贴合坑缘',{exact:true}).isVisible());
+      assert(await page.locator('dialog.operation-spotlight[open]').getByText('调节辅助圆贴合坑缘',{exact:true}).isVisible());
       await confirmTip();
       assert(await readyTip.isHidden());
       assert(!(await page.locator('#confirmLight').getAttribute('aria-describedby')||'').split(/\s+/).includes(readyId));
