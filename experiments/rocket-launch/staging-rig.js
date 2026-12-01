@@ -6,21 +6,12 @@ const copyMaterial=base=>{const m=base.clone();m.onBeforeCompile=base.onBeforeCo
 const eachMaterial=(mesh,make)=>{mesh.material=Array.isArray(mesh.material)?mesh.material.map(make):make(mesh.material);};
 // Keep the source texture/paint, with a restrained translucent vessel and solid liquid interior.
 function ghostMaterial(base,owned,opacity=.13){const m=copyMaterial(base);owned.add(m);m.transparent=true;m.depthWrite=false;m.opacity=opacity;return m;}
-function liquidMaterial(matrix,bounds,state,color,owned){
- const m=new T.MeshBasicMaterial({color});
- owned.add(m);
- m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{tankFrame:{value:matrix},tankLow:{value:bounds.min.y},tankHigh:{value:bounds.max.y},tankFill:state});
-  shader.vertexShader='varying float tankY;uniform mat4 tankFrame;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntankY=(tankFrame*vec4(position,1.)).y;');
-  shader.fragmentShader='varying float tankY;uniform float tankLow,tankHigh,tankFill;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   float level=mix(tankLow,tankHigh,tankFill);
-   if(tankY>level)discard;
-   float rim=1.0-smoothstep(0.02,0.05,(level-tankY)/(tankHigh-tankLow));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0),rim*0.75);
-  `);
- };
- m.customProgramCacheKey=()=> 'staging-liquid-level';
- return m;
+function liquidMaterial(base,matrix,bounds,state,color,owned){
+ const m=copyMaterial(base),compile=m.onBeforeCompile,key=m.customProgramCacheKey();owned.add(m);m.color.setHex(color);m.metalness=.12;m.roughness=.32;m.emissive.setHex(color);m.emissiveIntensity=.16;
+ m.onBeforeCompile=shader=>{compile.call(m,shader);Object.assign(shader.uniforms,{tankFrame:{value:matrix},tankLow:{value:bounds.min.y},tankHigh:{value:bounds.max.y},tankFill:state});
+ shader.vertexShader='varying float tankY;uniform mat4 tankFrame;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntankY=(tankFrame*vec4(position,1.)).y;');
+ shader.fragmentShader='varying float tankY;uniform float tankLow,tankHigh,tankFill;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(tankFill<.00001||tankY>mix(tankLow,tankHigh,tankFill))discard;');};
+ m.customProgramCacheKey=()=>key+'-existing-rocket-liquid-v1';return m;
 }
 
 /** Ideal one/three-stage teaching schemes assembled from the current source modules.
@@ -62,12 +53,7 @@ export class StagingRig{
       const tank=module.getObjectByName(tankName);if(!tank)continue;const fill={value:1};tank.updateWorldMatrix(true,true);const inv=tank.matrixWorld.clone().invert(),bounds=new T.Box3(),meshes=[];tank.traverse(o=>{if(o.isMesh)meshes.push(o);});
       for(const mesh of meshes){mesh.geometry.computeBoundingBox();bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(mesh.matrixWorld)));}
       const fluid=new T.Group();fluid.name=tankName+'_VisiblePropellant';tank.add(fluid);const color=/LOX/.test(tankName)?0x66c9e6:0xe5b44c;
-      for(const mesh of meshes){const liquid=new T.Mesh(mesh.geometry,mesh.material),relative=inv.clone().multiply(mesh.matrixWorld);relative.decompose(liquid.position,liquid.quaternion,liquid.scale);eachMaterial(liquid,()=>liquidMaterial(relative,bounds,fill,color,this.materials));fluid.add(liquid);eachMaterial(mesh,m=>{
-       const vessel=ghostMaterial(m,this.materials,.20);
-       vessel.color.setHex(0xa9bdcb);
-       vessel.emissive?.setHex(0x000000);
-       return vessel;
-      });}
+      for(const mesh of meshes){const liquid=new T.Mesh(mesh.geometry,mesh.material),relative=inv.clone().multiply(mesh.matrixWorld);relative.decompose(liquid.position,liquid.quaternion,liquid.scale);eachMaterial(liquid,m=>liquidMaterial(m,relative,bounds,fill,color,this.materials));fluid.add(liquid);eachMaterial(mesh,m=>ghostMaterial(m,this.materials,.10));}
       const radius=Math.min(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z)*.475,geo=new T.CircleGeometry(radius,48);geo.rotateX(-Math.PI/2);const mat=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.25,roughness:.28,metalness:.1,side:T.DoubleSide});this.materials.add(mat);this.geometries.add(geo);const surface=new T.Mesh(geo,mat);surface.position.set((bounds.min.x+bounds.max.x)/2,bounds.max.y,(bounds.min.z+bounds.max.z)/2);tank.add(surface);tanks.push({name:tankName,fill,bounds,fluid,surface});
      }
      const enginePrefix=name+'Engine';module.traverse(anchor=>{if(anchor.name.startsWith(enginePrefix)&&anchor.name.endsWith('Flame')){const effect=createRocketExhaust();effect.group.scale.setScalar(.35);anchor.add(effect.group);this.exhausts.push(effect);exhausts.push(effect);}});
