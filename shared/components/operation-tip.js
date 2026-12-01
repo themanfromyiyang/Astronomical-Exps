@@ -105,7 +105,8 @@
       this.node.dataset.tipSide = above ? 'above' : 'below';
       this.node.style.left = (left - root.left) / scaleX + 'px';
       this.node.style.top = (top - root.top) / scaleY + 'px';
-      this.node.style.setProperty('--operation-pointer-x', clamp((center - left) / scaleX, 16, width / scaleX - 16) + 'px');
+      const pointerInset = Math.min(width / 2, height / 2 + 8 * scaleX);
+      this.node.style.setProperty('--operation-pointer-x', clamp(center - left, pointerInset, width - pointerInset) / scaleX + 'px');
     }
 
     trackPassive(add) {
@@ -197,7 +198,9 @@
       this.card.dataset.tipSide = above ? 'above' : 'below';
       this.card.style.left = cardLeft + 'px';
       this.card.style.top = cardTop + 'px';
-      this.card.style.setProperty('--spotlight-pointer-x', clamp(center - cardLeft, 16, card.width - 16) + 'px');
+      const pointerWidth = parseFloat(getComputedStyle(this.card, '::after').width);
+      const pointerInset = Math.min(card.width / 2, (card.height + pointerWidth) / 2);
+      this.card.style.setProperty('--spotlight-pointer-x', clamp(center - cardLeft, pointerInset, card.width - pointerInset) + 'px');
       this.visible = true;
       return true;
     }
