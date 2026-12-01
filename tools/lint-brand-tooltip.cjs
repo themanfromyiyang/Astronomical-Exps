@@ -214,6 +214,24 @@ async function inspectTooltips(page) {
         } else {
           const target = byMarker[0];
           row.target = target.id || target.tagName.toLowerCase() + '.' + [...target.classList].join('.');
+          if (target.id === 'separation-pause') {
+            const style = getComputedStyle(tip);
+            const tail = getComputedStyle(tip, '::after');
+            const reference = document.createElement('span');
+            reference.hidden = true;
+            reference.style.backgroundColor = 'var(--brand-tooltip)';
+            reference.style.borderColor = 'color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip))';
+            tip.append(reference);
+            const expected = getComputedStyle(reference);
+            const fill = expected.backgroundColor;
+            const border = expected.borderBottomColor;
+            reference.remove();
+            const tailBorder = tip.dataset.tipSide === 'above' ? tail.borderBottomColor : tail.borderTopColor;
+            if (transparent(fill) || style.backgroundColor !== fill || tail.backgroundColor !== fill ||
+                style.borderBottomColor !== border || tailBorder !== border) {
+              report('rocket separation tip and pointer must use the brand highlight and 45% ink border');
+            }
+          }
           if (!visible(target) || target.contains(tip) || tip.contains(target)) report('target must be a separate visible control');
           const activeShadow = getComputedStyle(target).boxShadow;
           const marker = target.getAttribute('data-operation-target');

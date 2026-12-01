@@ -30,6 +30,7 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
           const row = (await inspectTooltips(page)).find(row => row.id === id && row.kind === 'operation' && row.visible);
           assert(row);
           assert.deepEqual(row.problems.filter(problem => problem.includes('bulb')), []);
+          return row;
         };
         const ack = async (keyboard = false) => {
           const button = await checked();
@@ -146,7 +147,18 @@ const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:
               await page.waitForFunction(() => document.querySelector('#separation-pause').hasAttribute('data-operation-target'), null, { timeout: 15000 });
               const id = await pause.getAttribute('data-operation-target');
               assert((await pause.getAttribute('aria-describedby')).split(/\s+/).includes(id));
-              await checkLightBulb('#' + id);
+              const row = await checkLightBulb('#' + id);
+              assert.deepEqual(row.problems, [], label);
+              if (label === '助推器分离') {
+                const tip = page.locator('#' + id);
+                await tip.evaluate(node => { node.style.backgroundColor = 'var(--brand-22)'; });
+                try {
+                  const broken = await checkLightBulb('#' + id);
+                  assert(broken.problems.includes('rocket separation tip and pointer must use the brand highlight and 45% ink border'));
+                } finally {
+                  await tip.evaluate(node => node.style.removeProperty('background-color'));
+                }
+              }
               const geometry = await page.locator('#' + id).evaluate(tip => {
                 const box = tip.getBoundingClientRect();
                 const stage = document.querySelector('#app').getBoundingClientRect();
