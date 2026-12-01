@@ -94,7 +94,7 @@ const scenarios = {
     await oblique.click();
     await settled('oblique');
     return {
-      name: '月食侧视与正视往返', anchors: [oblique, level],
+      name: '月食侧视与正视往返', anchors: [page.locator('#observationCameras'), oblique, level],
       forward: () => level.click(), back: () => oblique.click(),
       a: () => settled('oblique'), b: () => settled('level'),
       inFlight: () => page.locator('#scene[data-camera-transition="true"]').waitFor(),

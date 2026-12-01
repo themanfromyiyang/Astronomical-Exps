@@ -145,8 +145,7 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #observationModes{
   --mode-accent:#ffe0a3;
   display:flex;align-items:center;
-  padding:0 6px;background:#101b2aeb;color:#e4ebf5;
-  border:solid #72829466;border-width:0 1px;border-radius:14px;
+  padding:0 6px;
 }
 #observationModes > [data-category=lunar]{margin-inline-start:8px}
 .eclipse-event-disclosure{
@@ -195,21 +194,13 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 .rail-node-kind{display:block;font-size:var(--type-help);font-weight:300;line-height:14px;letter-spacing:0;color:#b9c7d9}
 
-#sweepLegend{position:absolute;left:48px;top:256px;display:grid;gap:12px;font-size:var(--type-body);color:#c9d6e5;pointer-events:none}
-.sweep-central,.sweep-partial{display:flex;gap:12px;align-items:center}
-.sweep-central::before,.sweep-partial::before{content:"";width:30px;height:16px;display:inline-block;border:1px solid #ffb46d;background:repeating-linear-gradient(135deg,#f99f5555 0 3px,#f99f5518 3px 7px)}
-.sweep-partial::before{border-color:#60aab6;background:#389da83b}
 #observationSummary{position:absolute;left:48px;top:400px;width:290px;display:grid;gap:14px;font-size:var(--type-body)}
 #observationSummary div{display:flex;justify-content:space-between;gap:16px}#observationSummary span{color:#a8b7ca}#observationSummary output{color:#f0d2a1;font-weight:500}
 .current-shadow-label{color:#a8b7ca}
 
-#sweepToggle{position:absolute;right:364px;top:32px;width:64px;height:56px;padding:10px;display:grid;place-items:center;z-index:6}
-#sweepToggle svg{width:36px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 
-#sweepToggle[aria-pressed=true] svg{stroke:#efd5a4}#sweepToggle[aria-pressed=true] .sweep-hidden{display:none}
 
 /* Solar comparisons use one fitted receiving-face camera; lunar orbit views remain available. */
-#stage[data-eclipse-category=solar] #sweepToggle{right:48px}
 
 #stage[data-view=observe] .rail-head{top:170px;color:#c6d4e6;letter-spacing:0}
 #stage[data-eclipse-category=lunar] .penumbra-key::before{height:0;border-top:2px solid #73e6ff;background:none;box-shadow:none}
@@ -231,8 +222,8 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
   bottom: calc(40px - var(--ground-padding));
   --ground-aperture-size: 336px;
   --ground-title-height: 56px;
-  --observer-tab-size: calc(64px / 1.2);
-  --observer-tab-padding: 6px;
+  --observer-tab-size: 46px;
+  --observer-tab-padding: 3px;
   display: grid;
   grid-template-columns: calc(var(--ground-aperture-size) + 2 * var(--ground-padding)) max-content;
   grid-template-rows: calc(var(--ground-title-height) + var(--ground-aperture-size) + 2 * var(--ground-padding));
@@ -271,7 +262,7 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   padding: var(--observer-tab-padding);
   border-radius: 999px;
   pointer-events: auto;
@@ -279,22 +270,16 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #observerCandidates button {
   width: var(--observer-tab-size);
   height: var(--observer-tab-size);
+  min-height: var(--observer-tab-size);
   padding: 0;
   border-radius: 50%;
   font-size: var(--type-body);
 }
-#stage[data-eclipse-category=solar] #sweepToggle{left:906px;right:auto;top:auto;bottom:45px;width:270px;height:56px;padding:0 12px;display:flex;justify-content:space-between;align-items:center;font-size:var(--type-body)}
-.sweep-switch{width:42px;height:24px;border-radius:14px;background:#435164;padding:3px}
-.sweep-switch::after{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#e8edf6}
-#sweepToggle[aria-pressed=true] .sweep-switch{background:#b8955c}
-#sweepToggle[aria-pressed=true] .sweep-switch::after{margin-left:18px}
-#sweepLegend{top:320px}
 #surfaceZoom,#surfaceDetail,#observationSummary{display:none}
 #stage[data-eclipse-category=solar] #stageRail{display:none}
 #stage[data-eclipse-category=solar] #observerPrompt{display:none}
 
-#observationCameras{left:auto;right:714px;top:auto;bottom:45px}
-#stage[data-eclipse-category=solar] #sweepLegend{left:906px;top:auto;bottom:108px;grid-auto-flow:column;gap:15px;font-size:18px;white-space:nowrap}
+#observationCameras{left:50%;right:auto;top:auto;bottom:45px;translate:-50% 0}
 
 .observer-title{gap:12px}
 
@@ -435,8 +420,43 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #stage #moonControl button:focus-visible { outline: 2px solid var(--what-if-yellow); outline-offset: 3px; }
 #stage #moonControl button:disabled { opacity: var(--brand-disabled-opacity); }
 #eventControls{position:absolute;right:40px;top:40px;z-index:6;display:flex;align-items:center;gap:16px}
-#whatIfToggle{width:56px;height:56px;padding:0;border-radius:50%;font:bold italic 28px Georgia,serif;color:var(--brand-ink);background:var(--brand-22);border:2px solid var(--brand-60)}
-#whatIfToggle[aria-pressed=true],#whatIfToggle:hover{color:var(--brand-ink);background:var(--brand-40)}
+#stage #whatIfToggle{width:56px;height:56px;padding:0;border-radius:50%;font:bold italic 28px Georgia,serif;color:var(--brand-22);background:transparent;border:2px solid var(--brand-60)}
+#stage #whatIfToggle:hover{background:var(--brand-surface)}
 
-#stage #whatIfToggle[aria-pressed=true]{background:var(--what-if-yellow);border-color:var(--what-if-yellow)}
+#stage #whatIfToggle[aria-pressed=true]{background:var(--what-if-yellow);border-color:var(--what-if-yellow);color:var(--brand-ink)}
 #stage[data-eclipse-category=lunar] #whatIfControl{visibility:hidden;pointer-events:none}
+
+#stage #sweepReference {
+  position: absolute;
+  top: 95px;
+  left: 48px;
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 11px;
+  border: 1px solid var(--brand-edge);
+  border-radius: 50%;
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  z-index: 5;
+}
+#stage #sweepReference:is(:hover, [aria-expanded="true"]) {
+  background: var(--brand-60);
+  color: var(--brand-ink);
+}
+#sweepReference svg { display: block; width: 100%; height: 100%; }
+#sweepReferenceTip.experiment-info-tooltip {
+  top: 151px;
+  left: 48px;
+  width: 390px;
+  z-index: 8;
+  --info-pointer-x: 23px;
+}
+#sweepReferenceTip a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--brand-ink);
+  font-weight: 600;
+}

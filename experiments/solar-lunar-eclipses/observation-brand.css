@@ -23,22 +23,29 @@
   border-color: var(--brand);
 }
 
-#stage #observationModes,
-#observationModes #eventTypes {
-  background: none;
-  border-color: transparent;
-}
-
 #stage #observationModes button {
   border-radius: 999px;
-  border-color: transparent;
-  color: var(--brand-ink);
-  background: var(--brand-60);
+  border-color: var(--brand-edge);
+  color: var(--brand-on);
+  background: var(--brand-surface);
   font-weight: 600;
 }
+#stage #observationModes > button:is(:hover, [aria-pressed=true]) {
+  background: var(--brand-40);
+  color: var(--brand-ink);
+}
+#stage #eventTypes {
+  background: var(--brand-surface);
+  border-radius: 999px;
+}
+#stage #eventTypes button { background: transparent; border-color: transparent; }
+#stage #eventTypes button:is(:hover, [aria-pressed=true]) {
+  background: var(--brand-60);
+  border-color: var(--brand-edge);
+  color: var(--brand-ink);
+}
 
-#stage :is(button:not(:disabled):hover, button[aria-pressed=true], #enter, #continuousPlay),
-#stage #observationModes button:is(:hover, [aria-pressed=true]) {
+#stage :is(button:not(:disabled):hover, button[aria-pressed=true], #enter, #continuousPlay) {
   color: var(--brand-ink);
   background: var(--brand-highlight);
 }
@@ -57,6 +64,9 @@
 #observationModes img {
   filter: brightness(.25);
 }
+#observationModes > button:not(:is(:hover, [aria-pressed=true])) img {
+  filter: brightness(0) invert(.85);
+}
 
 #stage :is(#observationCameras, #overviewCameras) button {
   width: 56px;
@@ -65,25 +75,27 @@
   border-radius: 50%;
 }
 
-#stage #observationCameras button {
-  width: calc(64px / 1.2);
-  height: calc(64px / 1.2);
-  padding: 0;
-}
-
-#stage #sweepToggle {
+#stage #observationCameras {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--brand-edge);
   border-radius: 999px;
-  color: var(--brand-ink);
-  background: var(--brand-60);
-  border-color: transparent;
+  background: var(--brand-surface);
 }
-
-.sweep-switch {
-  background: var(--brand);
+#stage #observationCameras button {
+  width: 56px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
 }
-.sweep-switch::after { background: var(--brand-13); }
-#sweepToggle[aria-pressed=true] .sweep-switch { background: var(--brand-highlight); }
-#sweepToggle[aria-pressed=true] .sweep-switch::after { background: var(--brand); }
+#stage #observationCameras button:not(:is(:hover, [aria-pressed=true])) img {
+  filter: brightness(0) invert(.85);
+}
+#stage #observationCameras button:is(:hover, [aria-pressed=true]) { background: var(--brand-40); }
 
 #stage #observer {
   background: transparent;
@@ -91,17 +103,17 @@
   box-shadow: none;
 }
 #observer .observer-title { color: var(--brand-13); }
-#observerCandidates { background: var(--brand-22); }
+#observerCandidates { background: var(--brand-surface); border: 1px solid var(--brand-edge); }
 #stage #observerCandidates button {
   border-color: transparent;
   background: transparent;
-  color: var(--brand-ink);
+  color: var(--brand-on);
 }
 #stage #observerCandidates button:is(:hover, [aria-pressed=true]) {
-  background: var(--brand);
-  color: white;
+  background: var(--brand-60);
+  border-color: var(--brand-edge);
+  color: var(--brand-ink);
 }
-#stage #sweepLegend,
 #splitViewLabels { color: var(--brand-13); }
 
 /* A constant ink contrast keeps even the farthest selectable rail label legible. */

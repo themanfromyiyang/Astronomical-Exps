@@ -2,11 +2,11 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日月食原理演示</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../shared/typography/typography.css"><link rel="stylesheet" href="overview.css?v=eclipse-if-arrow-highlight-20261202"><link rel="stylesheet" href="components/eclipse-timeline.css">
+<link rel="stylesheet" href="../../shared/typography/typography.css"><link rel="stylesheet" href="overview.css?v=solar-sweep-reference-20261202"><link rel="stylesheet" href="components/eclipse-timeline.css">
 <link rel="stylesheet" href="typography.css?v=observer-controls-20261117-12">
 <link rel="stylesheet" href="../../shared/components/brand-themes.css">
 <link rel="stylesheet" href="../../shared/components/popup-close.css">
-<link rel="stylesheet" href="observation-brand.css">
+<link rel="stylesheet" href="observation-brand.css?v=eclipse-data-08-states-20261202">
 <link rel="stylesheet" href="../../shared/components/components.css">
 <link rel="stylesheet" href="../../shared/components/operation-tip.css">
 <link rel="stylesheet" href="../../shared/components/info-tip.css">
@@ -28,12 +28,13 @@
 </svg>
 <div id="whatIfInfo" data-tip-side="below" tabindex="-1" hidden></div>
 <h1 id="experimentTitle" data-hide-in-what-if>日月食原理演示</h1>
+<button id="sweepReference" type="button" data-hide-in-what-if aria-label="日食扫掠参考" aria-expanded="false" aria-controls="sweepReferenceTip"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5ZM11 11h2v6h-2z"/></svg></button>
+<div id="sweepReferenceTip" data-tip-side="below" tabindex="-1" hidden></div>
 <div id="overviewCameras"><button id="splitCameraToggle" aria-pressed="false" aria-controls="scene splitViewLabels" aria-label="并排查看平视与垂直黄道面" title="双视角对照"><svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="31" height="25" rx="3"/><path d="M18 4v24M6 20h8M6 17l4-2 4 2"/><ellipse cx="25.5" cy="16" rx="4.8" ry="6.4"/><circle cx="25.5" cy="16" r="1.2"/></svg></button></div>
 <div id="splitDivider" hidden role="separator" tabindex="0" aria-label="调整双视图宽度，左右方向键调节，回车均分" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50"><span aria-hidden="true"></span></div>
 <div id="splitViewLabels" hidden aria-hidden="true"><span>平视黄道面</span><span>垂直黄道面</span></div>
 <button id="back" hidden>← 返回公转总览</button><h2 id="viewTitle" hidden>地月观测</h2>
 <button id="surfaceZoom" hidden aria-pressed="false" aria-controls="surfaceDetail">受影面放大</button>
-<div id="sweepLegend" data-hide-in-what-if aria-label="整个过程的月影扫掠范围"><span class="sweep-central">全食／环食经过</span><span class="sweep-partial">偏食经过</span></div>
 <div id="observationSummary" hidden><div><span>全程结果</span><output id="eventOutcome"></output></div><div><span>当前状态</span><output id="currentObservation"></output></div></div>
 <div id="shadowLegend" hidden aria-label="当前影斑边界"><span class="current-shadow-label">当前影斑</span><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div>
 <section id="surfaceDetail" hidden role="region" aria-label="受影面放大观察"><div class="surface-header"><strong id="surfaceTitle">地球受影面</strong><div><button id="surfaceClose" type="button" class="brand-popup-close" aria-label="关闭"></button></div></div><canvas id="surfaceCanvas" role="img" aria-label="受影球面本影和半影分布"></canvas><div class="surface-legend"><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div></section>
@@ -58,8 +59,7 @@
   <button id="moonLeft" type="button" aria-label="月球向左移动"><span aria-hidden="true">‹</span></button>
   <button id="moonRight" type="button" aria-label="月球向右移动"><span aria-hidden="true">›</span></button>
 </div>
-<button id="sweepToggle" data-hide-in-what-if type="button" aria-label="隐藏全程扫掠色带" title="隐藏全程扫掠色带" aria-pressed="true" aria-controls="scene sweepLegend"><span>显示月影扫掠区域</span><span class="sweep-switch" aria-hidden="true"></span></button>
-<div id="observationCameras" data-hide-in-what-if role="group" aria-label="观察视角"><button id="observationSolar" aria-label="日食观察" title="日食观察" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-solar.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationOblique" aria-label="侧视" title="侧视" aria-pressed="true" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-oblique.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationSide" aria-label="正视" title="正视" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-front.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button></div>
+<div id="observationCameras" data-segmented-control data-hide-in-what-if role="group" aria-label="观察视角"><button id="observationSolar" aria-label="日食观察" title="日食观察" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-solar.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationOblique" aria-label="侧视" title="侧视" aria-pressed="true" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-oblique.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationSide" aria-label="正视" title="正视" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-front.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button></div>
 <div id="observationTools" data-hide-in-what-if hidden>
 <div class="observation-transport" role="group" aria-label="食相播放控制"><button id="continuousPlay" aria-label="播放" title="播放"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="transport-play" d="M11 6l15 10-15 10Z" fill="currentColor" stroke="none"/><path class="transport-pause" d="M8 6h6v20H8zM19 6h6v20h-6z"/></svg></button><button id="restartEvent" aria-label="重播" title="重播"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v12h12l-4.1-4.1A7.9 7.9 0 1 1 9 20H4.6a12.2 12.2 0 1 0 5.1-12.3Z"/></svg></button></div>
 <details id="observationOptions"><summary>观测调节</summary><div class="observation-options-body">
@@ -72,7 +72,7 @@
 </div></details></div>
 <aside id="eventTip" hidden aria-live="polite"><span id="eventText"></span><button id="enter">进入地月观测 →</button></aside>
 <div id="observerWorkspace" hidden>
-<section id="observer" hidden aria-labelledby="groundViewTitle"><h2 id="groundViewTitle" class="observer-title"><span>地面视角</span><span id="observerLabel" class="sr-only">观察点 A</span></h2><div class="observation-aperture"><canvas id="sky" role="img" aria-label="地面看到的日月食"></canvas></div></section>
+<section id="observer" hidden aria-labelledby="groundViewTitle"><h2 id="groundViewTitle" class="observer-title"><span id="observerLabel">地面视角</span></h2><div class="observation-aperture"><canvas id="sky" role="img" aria-label="地面看到的日月食"></canvas></div></section>
 <div id="observerCandidates" data-hide-in-what-if role="group" aria-label="地球受影面候选观测点"></div>
 </div>
     <div id="observerPrompt" hidden>选择观测点</div>
@@ -103,4 +103,4 @@
 <div id="dateRow" class="progress-row"><label for="date">日期 <output id="dateValue"></output></label><input id="date" type="range" min="0" max="364" step="1" value="0" aria-description="统一加速时间轴：现实2秒对应模拟1天；日期调节同步地月运动，非真实食象预报"></div>
 <div class="progress-row"><label for="moon">月球公转 <output id="moonValue"></output></label><input id="moon" type="range" min="0" max="360" step="0.1" value="135" aria-label="月球公转进度"><button id="play" aria-label="暂停地月运动" aria-pressed="true">Ⅱ</button></div>
 </section><p id="status" class="sr-only" aria-live="polite"></p>
-</main><script src="vendor/three.min.js"></script><script src="../../shared/components/optical-beam.js"></script><script src="js/eclipse-model.js"></script><script src="js/sky-window.js?v=partial-photo-20261120"></script><script src="js/stage-rail.js?v=lunar-icons-20261120"></script><script src="../../shared/components/affordance.js"></script><script src="../../shared/components/operation-tip.js"></script><script src="../../shared/components/info-tip.js"></script><script type="module" src="js/overview.js?v=eclipse-if-larger-step-20261202"></script></body></html>
+</main><script src="vendor/three.min.js"></script><script src="../../shared/components/optical-beam.js"></script><script src="js/eclipse-model.js"></script><script src="js/sky-window.js?v=partial-photo-20261120"></script><script src="js/stage-rail.js?v=lunar-icons-20261120"></script><script src="../../shared/components/affordance.js"></script><script src="../../shared/components/operation-tip.js"></script><script src="../../shared/components/info-tip.js"></script><script type="module" src="js/overview.js?v=solar-observer-title-20261202"></script></body></html>
