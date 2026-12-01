@@ -37,6 +37,39 @@ async function main() {
     assert((await problems()).some(problem => problem.includes('hidden operation')));
     await page.locator('#target').evaluate(node => node.removeAttribute('aria-describedby'));
     assert.deepEqual(await problems(), []);
+    await page.evaluate(() => {
+      const target = document.querySelector('#target');
+      const { left, top, width, height } = target.getBoundingClientRect();
+      target.dataset.operationSpotlightTarget = 'tip';
+      const dialog = document.createElement('dialog');
+      dialog.className = 'operation-spotlight';
+      dialog.dataset.operationSpotlight = 'tip';
+      dialog.setAttribute('aria-label', 'Adjust altitude');
+      dialog.innerHTML = '<div class="operation-spotlight__aperture"></div><button>Confirm</button>';
+      Object.assign(dialog.firstElementChild.style, {
+        position: 'fixed', left: left + 'px', top: top + 'px',
+        width: width + 'px', height: height + 'px',
+        boxShadow: '0 0 0 200vmax rgb(0 0 0 / 68%)'
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    assert.deepEqual(await problems(), []);
+    const aperture = page.locator('.operation-spotlight__aperture');
+    await aperture.evaluate(node => { node.style.translate = '30px'; });
+    assert((await problems()).includes('spotlight aperture does not isolate its target rectangle'));
+    await aperture.evaluate(node => { node.style.translate = ''; node.hidden = true; });
+    assert((await problems()).includes('expected one visible spotlight aperture'));
+    await aperture.evaluate(node => { node.hidden = false; });
+    await aperture.evaluate(node => { node.style.boxShadow = 'none'; });
+    assert((await problems()).includes('spotlight mask is missing'));
+    await page.locator('.operation-spotlight button').evaluate(node => { node.hidden = true; });
+    assert((await problems()).includes('expected one named spotlight confirmation button'));
+    await page.locator('.operation-spotlight').evaluate(node => node.close());
+    assert((await problems()).includes('orphaned spotlight target marker'));
+    await page.locator('#target').evaluate(node => node.removeAttribute('data-operation-spotlight-target'));
+    assert.deepEqual(await problems(), []);
+    console.log('PASS valid spotlight; shifted or hidden aperture, missing confirmation and stale target rejected.');
     console.log('PASS valid info and operation; missing title, missing target, ordinary shadow and stale hidden association rejected.');
   } finally {
     await browser.close();

@@ -5,7 +5,7 @@ const { resolve } = require('node:path');
 const { inspectInteraction } = require('./lint-interaction-states.cjs');
 const { inspectPalette, pages: brandPages } = require('./lint-brand-palette.cjs');
 const { inspectStepper, stepperHosts } = require('./lint-brand-stepper.cjs');
-const { inspectTooltips, checkTooltipFlow } = require('./lint-brand-tooltip.cjs');
+const { inspectTooltips, acknowledgeSpotlight } = require('./lint-brand-tooltip.cjs');
 
 const root = resolve(__dirname, '..');
 const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
@@ -168,6 +168,7 @@ async function main() {
         try {
           await openExperiment(page, experiment);
           await collect(experiment, viewport, '入口');
+          await acknowledgeSpotlight(page);
           if (experiment === 'light-pollution') await inspectLights(experiment, viewport);
           if (experiment === 'foucault-pendulum') {
             await page.locator('.city[data-id=singapore]').click();
@@ -178,6 +179,7 @@ async function main() {
           if (experiment === 'newton-telescope') {
             await page.locator('.newton-objective__confirm').click();
             await collect(experiment, viewport, '镜片认识');
+            await acknowledgeSpotlight(page);
             await page.locator('.newton-task-progress__toggle').click();
             await collect(experiment, viewport, '实验进度');
           }
@@ -210,6 +212,7 @@ async function main() {
             await page.locator('#lightPanel [data-nudge="5"]').click();
             await page.locator('#confirmLight').click();
             await collect(experiment, viewport, '辅助轮廓');
+            await acknowledgeSpotlight(page);
           }
         } catch (error) {
           if (!browser.isConnected()) throw error;

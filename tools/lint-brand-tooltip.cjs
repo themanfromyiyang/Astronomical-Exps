@@ -7,6 +7,54 @@ async function inspectTooltips(page) {
     const tokens = (node, attr) => (node.getAttribute(attr) || '').split(/\s+/).filter(Boolean);
     const targets = [...document.querySelectorAll('[data-operation-target],[aria-describedby]')];
     const rows = [];
+    const spotlights = [...document.querySelectorAll('dialog.operation-spotlight[data-operation-spotlight][open]')];
+    const spotlightTargets = [...document.querySelectorAll('[data-operation-spotlight-target]')];
+    for (const dialog of spotlights) {
+      const id = dialog.dataset.operationSpotlight;
+      const row = { kind: 'spotlight', id, visible: visible(dialog), problems: [] };
+      const tip = document.getElementById(id);
+      if (!tip?.matches(operation)) row.problems.push('spotlight must link to an operation tip');
+      if (visible(tip)) row.problems.push('lightweight tip is visible under spotlight');
+      if (!row.visible || !dialog.matches(':modal')) row.problems.push('spotlight must be visible and modal');
+      if (spotlights.filter(node => node.dataset.operationSpotlight === id).length !== 1) {
+        row.problems.push('expected one open spotlight per tip');
+      }
+      const linkedTargets = spotlightTargets.filter(target => target.dataset.operationSpotlightTarget === id);
+      const apertures = [...dialog.querySelectorAll('.operation-spotlight__aperture')];
+      const target = linkedTargets[0];
+      const aperture = apertures[0];
+      if (linkedTargets.length !== 1 || !visible(target) || dialog.contains(target)) {
+        row.problems.push('expected one separate visible spotlight target');
+      } else if (apertures.length !== 1 || !visible(aperture)) {
+        row.problems.push('expected one visible spotlight aperture');
+      } else {
+        const control = target.getBoundingClientRect();
+        const hole = aperture.getBoundingClientRect();
+        const left = Math.max(0, control.left);
+        const top = Math.max(0, control.top);
+        const right = Math.min(document.documentElement.clientWidth, control.right);
+        const bottom = Math.min(document.documentElement.clientHeight, control.bottom);
+        // A one CSS pixel allowance covers rounding after responsive scaling.
+        if (right <= left || bottom <= top || hole.left > left + 1 || hole.top > top + 1 ||
+            hole.right < right - 1 || hole.bottom < bottom - 1 ||
+            Math.abs(hole.left + hole.right - left - right) > 2 ||
+            Math.abs(hole.top + hole.bottom - top - bottom) > 2 ||
+            (hole.width >= innerWidth && hole.height >= innerHeight)) {
+          row.problems.push('spotlight aperture does not isolate its target rectangle');
+        }
+        if (getComputedStyle(aperture).boxShadow === 'none') row.problems.push('spotlight mask is missing');
+        row.target = target.id || target.tagName.toLowerCase();
+        row.apertureBounds = hole.toJSON();
+        row.targetBounds = control.toJSON();
+      }
+      rows.push(row);
+    }
+    for (const target of spotlightTargets) {
+      const id = target.dataset.operationSpotlightTarget;
+      if (!spotlights.some(dialog => dialog.dataset.operationSpotlight === id)) {
+        rows.push({ kind: 'spotlight', id, visible: false, problems: ['orphaned spotlight target marker'] });
+      }
+    }
     for (const tip of document.querySelectorAll(info + ',' + operation)) {
       const kind = tip.dataset.tooltip;
       const row = { kind, id: tip.id, visible: visible(tip), problems: [] };
@@ -78,6 +126,14 @@ async function inspectTooltips(page) {
   });
   const info = page.locator('.experiment-info-tooltip[data-tooltip="info"]:visible');
   const dialogs = page.getByRole('dialog', { name: /\S/ });
+  const spotlightDialogs = page.locator('dialog.operation-spotlight[data-operation-spotlight][open]');
+  for (const [index, row] of rows.filter(row => row.kind === 'spotlight' && row.visible).entries()) {
+    const dialog = spotlightDialogs.filter({ visible: true }).nth(index);
+    if (await dialog.and(dialogs).count() !== 1) row.problems.push('spotlight dialog has no accessible name');
+    if (await dialog.getByRole('button', { name: /[\p{L}\p{N}]/u }).count() !== 1) {
+      row.problems.push('expected one named spotlight confirmation button');
+    }
+  }
   for (const [index, row] of rows.filter(row => row.kind === 'info' && row.visible).entries()) {
     const tip = info.nth(index);
     if (await tip.and(dialogs).count() !== 1) row.problems.push('info dialog has no accessible name');
@@ -88,6 +144,13 @@ async function inspectTooltips(page) {
 }
 
 module.exports = { inspectTooltips };
+async function acknowledgeSpotlight(page) {
+  const dialog = page.locator('dialog.operation-spotlight[data-operation-spotlight][open]');
+  if (await dialog.count() === 0) return;
+  await dialog.getByRole('button', { name: /[\p{L}\p{N}]/u }).click();
+  await dialog.waitFor({ state: 'hidden' });
+}
+module.exports.acknowledgeSpotlight = acknowledgeSpotlight;
 async function checkTooltipFlow(page, experiment, collect) {
   const operation = page.locator('.experiment-operation-tip[data-tooltip="operation"]:visible');
   const info = page.locator('.experiment-info-tooltip[data-tooltip="info"]:visible');

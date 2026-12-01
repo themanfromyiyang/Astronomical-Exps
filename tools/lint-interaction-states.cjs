@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { checkRecovery, inspectPageRules } = require('./lint-page-rules.cjs');
+const { inspectTooltips, acknowledgeSpotlight } = require('./lint-brand-tooltip.cjs');
 const boxDimensions = ['x', 'y', 'width', 'height'];
 
 function coordinate(box, dimension) {
@@ -268,6 +269,7 @@ async function inspectScenario(prepare, page, experiment, viewport, tolerance, r
   const stateBaselines = new Map();
   async function confirm(state, wait, phase = state) {
     await wait();
+    await inspectAndAcknowledgeSpotlight(page, phase, record);
     const boxes = await measure(scenario.anchors);
     run.phases.push({ phase, state, boxes });
     baseline ??= boxes;
@@ -311,8 +313,17 @@ async function inspectScenario(prepare, page, experiment, viewport, tolerance, r
   }
 }
 
+async function inspectAndAcknowledgeSpotlight(page, state, record) {
+  if (!await page.locator('dialog.operation-spotlight[open]').count()) return;
+  for (const row of await inspectTooltips(page)) {
+    if (row.kind === 'spotlight') record({ rule: 'brand-tooltip', state, ...row });
+  }
+  await acknowledgeSpotlight(page);
+}
+
 async function inspectInteraction(page, experiment, viewport, tolerance, report, ruleChecks = []) {
   const record = check => ruleChecks.push({ experiment, viewport, ...check });
+  await inspectAndAcknowledgeSpotlight(page, '入口', record);
   await inspectScenario(scenarios[experiment], page, experiment, viewport, tolerance, report, record);
   for (const prepare of [].concat(additionalScenarios[experiment] ?? [])) {
     await inspectScenario(prepare, page, experiment, viewport, tolerance, report, record);
