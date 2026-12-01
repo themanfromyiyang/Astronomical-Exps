@@ -5,10 +5,11 @@ import {STRUCTURE_PARTS} from './cz7.js?v=part-labels-20261117';
 export function createAssembly3D({adapter,assembled,onChange,onFeedback,onInspect}){
  const abort=new AbortController(),opts={signal:abort.signal};let selected=null,drag=null,destroyed=false;
  const entries=STRUCTURE_NODES.map((name,index)=>{
-  const internal=index>=MODULES.length;
-  return {name,internal,members:internal?adapter.assemblyParts.members(name):[name]};
+  const hasLooseCopy=index>=MODULES.length;
+  const internal=hasLooseCopy||name==='Payload';
+  return {name,internal,hasLooseCopy,members:hasLooseCopy?adapter.assemblyParts.members(name):[name]};
  });
- const shellsComplete=()=>MODULES.every((_,i)=>assembled.has(i));
+ const shellsComplete=()=>entries.every(({internal},i)=>internal||assembled.has(i));
  const blocked=i=>entries[i].internal&&!assembled.has(i)&&!shellsComplete();
  // Installed internals stay at their sockets while the corresponding shell is loose.
  const restoreInternals=adapter.assemblyParts.mountIndependentSockets();
@@ -28,16 +29,14 @@ export function createAssembly3D({adapter,assembled,onChange,onFeedback,onInspec
  const observer=new ResizeObserver(positionSlot);
  observer.observe(adapter.host);
  const setInstalled=(i,value)=>{
-  const {name,internal}=entries[i];
+  const {name,hasLooseCopy}=entries[i];
   if(value)assembled.add(i);else assembled.delete(i);
-  if(internal)adapter.assemblyParts.setInstalled(name,value);
-  else{
-   adapter.setModule(name,value);
-   adapter.setAssemblyShells(shellsComplete());
-  }
+  if(hasLooseCopy)adapter.assemblyParts.setInstalled(name,value);
+  else adapter.setModule(name,value);
  };
  const refresh=()=>{
   if(destroyed)return;
+  adapter.setAssemblyShells(selected!==null&&entries[selected].internal);
   slot.hidden=selected===null||blocked(selected);
   if(!slot.hidden){
    const installed=assembled.has(selected);
@@ -70,10 +69,9 @@ export function createAssembly3D({adapter,assembled,onChange,onFeedback,onInspec
   if(d.el.hasPointerCapture(d.id))d.el.releasePointerCapture(d.id);
   selected=null;adapter.clearSelection();refresh();
  };
- entries.forEach(({name,internal},i)=>{
-  if(internal)adapter.assemblyParts.setInstalled(name,assembled.has(i));else adapter.setModule(name,assembled.has(i));
+ entries.forEach(({name,hasLooseCopy},i)=>{
+  if(hasLooseCopy)adapter.assemblyParts.setInstalled(name,assembled.has(i));else adapter.setModule(name,assembled.has(i));
  });
- adapter.setAssemblyShells(shellsComplete());
  slot.onclick=e=>{e.stopPropagation();if(selected===null)return;if(assembled.has(selected))retract(selected);else install(selected);};
  adapter.onAssemblyInspect=inspect;adapter.onAssemblyClear=clear;
  const canvas=adapter.renderer.domElement,surface=adapter.host;

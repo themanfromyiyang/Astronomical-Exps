@@ -10,7 +10,7 @@ async function verify() {
   const offlineUrl = process.env.ROCKET_ASSEMBLY_OFFLINE_URL;
   if(offlineUrl)await page.context().setOffline(true);
   await page.goto(offlineUrl || (process.env.TEST_ORIGIN || 'http://127.0.0.1:5674')+'/experiments/rocket-launch/');
-  await page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').click();
+  await page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').press('Enter');
   await page.getByRole('button',{name:'结构与组装'}).click();
   const recognize = page.locator('#steps').getByRole('button',{name:'认识与组装火箭',exact:true});
   await recognize.click();
@@ -76,20 +76,39 @@ async function verify() {
    assert.equal(await page.getByRole('button',{name:'在原位安装一级液氧贮箱'}).count(),0);
    assert.deepEqual(await state('Stage1LOXTank'),[[false,true]]);
   };
+  await part('Payload').click();
+  assert.match(await page.locator('#feedback').innerText(),/先装齐外部模块/);
+  assert.equal(await page.getByRole('button',{name:'在原位安装有效载荷',exact:true}).count(),0);
+  assert.deepEqual(await shells(),Array(6).fill([false,true]));
   await part('Stage1LOXTank').click();
   await blocked();
   await page.mouse.click(10,10);
   await progress(0);
-  for (const [node,name] of [['Fairing','有效载荷整流罩'],['Stage1','一级芯级箭体'],['Stage2','二级芯级箭体'],['Boosters','助推器']]) {
+  for (const [node,name] of [['Fairing','有效载荷整流罩'],['Stage1','一级芯级箭体'],['Stage2','二级芯级箭体']]) {
    await install(node,name);
    assert.deepEqual(await shells(),Array(6).fill([true,false]));
   }
   await dragTank();
   await blocked();
+  await progress(3);
+  await install('Boosters','助推器');
   await progress(4);
+  assert.deepEqual(await shells(),Array(6).fill([true,false]));
+  await part('Payload').click();
+  assert.deepEqual(await shells(),Array(6).fill([false,true]),'shells become transparent before payload installation');
+  assert.equal(await page.locator('.assembly-install-target.internal[data-install-target="Payload"]').isVisible(),true);
+  if(process.env.ROCKET_PAYLOAD_SCREENSHOT)await page.screenshot({path:process.env.ROCKET_PAYLOAD_SCREENSHOT,animations:'disabled'});
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await shells(),Array(6).fill([true,false]));
   await install('Payload','有效载荷');
   await progress(5);
+  assert.deepEqual(await shells(),Array(6).fill([true,false]));
+  await part('Payload').click();
   assert.deepEqual(await shells(),Array(6).fill([false,true]));
+  await page.getByRole('button',{name:'退回有效载荷',exact:true}).click();
+  await progress(4);
+  assert.deepEqual(await shells(),Array(6).fill([true,false]));
+  await install('Payload','有效载荷');
   await install('Stage1LOXTank','一级液氧贮箱');
   const tankPosition=()=>page.evaluate(()=>RocketChapter3.adapter.target('Stage1LOXTank'));
   const position=await tankPosition();
@@ -136,10 +155,7 @@ async function verify() {
    await page.keyboard.press('Escape');
   }
   await page.setViewportSize({width:1920,height:1080});
-  assert(await page.evaluate(() => {
-   const a = RocketChapter3.adapter;
-   return a.scanMeshes.get('Stage1Shell').visible&&a.scanMeshes.get('Booster01Shell').visible;
-  }));
+  assert.deepEqual(await shells(),Array(6).fill([true,false]));
   const measureGaps = () => page.evaluate(() => {
    const a = RocketChapter3.adapter, host = a.host.getBoundingClientRect(), scale = host.width/a.host.clientWidth;
    const modules = Object.keys(a.manifest.modules), bounds = modules.map(n => a.screenBounds(n));
@@ -164,20 +180,22 @@ async function verify() {
    await install(node,name);
   }
   await progress(10);
-  const success=page.getByRole('dialog',{name:'组装成功'});
+  const success=page.getByRole('dialog',{name:'火箭组装完成'});
   assert.equal(await success.count(),0);
   await install('Stage2Engine01','二级发动机组');
   assert.equal(await page.evaluate(() => RocketChapter3.assembled.length),11);
-  assert.equal(await page.locator('#prompt').innerText(),'组装成功 · 11 / 11');
+  assert.equal(await page.locator('#prompt').innerText(),'组装完成 · 11 / 11');
   assert.deepEqual(await page.evaluate(() => [RocketChapter3.step,RocketChapter3.playing]),[7,false]);
   assert.deepEqual(await state('Stage2Engine01'),Array(4).fill([true,false]));
   if(process.env.ROCKET_SUCCESS_SCREENSHOT)await success.screenshot({path:process.env.ROCKET_SUCCESS_SCREENSHOT,animations:'disabled'});
-  await success.getByRole('button',{name:'留在组装页'}).click();
+  await success.getByRole('button',{name:'完成',exact:true}).click();
   await success.waitFor({state:'hidden'});
   await act('Stage2Engine01','退回','二级发动机组');
   await progress(10);
   await install('Stage2Engine01','二级发动机组');
-  await success.getByRole('button',{name:'查看完整火箭'}).click();
+  await success.getByRole('button',{name:'完成',exact:true}).click();
+  await success.waitFor({state:'hidden'});
+  await recognizeTab.click();
   await page.waitForFunction(()=>RocketChapter3.step===6);
   await assembleTab.click();
   await page.waitForFunction(()=>RocketChapter3.step===7);

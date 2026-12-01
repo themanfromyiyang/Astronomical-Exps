@@ -12,7 +12,7 @@ import {ascentOffset,smooth} from './flight-presentation.js';
 import {RocketFlightSky} from './components/rocket-flight-sky/index.js?v=fixed-nebula-20261124';
 import { PARTS, loadRocketAssets, drawRocket, STRUCTURE_PARTS } from './cz7.js?v=tip-pointer';
 import {Rocket3D, MODULES, STRUCTURE_NODES} from './rocket-3d.js?v=ascent-background';
-import {createAssembly3D} from './assembly-3d.js?v=assembly-original-position';
+import {createAssembly3D} from './assembly-3d.js?v=payload-inside-shell';
 import {SeparationLesson} from './separation-state.js';
 import {AutoStagingComparison,sampleStaging,STAGING_PLANS} from './staging-model.js';
 import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=readable-axis';
