@@ -108,6 +108,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  opacity: .62;
   box-shadow:
     0 0 calc(22 * var(--spotlight-unit)) calc(6 * var(--spotlight-unit)) color-mix(in srgb, var(--spotlight-color) 55%, transparent),
     inset 0 0 calc(12 * var(--spotlight-unit)) calc(2 * var(--spotlight-unit)) color-mix(in srgb, var(--spotlight-color) 24%, transparent);
@@ -202,4 +203,34 @@
 
 .operation-spotlight__card .experiment-operation-tip__icon path + path {
   fill: color-mix(in srgb, currentColor 72%, var(--spotlight-color));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .operation-spotlight[open] .operation-spotlight__card {
+    animation: operation-spotlight-float 1.3s ease-in-out infinite alternate;
+  }
+
+  .operation-spotlight[open] .operation-spotlight__card[data-pointer-held] {
+    animation-play-state: paused;
+  }
+
+  @media (any-hover: hover) {
+    .operation-spotlight[open] .operation-spotlight__card:hover {
+      animation-play-state: paused;
+    }
+  }
+
+  .operation-spotlight[open] .operation-spotlight__aperture::after {
+    animation: operation-spotlight-breathe 1.3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes operation-spotlight-float {
+  from { translate: 0 0; }
+  to { translate: 0 calc(-6 * var(--spotlight-unit)); }
+}
+
+@keyframes operation-spotlight-breathe {
+  from { opacity: .50; }
+  to { opacity: .78; }
 }

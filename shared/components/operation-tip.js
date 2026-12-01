@@ -134,6 +134,15 @@
       this.card.prepend(this.symbol.cloneNode(true));
       this.dialogTitle = dialog.querySelector('.operation-spotlight__title');
       const confirm = dialog.querySelector('button');
+      const card = this.card;
+      card.addEventListener('pointerdown', event => {
+        if (event.isPrimary && event.button === 0) card.dataset.pointerHeld = '';
+      });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        dialog.addEventListener(type, event => {
+          if (event.isPrimary) delete card.dataset.pointerHeld;
+        });
+      }
       dialog.addEventListener('cancel', event => event.preventDefault());
       dialog.addEventListener('pointerdown', event => {
         if (!confirm.contains(event.target)) event.preventDefault();
@@ -210,6 +219,7 @@
     closeSpotlight() {
       if (!this.dialog?.open) return;
       delete this.target.dataset.operationSpotlightTarget;
+      delete this.card.dataset.pointerHeld;
       this.dialog.close();
     }
 
