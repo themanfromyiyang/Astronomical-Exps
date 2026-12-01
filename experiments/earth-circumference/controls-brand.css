@@ -84,6 +84,7 @@ body .stage .meridian-selection {
 body .meridian-selection > .meridian-grain,
 body .view-mode-tabs > .meridian-grain { display: none; }
 body .meridian-stepper-field { border-radius: 999px; }
+.meridian-stepper[data-operation-target] { border-radius: 999px; }
 
 body .view-mode-tabs {
   border-radius: 999px;

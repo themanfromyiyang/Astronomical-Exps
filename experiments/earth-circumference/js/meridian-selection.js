@@ -3,7 +3,6 @@ import { GLOBE_CENTER } from './globe-core.js';
 // Direct input and touch buttons share the same longitude preview.
 export function mountMeridianSelection(scene){
  const control=document.createElement('section');control.className='meridian-selection';
- const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:control,icon:'select',className:'earth-pick-hint'});
  // Adapt the 11458 svg-grain-demo dual-step specimen to the experiment's existing scene state.
  control.innerHTML=`
   <svg class="meridian-grain-defs" aria-hidden="true" focusable="false">
@@ -28,6 +27,8 @@ export function mountMeridianSelection(scene){
    </button>
   </div>
   <p id="longitude-error" role="status" hidden></p>`;
+ const stepper=control.querySelector('.meridian-stepper');
+ const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:stepper,icon:'select',className:'earth-pick-hint'});
  const viewTabs=scene.stage.querySelector('.view-mode-tabs');
  const surfaces=[control,...control.querySelectorAll('button,.meridian-stepper-field')];
  if(viewTabs)surfaces.push(viewTabs,...viewTabs.querySelectorAll('.view-mode-tab'));
@@ -89,7 +90,7 @@ export function mountMeridianSelection(scene){
    input.select();
   }
   if(scene.meridianAligning||scene.measuring||scene.stage.dataset.viewMode==='orbit'||scene.stage.classList.contains('has-selection'))hint.hide();
-  else if(scene.pickingMeridian)hint.show('选择经度，确认经线',control);
+  else if(scene.pickingMeridian)hint.show('选择经度，确认经线');
   else hint.show('点按经线选择观测点',scene.canvas);
   scene.canvas.setAttribute('aria-label',scene.pickingMeridian?'点按地球预选经线，随后确认':'点按所选经线选择观测点');
  }
