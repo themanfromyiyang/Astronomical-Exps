@@ -94,6 +94,36 @@
   transform: none;
 }
 
+
+/* ---- Restart: bottom-right secondary slot ---- */
+#restart-course {
+  position: absolute;
+  right: calc(48 * var(--type-unit));
+  bottom: calc(48 * var(--type-unit));
+  z-index: 7;
+  block-size: calc(64 * var(--type-unit));
+  min-inline-size: calc(176 * var(--type-unit));
+  padding-inline: calc(24 * var(--type-unit));
+  border: calc(2 * var(--type-unit)) solid color-mix(in srgb, var(--brand-60) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-surface) 72%, transparent);
+  color: var(--brand-on);
+  font: 400 calc(24 * var(--type-unit)) / 1.2 var(--font-ui, system-ui, sans-serif);
+  cursor: pointer;
+}
+.observatory[data-stage="mirrors"] #restart-course {
+  right: calc(48 * var(--type-unit) + 224 * var(--type-unit) + 16 * var(--type-unit));
+}
+#restart-course:where(:hover, :focus-visible) {
+  border-color: var(--brand-60);
+  background: var(--brand-surface);
+}
+
+/* ---- Five-lens install guide: group aperture ---- */
+.operation-spotlight:has(.newton-install-gesture) .operation-spotlight__aperture {
+  border-radius: calc(24 * var(--spotlight-unit));
+}
+
 /* ---- Stage progress rail (left menu) ---- */
 .observatory .progress-rail {
   border-color: var(--course-border);
