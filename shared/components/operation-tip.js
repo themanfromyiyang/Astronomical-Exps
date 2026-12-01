@@ -7,6 +7,9 @@
     ready: ['M2 12l3-3 4 4 9-9 3 3L9 19z', 'M18 14h4v3h-4z'],
   };
   let nextId = 0;
+  const acknowledgedTargets = new WeakSet();
+  const acknowledgedKeys = new Set();
+  const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
 
   function updateToken(element, attribute, id, add) {
     const tokens = new Set((element.getAttribute(attribute) || '').split(/\s+/).filter(Boolean));
@@ -17,10 +20,12 @@
   }
 
   class OperationTip {
-    constructor(root = document.body, { target, icon = 'adjust', className = '' } = {}) {
+    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false } = {}) {
       if (!Object.hasOwn(icons, icon)) throw new TypeError('Unknown operation icon ' + icon);
       this.root = root;
       this.defaultTarget = target;
+      this.spotlight = spotlight;
+      this.visible = false;
       this.node = document.createElement('div');
       this.node.id = 'operation-tip-' + ++nextId;
       this.node.className = ['experiment-operation-tip', className].filter(Boolean).join(' ');
@@ -39,6 +44,7 @@
         path.setAttribute('d', geometry);
         symbol.append(path);
       }
+      this.symbol = symbol;
       this.message = document.createElement('span');
       this.message.className = 'experiment-operation-tip__message';
       this.node.append(symbol, this.message);
@@ -60,21 +66,20 @@
       if (changed) {
         this.hide();
         this.target = target;
-        updateToken(target, 'aria-describedby', this.node.id, true);
-        updateToken(target, 'data-operation-target', this.node.id, true);
+        this.trackPassive(true);
         this.observer.observe(this.root);
         this.observer.observe(target);
         this.targetObserver.observe(target, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
         window.addEventListener('resize', this.reposition);
         window.addEventListener('scroll', this.reposition, true);
+        if (this.spotlight) document.addEventListener('close', this.reposition, true);
       }
       if (textChanged) this.message.textContent = text;
-      this.node.hidden = false;
-      if (changed || textChanged) this.position();
+      if (changed || textChanged || !this.visible) this.position();
     }
 
     position() {
-      if (!this.target) return;
+      if (!this.target || this.suppressed) return;
       const target = this.target.getBoundingClientRect();
       const root = this.root.getBoundingClientRect();
       if (!target.width || !target.height || !root.width || !root.height ||
@@ -82,12 +87,14 @@
         this.hide();
         return;
       }
+      if (this.showSpotlight(target)) return;
+      this.node.hidden = false;
+      this.visible = true;
       const scaleX = root.width / (this.root.offsetWidth || root.width);
       const scaleY = root.height / (this.root.offsetHeight || root.height);
       const { width, height } = this.node.getBoundingClientRect();
       const gap = 12 * scaleY;
       const edge = 8;
-      const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
       const center = (target.left + target.right) / 2;
       const left = clamp(center - width / 2, root.left + edge, root.right - width - edge);
       const above = target.top - height - gap >= root.top + edge ||
@@ -100,21 +107,118 @@
       this.node.style.setProperty('--operation-pointer-x', clamp((center - left) / scaleX, 16, width / scaleX - 16) + 'px');
     }
 
+    trackPassive(add) {
+      updateToken(this.target, 'aria-describedby', this.node.id, add);
+      updateToken(this.target, 'data-operation-target', this.node.id, add);
+    }
+
+    createSpotlight() {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'operation-spotlight';
+      dialog.dataset.operationSpotlight = this.node.id;
+      dialog.setAttribute('aria-labelledby', this.node.id + '-spotlight-title');
+      dialog.innerHTML = `
+        <div class="operation-spotlight__aperture" aria-hidden="true"></div>
+        <div class="operation-spotlight__card">
+          <span class="operation-spotlight__title" id="${this.node.id}-spotlight-title"></span>
+          <button type="button" class="operation-spotlight__confirm" autofocus>????</button>
+        </div>
+      `;
+      this.aperture = dialog.querySelector('.operation-spotlight__aperture');
+      this.card = dialog.querySelector('.operation-spotlight__card');
+      this.card.prepend(this.symbol.cloneNode(true));
+      this.dialogTitle = dialog.querySelector('.operation-spotlight__title');
+      dialog.addEventListener('cancel', event => event.preventDefault());
+      dialog.querySelector('button').addEventListener('click', () => {
+        if (typeof this.spotlight === 'string') acknowledgedKeys.add(this.spotlight);
+        else acknowledgedTargets.add(this.target);
+
+        const control = this.target;
+        this.suppressed = true;
+        this.trackPassive(false);
+        this.closeSpotlight();
+        const focusable = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])';
+        const receiver = control.matches(focusable) ? control : control.querySelector(focusable);
+        receiver?.focus({ preventScroll: true });
+      });
+      this.root.append(dialog);
+      this.dialog = dialog;
+    }
+
+    showSpotlight(target) {
+      if (!this.spotlight) return false;
+      const width = document.documentElement.clientWidth;
+      const height = document.documentElement.clientHeight;
+      const left = clamp(target.left, 0, width);
+      const right = clamp(target.right, 0, width);
+      const top = clamp(target.top, 0, height);
+      const bottom = clamp(target.bottom, 0, height);
+      if (right <= left || bottom <= top) {
+        if (this.dialog?.open) {
+          this.closeSpotlight();
+          this.trackPassive(true);
+        }
+        return false;
+      }
+
+      if (!this.dialog?.open) {
+        const alreadySeen = typeof this.spotlight === 'string'
+          ? acknowledgedKeys.has(this.spotlight) : acknowledgedTargets.has(this.target);
+        if (alreadySeen || document.querySelector('dialog:modal')) return false;
+        if (!this.dialog) this.createSpotlight();
+        this.dialogTitle.textContent = this.message.textContent;
+        this.node.hidden = true;
+        this.trackPassive(false);
+        this.target.dataset.operationSpotlightTarget = this.node.id;
+        this.dialog.showModal();
+      }
+      this.dialogTitle.textContent = this.message.textContent;
+      const pad = 8;
+      this.aperture.style.left = left - pad + 'px';
+      this.aperture.style.top = top - pad + 'px';
+      this.aperture.style.width = right - left + 2 * pad + 'px';
+      this.aperture.style.height = bottom - top + 2 * pad + 'px';
+
+      const card = this.card.getBoundingClientRect();
+      const center = (left + right) / 2;
+      const inset = 12;
+      const gap = pad + 16;
+      const above = top - card.height - gap >= inset || top > height - bottom;
+      const cardLeft = clamp(center - card.width / 2, inset, width - card.width - inset);
+      const cardTop = clamp(above ? top - card.height - gap : bottom + gap, inset, height - card.height - inset);
+      this.card.dataset.tipSide = above ? 'above' : 'below';
+      this.card.style.left = cardLeft + 'px';
+      this.card.style.top = cardTop + 'px';
+      this.card.style.setProperty('--spotlight-pointer-x', clamp(center - cardLeft, 16, card.width - 16) + 'px');
+      this.visible = true;
+      return true;
+    }
+
+    closeSpotlight() {
+      if (!this.dialog?.open) return;
+      delete this.target.dataset.operationSpotlightTarget;
+      this.dialog.close();
+    }
+
     hide() {
       this.node.hidden = true;
+      this.visible = false;
+      this.suppressed = false;
       if (!this.target) return;
-      updateToken(this.target, 'aria-describedby', this.node.id, false);
-      updateToken(this.target, 'data-operation-target', this.node.id, false);
+      this.closeSpotlight();
+      this.trackPassive(false);
       this.target = null;
       this.observer.disconnect();
       this.targetObserver.disconnect();
       window.removeEventListener('resize', this.reposition);
       window.removeEventListener('scroll', this.reposition, true);
+      if (this.spotlight) document.removeEventListener('close', this.reposition, true);
     }
 
     destroy() {
       this.hide();
       this.node.remove();
+      this.dialog?.remove();
       this.destroyed = true;
     }
   }
