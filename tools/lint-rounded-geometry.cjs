@@ -41,8 +41,11 @@ const inspectRoundedGeometry = page => page.evaluate(() => {
     const rect = element.getBoundingClientRect();
     const bounds = [rect.x, rect.y, rect.width, rect.height].map(value => value.toFixed(1)).join(', ');
     const name = describe(element) + suffix + ' [' + bounds + ']';
+    // Lens placement targets intentionally trace an ellipse. They still cannot be scaled unevenly.
+    const opticalEllipse = !suffix && element.dataset.roundedShape === 'optical-ellipse'
+      && element.querySelector(':scope > svg ellipse');
     for (const [index, [x, y]] of radii.entries()) {
-      if (x > 0 && y > 0 && Math.abs(x - y) * factor > 1.5) {
+      if (!opticalEllipse && x > 0 && y > 0 && Math.abs(x - y) * factor > 1.5) {
         problems.push(name + ' ' + corners[index] + ' has unequal corner radii');
       }
     }
