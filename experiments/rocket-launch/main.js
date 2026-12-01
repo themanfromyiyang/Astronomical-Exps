@@ -201,8 +201,7 @@ function mountBalloonControls(){
   span.setAttribute('aria-hidden','true');
   pump.append(span);
  }
- balloonTip=new ExperimentUI.OperationTip(app,{target:pump,icon:'drag',className:'balloon-operation-tip'});
- balloonTip.show('按住打气，松开发射');
+ balloonTip=new ExperimentUI.OperationTip(app,{target:pump,icon:'drag',spotlight:'rocket-balloon-pump',className:'balloon-operation-tip'});
  const addReading=(id,label,initial,unit)=>{
   const group=document.createElement('div'),caption=document.createElement('span'),output=document.createElement('output');
   const value=document.createElement('span'),suffix=document.createElement('span');
@@ -245,6 +244,7 @@ function mountBalloonControls(){
  const observer=new ResizeObserver(placePump);
  observer.observe(parts);
  placePump();
+ balloonTip.show('按住打气，松开发射');
  disposeAssembly=()=>{observer.disconnect();balloonTip.destroy();balloonTip=null;reset.remove();app.removeAttribute('data-balloon-moving');};
 }
 
@@ -354,7 +354,7 @@ function mountDirectionIntro(){
  },$('#page-actions'));
  action.id='direction-show-demo';
  action.className='primary';
- const tip=new ExperimentUI.OperationTip(app,{target:action,icon:'ready',className:'direction-orbit-tip'});
+ const tip=new ExperimentUI.OperationTip(app,{target:action,icon:'ready',spotlight:'rocket-direction-demo',className:'direction-orbit-tip'});
  tip.show('查看卫星入轨演示');
  mountOrbitScene(layer,controller.signal).then(scene=>{
   if(!controller.signal.aborted&&app.hasAttribute('data-direction-intro'))orbitIntroScene=scene;

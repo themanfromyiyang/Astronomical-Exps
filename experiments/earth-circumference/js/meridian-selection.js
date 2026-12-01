@@ -28,7 +28,7 @@ export function mountMeridianSelection(scene){
   </div>
   <p id="longitude-error" role="status" hidden></p>`;
  const stepper=control.querySelector('.meridian-stepper');
- const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:stepper,icon:'select',className:'earth-pick-hint'});
+ const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:stepper,icon:'select',spotlight:true,className:'earth-pick-hint'});
  const viewTabs=scene.stage.querySelector('.view-mode-tabs');
  const surfaces=[control,...control.querySelectorAll('button,.meridian-stepper-field')];
  if(viewTabs)surfaces.push(viewTabs,...viewTabs.querySelectorAll('.view-mode-tab'));

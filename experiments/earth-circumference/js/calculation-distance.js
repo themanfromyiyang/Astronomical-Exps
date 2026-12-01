@@ -4,7 +4,7 @@ export function mountCalculationDistance(scene, host, { onStart, onDone }) {
   const path=host.querySelector('path');
   const selected=scene.stage.querySelector('.geo-selected');
   const reference=scene.stage.querySelector('.geo-subsolar');
-  const tip=new window.ExperimentUI.OperationTip(scene.stage,{target:selected,icon:'select',className:'calculation-distance-tip'});
+  const tip=new window.ExperimentUI.OperationTip(scene.stage,{target:selected,icon:'select',spotlight:true,className:'calculation-distance-tip'});
   const shade=document.createElement('div');
   shade.className='distance-focus-shade';shade.setAttribute('aria-hidden','true');
   scene.stage.append(shade);

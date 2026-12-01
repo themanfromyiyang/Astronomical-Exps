@@ -271,8 +271,8 @@
     }
   }
   const tipStage=$('top').closest('main');
-  const lightTip=new ExperimentUI.OperationTip(tipStage,{target:$('lightPanel').querySelector('.lunar-stepped-slider'),icon:'adjust',className:'lunar-light-tip lunar-light-prompt'});
-  const rimTip=new ExperimentUI.OperationTip(tipStage,{target:$('rimPanel').querySelector('.lunar-stepped-slider'),icon:'adjust',className:'lunar-light-tip'});
+  const lightTip=new ExperimentUI.OperationTip(tipStage,{target:$('lightPanel').querySelector('.lunar-stepped-slider'),icon:'adjust',spotlight:true,className:'lunar-light-tip lunar-light-prompt'});
+  const rimTip=new ExperimentUI.OperationTip(tipStage,{target:$('rimPanel').querySelector('.lunar-stepped-slider'),icon:'adjust',spotlight:true,className:'lunar-light-tip'});
   const readyTip=new ExperimentUI.OperationTip(tipStage,{target:$('confirmLight'),icon:'ready',className:'lunar-ready-tip'});
   function bindSteppedSlider(panelId,inputId,outputId,unit=''){
     const input=$(inputId),output=$(outputId),bar=input.closest('label');

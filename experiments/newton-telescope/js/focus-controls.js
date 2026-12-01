@@ -6,7 +6,7 @@
  root.innerHTML='<button class="newton-focus-dot" type="button" aria-label="拖动焦点调节焦距"><span aria-hidden="true">↔</span></button><div class="newton-focus-tip"><button type="button" data-focus-direction="-1" aria-label="焦点向左移动150毫米">‹</button><output aria-live="off"><strong class="newton-focus-name"></strong><span class="newton-focus-value"></span></output><button type="button" data-focus-direction="1" aria-label="焦点向右移动150毫米">›</button></div>';
  const dot=root.querySelector('.newton-focus-dot'),tip=root.querySelector('.newton-focus-tip'),output=root.querySelector('output');let drag=null,moveFrame=0,pendingX=null,motion=null,motionFrame=0;
  const stage=view.closest('.observatory');
- const dragTip=new ExperimentUI.OperationTip(stage,{target:dot,icon:'drag',className:'focus-operation-tip'});
+ const dragTip=new ExperimentUI.OperationTip(stage,{target:dot,icon:'drag',spotlight:true,className:'focus-operation-tip'});
  const lensActive=s=>stage.dataset.trayPage==='lenses'&&Boolean(s.lens);
  function config(s=N.course.get()){const lens=lensActive(s);return{lens,key:lens?'lens:'+s.lens:'mirror:'+s.mirror,range:lens?N.lensOptics.focalRange:{...N.mirrorParts.limits(s.mirror),step:1},value:lens?Math.abs(N.lensOptics.focalLength(s)):s.mirrorFocal};}
  function set(value,c=config()){if(c.lens){const shape=N.lensOptics.shapeFromFocal(N.course.get().lens,value);N.course.get().lens==='concave'?N.course.setConcaveShape(shape):N.course.setConvexShape(shape);}else N.course.setMirrorFocal(value);}
@@ -45,14 +45,19 @@
  dot.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();nudge(e.key==='ArrowLeft'?-1:1);}});
  for(const button of tip.querySelectorAll('button'))button.onclick=()=>nudge(Number(button.dataset.focusDirection));
  const off=N.course.subscribe(s=>{const visible=s.stage==='mirrors'&&(lensActive(s)||s.mirrorMounted&&s.mirror!=='plane');root.hidden=!visible;root.inert=!visible;if(!visible)dragTip.hide();if(motion&&!motion.applying&&(s.stage!=='mirrors'||config(s).key!==motion.c.key||N.course.resetVersion!==motion.reset||Math.abs(config(s).value-motion.value)>1e-6))stopMotion();if(drag&&(s.stage!=='mirrors'||config(s).key!==drag.c.key||N.course.resetVersion!==drag.reset)){cancelAnimationFrame(moveFrame);moveFrame=0;pendingX=null;const id=drag.id;drag=null;delete root.dataset.dragging;if(dot.hasPointerCapture(id))dot.releasePointerCapture(id);}const c=config(s),virtual=c.lens?s.lens==='concave':s.mirror==='convex';output.querySelector('.newton-focus-name').textContent=virtual?'虚焦点 F':'实焦点 F';output.querySelector('.newton-focus-value').textContent='焦距 '+Math.round(c.lens?N.lensOptics.focalLength(s):c.value)+' mm'+(c.lens?'（示意）':'');dot.setAttribute('aria-label',output.textContent+'，左右拖动调节');});
+ function syncDragTip(){
+  if(dot.hidden||root.hidden||stage.inert||N.stageObjective?.pending||N.mirrorDragVisual?.active)dragTip.hide();
+  else {dragTip.show('左右拖动调节焦距');dragTip.reposition();}
+ }
+ const progress=stage.querySelector('#course-progress');
+ progress.addEventListener('newton-objective-stored',syncDragTip);
  // Keep the controls in the clear upper band; the draggable dot still marks F.
  N.focusControls={place(x,y,w,h){
   dot.hidden=x<0||x>w||y<0||y>h;
-  if(dot.hidden||root.hidden)dragTip.hide();
-  else {dragTip.show('左右拖动调节焦距');dragTip.reposition();}
+  syncDragTip();
   tip.style.setProperty('--focus-tip-offset',w*.5-x+'px');
   tip.style.setProperty('--focus-tip-top',64-y+'px');
  }};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion();});
- N.course.refresh();window.addEventListener('pagehide',()=>{dragTip.destroy();off();stopMotion();cancelAnimationFrame(moveFrame);pendingX=null;drag=null;});
+ N.course.refresh();window.addEventListener('pagehide',()=>{progress.removeEventListener('newton-objective-stored',syncDragTip);dragTip.destroy();off();stopMotion();cancelAnimationFrame(moveFrame);pendingX=null;drag=null;});
 })(window.Newton);
