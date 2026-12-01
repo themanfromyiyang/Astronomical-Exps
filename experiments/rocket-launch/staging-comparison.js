@@ -1,7 +1,7 @@
 import {loadRocketSilhouette} from './rocket-silhouette.js';
 import {decorateReplayButton} from './replay-icon.js';
 import {STAGING_PLANS as PLANS,sampleStaging} from './staging-model.js';
-import {comparisonFlight,comparisonFrame,comparisonHeightY,COMPARISON_RANGE,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=fixed-ascent-scale';
+import {comparisonFlight,comparisonFrame,comparisonHeightY,comparisonRange,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=scrolling-window';
 import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js?v=staging-type';
 const AXIS_LEFT=94;
 const backdrop=new Image();
@@ -101,12 +101,12 @@ export function drawStagingComparison(c,lesson){
  const {canvas}=c;
  const referenceScale=1.2*Math.min(canvas.clientWidth/canvas.width,canvas.clientHeight/canvas.height);
  const font=(size,weight=400)=>`${weight} ${size/referenceScale}px "Alibaba PuHuiTi 3",sans-serif`;
- const range=COMPARISON_RANGE;
+ const range=comparisonRange(heights);
  const yAt=height=>comparisonHeightY(height,range);
  const launched=lesson.running||lesson.progress>0||lesson.complete;
  c.save();
  drawAltitudeGrid(c,{left:AXIS_LEFT,right:1438,top:COMPARISON_TOP,ground:COMPARISON_BOTTOM,
-  ...range,interval:15,yAt,axisFont:font(14,300),title:'相对高度（示意格）'});
+  ...range,interval:5,yAt,axisFont:font(14,300),title:'相对高度（示意格）'});
  if(lesson.complete){
   PLANS.forEach((plan,index)=>{
    const {x}=comparisonFrame(index);

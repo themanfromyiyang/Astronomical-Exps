@@ -3,8 +3,14 @@ export const COMPARISON_WIDTH=1500;
 export const COMPARISON_HEIGHT=800;
 export const COMPARISON_BOTTOM=733;
 export const COMPARISON_TOP=90;
-// Keep one vertical scale throughout playback so on-screen slope reflects relative ascent.
-export const COMPARISON_RANGE=Object.freeze({min:0,max:105});
+// Follow all three rockets in a shared 30-unit window, then frame the final comparison.
+export function comparisonRange(heights) {
+ const highest=Math.max(...heights), lowest=Math.min(...heights);
+ const min=Math.max(0,Math.min(highest-25,lowest-4));
+ const approach=Math.max(0,Math.min(1,(highest-90)/10));
+ const blend=approach*approach*(3-2*approach);
+ return {min:min+(80-min)*blend,max:min+30+(105-min-30)*blend};
+}
 export const COMPARISON_MODEL_RISE=120;
 
 export const comparisonHeightY=(height,{min,max})=>COMPARISON_BOTTOM-
