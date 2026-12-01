@@ -3,7 +3,7 @@
   let trailSerial = 0;
   class GestureHint {
     constructor() { this.node = null; this.frame = 0; }
-    show({ target, destination = null, mode = 'tap', iconId = 'grab' }) {
+    show({ target, destination = null, mode = 'tap', iconId = 'grab', root = document.body, showLabel = true }) {
       this.hide();
       const node = document.createElement('div');
       node.className = 'exp-gesture'; node.dataset.mode = mode; node.setAttribute('aria-hidden', 'true');
@@ -18,13 +18,14 @@
       } else if (icon) { const template = document.createElement('template'); template.innerHTML = icon.svg; node.querySelector('svg').replaceWith(template.content.firstElementChild); }
       node.dataset.icon = iconId;
       node.querySelector('.exp-gesture-label').textContent = mode === 'drag' ? '按住，移到目标位置' : '轻点一下';
-      this.node = node; document.body.append(node);
+      if (!showLabel) node.querySelector('.exp-gesture-label').remove();
+      this.node = node; root.append(node);
       if (mode === 'drag' && destination) {
         this.trail = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         this.trail.setAttribute('class', 'exp-drag-trail'); this.trail.setAttribute('aria-hidden', 'true');
         const gradientId = `exp-trail-tone-${++trailSerial}`;
         this.trail.innerHTML = `<defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--hint-trail-color,#c4e3f1)" stop-opacity="0"/><stop offset=".6" stop-color="var(--hint-trail-color,#c4e3f1)" stop-opacity=".55"/><stop offset="1" stop-color="var(--hint-trail-color,#c4e3f1)" stop-opacity=".8"/></linearGradient></defs><path class="trail-base"/><path class="trail-soft trail-reveal" pathLength="1" style="stroke:url(#${gradientId})"/><path class="trail-progress trail-reveal" pathLength="1" style="stroke:url(#${gradientId})"/><circle class="trail-start" r="2"/><circle class="trail-end" r="10"/>`;
-        document.body.append(this.trail);
+        root.append(this.trail);
       }
       let lastGeometry = '';
       const position = () => {

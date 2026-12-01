@@ -2,30 +2,57 @@
 (function(N){
  'use strict';
  const $=s=>document.querySelector(s),course=N.course;
+ const stage=$('.observatory'),tray=$('.mirror-selector');
  const progress=new NewtonStepper($('#course-progress'),{onRequest:id=>course.requestEnter(id,{manual:true})});
- const restart=document.createElement('button');restart.type='button';restart.id='restart-course';restart.className='course-restart';restart.textContent='重新开始实验';$('#course-progress').append(restart);
+ const restart=document.createElement('button');restart.type='button';restart.id='restart-course';restart.className='course-restart';restart.textContent='重新开始实验';stage.append(restart);
  restart.addEventListener('click',()=>{course.restart();});
  const disconnect=connectNewtonProgress({course,view:progress,manualNavigation:true});
- // Catalog paths are relative to the preview page; resolve them without copying artwork.
- const hand=ExperimentHints.handIcons.find(icon=>icon.id==='grab');
- const guide=new ExperimentHints.GestureHint(),nameBubble=new ExperimentHints.NameBubble();
+ const gesture=new ExperimentHints.GestureHint(),nameBubble=new ExperimentHints.NameBubble();
  let tipTarget=null;
  // Reflectors, lenses and the carriage share one public NameBubble instance.
- const bubble={show(options){this.hide();tipTarget=options.target;tipTarget.dataset.specimenTip='true';nameBubble.show(options);},hide(target){if(target&&target!==tipTarget)return;if(tipTarget)delete tipTarget.dataset.specimenTip;tipTarget=null;nameBubble.hide();}};
+ const bubble={show(options){if(options.target.matches('[data-mirror],[data-table-lens]'))return;this.hide();tipTarget=options.target;tipTarget.dataset.specimenTip='true';nameBubble.show(options);},hide(target){if(target&&target!==tipTarget)return;if(tipTarget)delete tipTarget.dataset.specimenTip;tipTarget=null;nameBubble.hide();}};
  const anchor=document.createElement('span');anchor.id='mirror-guide-anchor';anchor.setAttribute('aria-hidden','true');$('#mirror-workspace').append(anchor);
  const names={plane:'平面镜',concave:'凹面镜',convex:'凸面镜'};
  const abort=new AbortController(),on=(el,event,fn)=>el.addEventListener(event,fn,{signal:abort.signal});
- let timer=0,interacting=false,dismissed=false,lastStage='',lastSeen=0;
- function stop(){clearTimeout(timer);guide.hide();bubble.hide();}
+ let timer=0,interacting=false,dismissed=false,acknowledged=false,lastStage='',lastReset=course.resetVersion,lastSeen=0;
+ const installationTip=new ExperimentUI.OperationTip(stage,{
+  target:tray,icon:'drag',spotlight:'newton-install-specimen',
+  spotlightBounds(target){
+   const rects=[...target.querySelectorAll(':is([data-mirror],[data-table-lens]) :is(img,span)')]
+    .map(el=>el.getBoundingClientRect()).filter(rect=>rect.width&&rect.height);
+   if(!rects.length)return target.getBoundingClientRect();
+   return {
+    left:Math.min(...rects.map(rect=>rect.left)),right:Math.max(...rects.map(rect=>rect.right)),
+    top:Math.min(...rects.map(rect=>rect.top)),bottom:Math.max(...rects.map(rect=>rect.bottom)),
+    padding:16*stage.getBoundingClientRect().width/1920,
+   };
+  },
+  spotlightDecoration(root){
+   root.classList.add('newton-install-gesture');
+   const specimen=$('[data-mirror="'+(course.get().mirrorSelection||'concave')+'"]');
+   gesture.show({target:specimen,destination:anchor,mode:'drag',iconId:'grab',root,showLabel:false});
+   return ()=>gesture.hide();
+  },
+  onAcknowledge(){acknowledged=true;stopGuide();},
+ });
+ function stopGuide(){clearTimeout(timer);installationTip.hide();}
+ function stop(){stopGuide();bubble.hide();}
+ function canGuide(){
+  const s=course.get();
+  return s.stage==='mirrors'&&!s.seen.length&&!s.mirrorMounted&&!s.lens&&
+   !stage.inert&&!N.stageObjective?.pending&&!N.trayTransition?.busy&&
+   !N.mirrorDragVisual?.active&&!interacting&&!dismissed&&!acknowledged;
+ }
  function schedule(){
-  clearTimeout(timer);const s=course.get();
-  if(N.trayTransition?.busy||s.stage!=='mirrors'||document.querySelector('.observatory').dataset.trayPage==='lenses'||s.seen.length||s.mirrorMounted||interacting||dismissed)return;
+  clearTimeout(timer);
+  if(!canGuide())return;
   timer=setTimeout(()=>{
-   const s=course.get();if(N.trayTransition?.busy||s.stage!=='mirrors'||document.querySelector('.observatory').dataset.trayPage==='lenses'||s.seen.length||s.mirrorMounted||interacting||dismissed)return;
-   guide.show({target:$('[data-mirror="'+(s.mirrorSelection||'concave')+'"]'),destination:anchor,mode:'drag',iconId:'grab'});
-   guide.node.querySelector('.exp-gesture-label').textContent='按住镜片，拖到导轨安装位置';
+   if(!canGuide())return;
+   bubble.hide();
+   installationTip.show('按住镜片，拖到导轨上');
   },700);
  }
+ on($('#course-progress'),'newton-objective-stored',schedule);
  function describe(el){
   const s=course.get();if(N.trayTransition?.busy||s.stage!=='mirrors'||interacting||el.disabled)return;
   if(!el.dataset.mirror&&!s.mirrorMounted&&!s.lens)return;
@@ -45,19 +72,21 @@
  on($('#rail-carriage'),'click',()=>{course.clearMirrorSelection();const s=course.get();arrows.hidden=!s.mirrorMounted&&!s.lens;bubble.hide();});
  on(arrows,'pointerdown',()=>{interacting=true;stop();});
  on(arrows,'keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();course.setMirrorPosition(course.get().mirrorPosition+(e.key==='ArrowLeft'?-.1:.1));}});
- on(document,'pointerdown',e=>{if(!e.target.closest('#rail-carriage,#mirror-move-handle,#mounted-mirror-controls'))arrows.hidden=true;});
+ on(document,'pointerdown',e=>{if(!e.target.closest('#rail-carriage,#mirror-move-handle,#mounted-mirror-controls'))arrows.hidden=true;if(e.target.closest('[data-table-lens]')){interacting=true;stop();}});
  on(document,'dragstart',()=>{interacting=true;stop();});
  const release=()=>{interacting=false;schedule();};
  for(const event of ['pointerup','pointercancel','dragend'])on(document,event,release);
  on(document,'keydown',e=>{if(e.key==='Escape'){dismissed=true;arrows.hidden=true;stop();}});
  const unsubscribe=course.subscribe(s=>{
   bubble.hide();if(N.trayTransition?.busy||s.stage!=='mirrors'||!s.mirrorMounted&&!s.lens||s.seen.length===0&&lastSeen>0)arrows.hidden=true;
-  if(s.stage!==lastStage||s.seen.length===0&&lastSeen>0){dismissed=false;stop();}
-  if(N.trayTransition?.busy||s.stage!=='mirrors'||s.seen.length||s.mirrorMounted)stop();else schedule();
+  if(s.stage!==lastStage||course.resetVersion!==lastReset){dismissed=false;interacting=false;stop();}
+  lastReset=course.resetVersion;
+  if(s.mirrorMounted||s.lens)acknowledged=true;
+  if(N.trayTransition?.busy||s.stage!=='mirrors'||s.seen.length||s.mirrorMounted||s.lens)stop();else schedule();
   lastStage=s.stage;lastSeen=s.seen.length;
   if(s.stage==='mirrors'&&s.mirrorSelection)queueMicrotask(()=>{const latest=course.get();if(latest.stage==='mirrors'&&latest.mirrorSelection===s.mirrorSelection)describe($('[data-mirror="'+s.mirrorSelection+'"]'));});
  });
  lastStage=course.get().stage;schedule();
- on(window,'pagehide',()=>{stop();abort.abort();unsubscribe();disconnect();progress.destroy();nameBubble.destroy();});
- N.courseInteractions={progress,guide,bubble,restoreTip};
+ on(window,'pagehide',()=>{stop();abort.abort();unsubscribe();disconnect();progress.destroy();nameBubble.destroy();installationTip.destroy();});
+ N.courseInteractions={progress,guide:{hide:stopGuide},bubble,restoreTip};
 })(window.Newton);

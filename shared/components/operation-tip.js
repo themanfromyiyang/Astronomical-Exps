@@ -20,13 +20,14 @@
   }
 
   class OperationTip {
-    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false, spotlightBounds, onAcknowledge } = {}) {
+    constructor(root = document.body, { target, icon = 'adjust', className = '', spotlight = false, spotlightBounds, onAcknowledge, spotlightDecoration } = {}) {
       if (!Object.hasOwn(icons, icon)) throw new TypeError('Unknown operation icon ' + icon);
       this.root = root;
       this.defaultTarget = target;
       this.spotlight = spotlight;
       this.spotlightBounds = spotlightBounds;
       this.onAcknowledge = onAcknowledge;
+      this.spotlightDecoration = spotlightDecoration;
       this.visible = false;
       this.node = document.createElement('div');
       this.node.id = 'operation-tip-' + ++nextId;
@@ -131,6 +132,13 @@
       `;
       this.aperture = dialog.querySelector('.operation-spotlight__aperture');
       this.card = dialog.querySelector('.operation-spotlight__card');
+      if (this.spotlightDecoration) {
+        this.decoration = document.createElement('div');
+        this.decoration.className = 'operation-spotlight__decoration';
+        this.decoration.setAttribute('aria-hidden', 'true');
+        this.decoration.inert = true;
+        this.card.before(this.decoration);
+      }
       this.card.prepend(this.symbol.cloneNode(true));
       this.dialogTitle = dialog.querySelector('.operation-spotlight__title');
       const confirm = dialog.querySelector('button');
@@ -190,9 +198,10 @@
         this.trackPassive(false);
         this.target.dataset.operationSpotlightTarget = this.node.id;
         this.dialog.showModal();
+        if (this.decoration) this.disposeDecoration = this.spotlightDecoration(this.decoration);
       }
       this.dialogTitle.textContent = this.message.textContent;
-      const pad = 8;
+      const pad = target.padding ?? 8;
       this.aperture.classList.toggle('operation-spotlight__aperture--round', target.shape === 'circle');
       this.aperture.style.left = target.left - pad + 'px';
       this.aperture.style.top = target.top - pad + 'px';
@@ -220,6 +229,8 @@
       if (!this.dialog?.open) return;
       delete this.target.dataset.operationSpotlightTarget;
       delete this.card.dataset.pointerHeld;
+      this.disposeDecoration?.();
+      this.disposeDecoration = null;
       this.dialog.close();
     }
 
