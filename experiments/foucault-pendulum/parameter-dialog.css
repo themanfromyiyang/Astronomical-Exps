@@ -9,21 +9,20 @@
 .fp-parameter-body { display:grid;grid-template-columns:minmax(0,1fr) 416px;gap:22px;height:calc(100% - 72px);padding:16px 22px 24px 28px; }
 .fp-blueprint { min-height:0;border:1px solid #689acf50;border-radius:10px;overflow:hidden;background-color:#12325d;background-image:linear-gradient(#81b1e518 1px,transparent 1px),linear-gradient(90deg,#81b1e518 1px,transparent 1px),linear-gradient(#81b1e50b 1px,transparent 1px),linear-gradient(90deg,#81b1e50b 1px,transparent 1px);background-size:110px 110px,110px 110px,22px 22px,22px 22px; }
 .fp-blueprint>svg { display:block;width:100%;height:100%; }
-.fp-parameter-settings { display:flex;flex-direction:column;gap:18px;padding-top:22px; }
-.fp-parameter-settings fieldset { min-width:0;margin:0;padding:24px 26px 28px;border:1px solid #86b1e035;border-radius:13px;background:#102c5428; }
-.fp-parameter-settings legend { float:left;width:100%;padding:0;margin-bottom:23px;font-size:24px;font-weight:500; }
-.fp-parameter-settings i { margin-left:6px;font-family:Georgia,serif;font-weight:400; }
-.fp-parameter-settings small { font-size:19px;color:#a9c7e7;font-weight:400; }
-.fp-options { display:flex;gap:10px;clear:both; }
-.fp-options button { flex:1;min-width:0;height:54px;border:1px solid #779dcd99;border-radius:10px;background:#183760;font-size:23px;font-variant-numeric:tabular-nums; }
-.fp-options button:hover,.fp-options button[aria-pressed="true"] { color:#06243a;background:#82c8fa;border-color:#b8e5ff; }
-.fp-period { padding:22px 20px 25px;border:1px solid #86b1e035;border-radius:13px;background:#87b9f00a; }
-.fp-period>div { display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:23px; }
-.fp-period output { color:#91d7ff;font-size:37px;font-variant-numeric:tabular-nums; }
-.fp-period .fp-formula { display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;min-height:54px;color:#c5ddf7; }
-.fp-equation { display:block;flex:none;width:153px;height:68px;overflow:visible; }
-.fp-gravity { white-space:nowrap;font-size:17px;color:#a9c7e7; }
-.fp-gravity i { margin:0; }
+.fp-parameter-settings { display:flex;flex-direction:column;gap:30px;padding:22px 8px 0; }
+.fp-parameter-settings fieldset { min-width:0;margin:0;padding:0;border:0; }
+.fp-parameter-settings legend,.fp-period h3 { padding:0;margin:0 0 12px; }
+.fp-parameter-settings small { margin-left:.15em; }
+.fp-options { display:flex;gap:10px; }
+.fp-options button { flex:1;min-width:0;height:54px;font-variant-numeric:tabular-nums; }
+.fp-formula {
+  --fp-math-font:"Cambria Math","STIX Two Math","Latin Modern Math",math;
+  display:flex;align-items:baseline;gap:.32em;min-height:64px;white-space:nowrap;
+  color:var(--brand-22);font:400 var(--type-number)/1.2 var(--fp-math-font);
+}
+.fp-equation { font-family:inherit; }
+.fp-period-value { display:inline-flex;align-items:baseline;gap:.2em;font-variant-numeric:tabular-nums; }
+.fp-period-unit { font-size:.72em; }
 .fp-transfer { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible; }
 .fp-transfer[hidden] { display:none; }
 .fp-entering { background:rgb(3 13 34 / calc(.38 * var(--fp-enter))); }
@@ -35,8 +34,6 @@
 .fp-parameter-settings footer button:hover { background:#2d527c; }
 .fp-parameter-settings footer [data-apply] { color:#06243a;background:#82c8fa;border-color:#b8e5ff; }
 .fp-parameter-settings footer [data-apply]:hover { background:#a1dbff; }
-
-.fp-period-value { display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums; }
 
 .fp-blueprint { position:relative; }
 .fp-demo-speed { position:absolute;right:18px;bottom:16px;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #adcdee35;border-radius:12px;background:#102643e8;color:#edf5ff; }

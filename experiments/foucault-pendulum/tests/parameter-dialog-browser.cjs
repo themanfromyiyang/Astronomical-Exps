@@ -52,7 +52,16 @@ const path=require('node:path');
     await page.screenshot({path:path.join(__dirname,'parameter-transfer-preview.png')});
     await page.waitForFunction(()=>document.querySelector('#parameterDialog').dataset.entering==='false');
     assert.equal(await page.locator('.fp-transfer').isVisible(),false);
-    assert.equal(await page.getByRole('img',{name:'T 等于二π乘以 L 除以 g 的平方根'}).count(),1);
+    assert.equal(await page.getByRole('math',{name:'T 等于二π乘以 L 除以 g 的平方根'}).count(),1);
+    const formula = await dialog.locator('.fp-formula').evaluate(row => {
+      const terms = [...row.querySelectorAll('math, .fp-equals, #swingPeriod, .fp-period-unit')];
+      return terms.map(term => {
+        const { left, right, top, bottom } = term.getBoundingClientRect();
+        return { left, right, top, bottom };
+      });
+    });
+    assert(formula.slice(1).every((term, index) => term.left >= formula[index].right),'result and unit follow the formula');
+    assert(Math.max(...formula.map(term => term.top)) < Math.min(...formula.map(term => term.bottom)),'formula and result share a line');
     assert.equal(await dialog.getAttribute('data-length'),'67');
     assert.equal(await page.locator('#swingPeriod').textContent(),'16.42');
     assert.equal(await page.locator('#globe').evaluate(n=>n.inert),true);

@@ -20,12 +20,17 @@
 #trailOverviewToggle[aria-checked="true"] { background: var(--brand-highlight); border-color: var(--brand-60); }
 #trailOverviewToggle[aria-checked="true"] span { background: var(--brand-ink); }
 .fp-parameter-dialog header { border-color: var(--brand-60); }
-.fp-parameter-settings :is(fieldset, .fp-period) { border-color: var(--brand-60); }
-.fp-parameter-settings small, .fp-period output, .fp-period .fp-formula, .fp-gravity { color: var(--brand-22); }
-.fp-options button, .fp-demo-speed button, .fp-parameter-settings footer button, .fp-parameter-dialog .fp-close {
+.fp-parameter-settings small { color: var(--brand-22); }
+.fp-demo-speed button, .fp-parameter-settings footer button, .fp-parameter-dialog .fp-close {
   border: 1px solid var(--brand-60);
   border-radius: 999px;
   background: var(--brand-surface);
+  color: var(--brand-13);
+}
+.fp-options button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--brand-13);
 }
 .fp-options button:is(:hover, [aria-pressed="true"]),

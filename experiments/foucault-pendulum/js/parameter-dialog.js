@@ -67,10 +67,19 @@ export function mountParameterDialog(stage,{getParameters,getScenePose,onApply,o
       <div class="fp-parameter-settings">
         <fieldset><legend>摆长 <i>L</i> <small>（m）</small></legend><div class="fp-options" aria-label="摆长档位">${LENGTH_TIERS.map(n=>`<button type="button" data-length="${n}" aria-pressed="false">${n}</button>`).join('')}</div></fieldset>
         <fieldset><legend>摆球质量 <i>m</i> <small>（kg）</small></legend><div class="fp-options" aria-label="摆球质量档位">${MASS_TIERS.map(n=>`<button type="button" data-mass="${n}" aria-pressed="false">${n}</button>`).join('')}</div></fieldset>
-        <div class="fp-period"><div><span>理论周期 <i>T</i> <small>（s）</small></span><span class="metric-value fp-period-value"><span class="metric-delta" aria-hidden="true"></span><output id="swingPeriod" aria-live="polite"></output></span></div><div class="fp-formula"><svg class="fp-equation" viewBox="0 0 180 80" role="img" aria-label="T 等于二π乘以 L 除以 g 的平方根">
-          <g fill="currentColor" font-family="Georgia, Times New Roman, serif" font-size="36"><text x="2" y="52" font-style="italic">T</text><text x="33" y="52">=</text><text x="64" y="52">2π</text><text x="151" y="30" text-anchor="middle" font-size="30" font-style="italic">L</text><text x="151" y="65" text-anchor="middle" font-size="30" font-style="italic">g</text></g>
-          <path d="M108 44L114 40L122 65L132 9H173M138 40H165" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/>
-        </svg></div></div>
+        <section class="fp-period" aria-labelledby="fpPeriodHeading">
+          <h3 id="fpPeriodHeading">理论周期</h3>
+          <div class="fp-formula">
+            <math class="fp-equation" aria-label="T 等于二π乘以 L 除以 g 的平方根">
+              <mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi>
+              <msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt>
+            </math>
+            <span class="fp-equals" aria-hidden="true">=</span>
+            <span class="metric-value fp-period-value">
+              <output id="swingPeriod" aria-live="polite" aria-label="计算结果（秒）"></output><span class="fp-period-unit" aria-hidden="true">s</span><span class="metric-delta" aria-hidden="true"></span>
+            </span>
+          </div>
+        </section>
         <footer><button type="button" data-cancel>取消</button><button type="button" data-apply>应用</button></footer>
       </div>
     </div>
