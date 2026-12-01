@@ -38,11 +38,14 @@ async function inspect(page, experiment) {
   }
   await checkFields();
   if (experiment === 'lunar-crater-height') {
+    const confirmTip = () => page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').click();
+    await confirmTip();
     await page.locator('#angle').dblclick();
     await checkFields();
     await page.locator('#angleNumber').press('Escape');
     await page.locator('#angle').press('ArrowRight');
     await page.locator('#confirmLight').click();
+    await confirmTip();
     await page.locator('#rimRadius').dblclick();
     await checkFields();
     await page.locator('#rimRadiusNumber').press('Escape');
