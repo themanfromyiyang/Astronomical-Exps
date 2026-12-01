@@ -100,7 +100,7 @@
   position: absolute;
   left: calc(48 * var(--type-unit));
   bottom: calc(48 * var(--type-unit));
-  z-index: 7;
+  z-index: 45;
   block-size: calc(64 * var(--type-unit));
   min-inline-size: calc(176 * var(--type-unit));
   padding-inline: calc(24 * var(--type-unit));
