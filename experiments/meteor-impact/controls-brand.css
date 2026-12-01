@@ -1,12 +1,11 @@
 /* Analysis 05 for course controls. Blue and violet identify comparison groups. */
-#story { --line: var(--brand-60); }
+#story { --brand-unit: 1px; --line: var(--brand-60); }
 #story button:not(#start) {
   border-color: var(--brand-60);
   background: var(--brand-surface);
   color: var(--brand-13);
 }
-#story button:not(#start):focus-visible,
-#story-header .story-stage-progress li:focus-visible {
+#story button:not(#start):focus-visible {
   outline: 2px solid var(--brand-13);
   outline-offset: 3px;
 }
@@ -28,35 +27,6 @@
 }
 #story #result-views button { border: 1px solid transparent; }
 #story #result-views button[aria-selected="true"] { border-color: var(--brand-60); }
-#story-header .story-stage-progress li {
-  position: relative;
-  padding: 0 12px 0 6px;
-  border-radius: 999px;
-  color: var(--brand-13);
-}
-#story-header .story-stage-progress b {
-  background: var(--brand-40);
-  border-color: var(--brand-40);
-  color: var(--brand-ink);
-}
-#story-header .story-stage-progress [aria-current="step"] {
-  background: var(--brand-highlight);
-  color: var(--brand-ink);
-}
-#story-header .story-stage-progress [aria-current="step"] b {
-  background: var(--brand-surface);
-  border-color: var(--brand-surface);
-  color: var(--brand-13);
-}
-#story-header .story-stage-progress li + li::before {
-  position: absolute;
-  right: calc(100% - 2px);
-  width: 9px;
-  margin: 0;
-  height: 0;
-  border-top: 2px dashed var(--brand-40);
-  background: none;
-}
 #story #assign [data-side],
 #story #options .option { border-radius: 999px; }
 #story .option[data-owner], #story #assign [data-side] {
@@ -73,11 +43,6 @@
   box-shadow: none;
 }
 
-#story-header .story-stage-progress .done b {
-  color: var(--brand-ink);
-  border-color: var(--brand-40);
-  box-shadow: none;
-}
 #story #result-view-status {
   bottom: 155px;
   left: 50%;
@@ -86,5 +51,6 @@
 
 #story #fire svg { margin-inline-start: 10px; vertical-align: middle; }
 #story #retry { width: 74px; height: 74px; }
-#story .story-stage-progress b svg { display: block; }
 #story #factors .factor-button { border-radius: 999px; }
+
+#story #start { color: var(--brand-13); }

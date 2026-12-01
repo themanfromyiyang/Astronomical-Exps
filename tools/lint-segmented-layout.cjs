@@ -3,6 +3,8 @@ const { spawn } = require('node:child_process');
 const { mkdirSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { inspectInteraction } = require('./lint-interaction-states.cjs');
+const { inspectPalette, pages: brandPages } = require('./lint-brand-palette.cjs');
+const { inspectStepper, stepperHosts } = require('./lint-brand-stepper.cjs');
 
 const root = resolve(__dirname, '..');
 const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
@@ -62,6 +64,8 @@ async function measure(page) {
 async function main() {
   let server, browser;
   const samples = [], failures = [], coverage = [], errors = [], interactions = [], ruleChecks = [];
+  const brandChecks = [];
+  const strictPalette = process.argv.includes('--brand-colors');
   const preview = process.env.SEGMENTED_LINT_URL;
   try {
     let base = process.env.BASE_URL;
@@ -73,6 +77,15 @@ async function main() {
     browser = await chromium.launch(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
     let page;
     async function collect(experiment, viewport, state) {
+      if (!preview) {
+        brandChecks.push({ experiment, viewport, state, ...await inspectPalette(page, brandPages[experiment]) });
+      }
+      if (!preview && stepperHosts[experiment]) {
+        const result = await inspectStepper(page, stepperHosts[experiment], viewport);
+        if (result.visible || result.problems.length) {
+          ruleChecks.push({ rule: 'brand-stepper', experiment, viewport, state, ...result });
+        }
+      }
       const groups = await measure(page);
       coverage.push({ experiment, viewport, state, controls: groups.length });
       for (const group of groups) {
@@ -130,7 +143,8 @@ async function main() {
           await collect(experiment, viewport, '入口');
           if (experiment === 'light-pollution') await inspectLights(experiment, viewport);
           if (experiment === 'foucault-pendulum') {
-            await page.locator('.city[data-id=shanghai]').click();
+            await page.locator('.city[data-id=singapore]').click();
+            await collect(experiment, viewport, '已选新加坡，仍在第 1 步');
             await page.locator('#paramButton').click();
             await collect(experiment, viewport, '参数');
           }
@@ -196,7 +210,7 @@ async function main() {
     server?.kill();
   }
   const report = { rule: 'segmented-control-geometry', toleranceCssPx: tolerance,
-    coverage, samples, failures, interactions, ruleChecks, errors };
+    coverage, samples, failures, interactions, ruleChecks, brandChecks, errors };
   const directory = resolve(root, 'artifacts');
   mkdirSync(directory, { recursive: true });
   const file = resolve(directory, preview ? 'segmented-layout-preview.json' : 'segmented-layout.json');
@@ -206,6 +220,15 @@ async function main() {
       finding.problems.join(', '), 'left=' + finding.left.toFixed(2), 'right=' + finding.right.toFixed(2));
   }
   const ruleFailures = ruleChecks.filter(check => check.problems.length);
+  if (!preview) {
+    for (const experiment of Object.keys(stepperHosts)) {
+      for (const width of [1920, 1280]) {
+        if (!ruleChecks.some(check => check.rule === 'brand-stepper' && check.experiment === experiment && check.viewport.width === width && check.visible)) {
+          ruleFailures.push({ rule: 'brand-stepper', experiment, viewport: { width }, state: 'coverage', problems: ['stepper was never visible'] });
+        }
+      }
+    }
+  }
   for (const check of ruleFailures) {
     console.error(check.experiment, check.viewport.width, check.rule, check.state, check.problems.join('；'));
   }
@@ -218,10 +241,19 @@ async function main() {
     }
   }
   for (const error of errors) console.error(error.experiment, error.viewport.width, error.message);
+  const paletteFailures = brandChecks.flatMap(({ experiment, state, failures }) => failures.map(issue => ({ experiment, state, ...issue })));
+  const colorMismatches = brandChecks.flatMap(({ experiment, state, mismatches }) => mismatches.map(issue => ({ experiment, state, ...issue })));
+  const distinctMismatches = new Map(colorMismatches.map(issue => [JSON.stringify(issue), issue]));
+  for (const issue of paletteFailures) console.error('brand-palette:', JSON.stringify(issue));
+  if (strictPalette) {
+    for (const issue of distinctMismatches.values()) console.error('brand-control-color:', JSON.stringify(issue));
+  }
+  console.log(brandChecks.length + ' palette samples, ' + paletteFailures.length + ' token violations, ' +
+    distinctMismatches.size + ' distinct control color findings (see brandChecks in report).');
   console.log(samples.length + ' controls measured, ' + interactions.length + ' interaction runs, ' +
     failures.length + ' layout violations, ' + anchorViolations + ' anchor violations, ' +
     ruleChecks.length + ' page rule checks, ' + ruleFailures.length + ' failed, ' +
     errors.length + ' errors. ' + file);
-  if (failures.length || anchorViolations || ruleFailures.length || errors.length || !samples.length) process.exitCode = 1;
+  if (failures.length || anchorViolations || ruleFailures.length || errors.length || !samples.length || paletteFailures.length || (strictPalette && distinctMismatches.size)) process.exitCode = 1;
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

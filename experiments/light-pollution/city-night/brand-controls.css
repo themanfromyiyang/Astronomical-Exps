@@ -75,6 +75,10 @@
   border-color: var(--brand-22);
 }
 .layout #global-dimming[aria-expanded=true] { outline: 2px solid var(--brand-60); }
+.layout #global-dimming-panel .lighting-step-bar {
+  color: var(--brand-13);
+}
+
 .layout aside .lighting-step-bar span,
 .layout #global-dimming-panel .lighting-step-bar span {
   color: var(--brand-13);

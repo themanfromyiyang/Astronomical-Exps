@@ -1,6 +1,5 @@
 /* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
 #app[data-brand-theme] {
-  --rocket-on-blue: #020406;
   --operation-tip-accent: var(--brand);
   --operation-tip-text: var(--brand-ink);
   --operation-tip-bg: var(--brand-40);
@@ -77,7 +76,7 @@
   border-style: dashed;
 }
 #app #rocket-part-tabs:not([hidden]) { background: var(--brand); border-radius: 999px; }
-#app #rocket-part-tabs button { background: transparent; color: var(--rocket-on-blue); border-radius: 999px; }
+#app #rocket-part-tabs button { background: transparent; color: var(--brand-ink); border-radius: 999px; }
 #app #rocket-part-tabs button:is(:hover, [aria-selected="true"]),
 #app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
   color: var(--brand-ink);
@@ -89,7 +88,7 @@
   border-color: var(--brand-60);
 }
 #app[data-step="2"] #controls [data-segmented-control] button {
-  color: var(--rocket-on-blue);
+  color: var(--brand-ink);
   background: transparent;
 }
 #app #velocity-preset-axis button {

@@ -5,9 +5,8 @@
  * experiment opts in by setting data-brand-theme="data" or "analysis" on a page
  * wrapper and adding the class names below. Scene/3D rendering is out of scope.
  *
- * Geometry scales with --brand-unit. Hosts on a 1600x900 logical stage set
- * --brand-unit to 1.2px (or rely on their typography --type-unit) so the same
- * markup matches the 1920x1080 design baseline.
+ * Geometry scales with --brand-unit. Hosts derive the unit from the ratio
+ * between their logical stage and the 1920x1080 design canvas.
  */
 
 /* ---- Action buttons (page primary / secondary / quiet, icon or label) ---- */
@@ -105,57 +104,76 @@
   padding: 0;
   list-style: none;
   color: var(--brand-on);
-  font: 600 var(--type-body, calc(24 * var(--brand-unit))) / 1.2 var(--font-ui, system-ui, sans-serif);
+  font: 600 calc(24 * var(--brand-unit)) / 1.2 var(--font-ui, system-ui, sans-serif);
   white-space: nowrap;
 }
 
 .brand-stepper > li {
   position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: calc(9 * var(--brand-unit));
-  min-block-size: calc(54 * var(--brand-unit));
-  padding: calc(6 * var(--brand-unit)) calc(11 * var(--brand-unit)) calc(6 * var(--brand-unit)) calc(7 * var(--brand-unit));
+  gap: calc(10 * var(--brand-unit));
+  block-size: calc(56 * var(--brand-unit));
+  padding: calc(8 * var(--brand-unit)) calc(12 * var(--brand-unit)) calc(8 * var(--brand-unit)) calc(8 * var(--brand-unit));
+  border: 0;
   border-radius: 999px;
 }
 
 .brand-stepper > li + li::before {
   content: "";
   position: absolute;
+  inset-block-start: 50%;
   inset-inline-start: calc(-20 * var(--brand-unit));
-  width: calc(16 * var(--brand-unit));
-  border-top: calc(2 * var(--brand-unit)) dashed var(--brand-40);
+  inline-size: calc(16 * var(--brand-unit));
+  block-size: calc(2 * var(--brand-unit));
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: var(--brand-40);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 2' preserveAspectRatio='none'%3E%3Cpath d='M0 1H16' stroke='black' stroke-width='2' stroke-dasharray='4 3'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
-.brand-stepper b {
+.brand-stepper > li > :is(b, .step-number) {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   flex: none;
   inline-size: calc(40 * var(--brand-unit));
   block-size: calc(40 * var(--brand-unit));
+  border: 0;
   border-radius: 50%;
   background: var(--brand-highlight);
   color: var(--brand-ink);
+  font: inherit;
   font-variant-numeric: tabular-nums;
 }
-
-.brand-stepper [aria-current="step"] {
+.brand-stepper > li > :is(b, .step-number) > svg {
+  inline-size: calc(22 * var(--brand-unit));
+  block-size: calc(22 * var(--brand-unit));
+}
+.brand-stepper > li:is([aria-current="step"], [role="button"]:not([aria-disabled="true"]):hover) {
   background: var(--brand-highlight);
   color: var(--brand-ink);
 }
 
-.brand-stepper [aria-current="step"] b {
-  background: var(--brand-surface);
-  color: var(--brand-on);
+.brand-stepper > li:is([aria-current="step"], [role="button"]:not([aria-disabled="true"]):hover) > :is(b, .step-number) {
+  background: var(--brand);
+  color: white;
 }
 
-.brand-stepper--done b {
+.brand-stepper > li[role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+.brand-stepper > li:focus-visible {
+  outline: 2px solid var(--brand-focus);
+  outline-offset: 2px;
+}
+
+.brand-stepper > .brand-stepper--done > b {
   font-size: 0;
 }
 
-.brand-stepper--done b::before {
+.brand-stepper > .brand-stepper--done > b::before {
   content: "✓";
-  font-size: var(--type-body, calc(24 * var(--brand-unit)));
+  font-size: calc(24 * var(--brand-unit));
 }
 
 /* ---- Quantity selector: fill bar with two coarse and two fine nudges ---- */
@@ -361,7 +379,7 @@
   .brand-action--primary,
   .brand-stepper [aria-current="step"],
   .brand-step-segment:has(input:checked),
-  .brand-stepper b {
+  .brand-stepper > li > :is(b, .step-number) {
     background: Highlight;
     color: HighlightText;
   }

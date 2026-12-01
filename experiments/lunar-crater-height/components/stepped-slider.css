@@ -22,53 +22,6 @@ main{
   --lunar-stepper-text:var(--lunar-control-pale);
 }
 .lunar-solar-altitude span{color:var(--compact-text);text-shadow:0 0 8px #81afbe66}
-.measurement-steps{right:40px;gap:20px}
-.measurement-steps li{
-  position:relative;
-  display:flex;
-  align-items:center;
-  gap:7px;
-  min-height:44px;
-  padding:6px 8px 6px 6px;
-  border-radius:999px;
-  color:var(--lunar-control-pale);
-  font-size:var(--type-body);
-  font-weight:600;
-  white-space:nowrap;
-}
-.measurement-steps li + li::before{
-  content:"";
-  position:absolute;
-  top:50%;
-  left:-17px;
-  width:14px;
-  border-top:2px dashed var(--lunar-brand-40);
-  transform:translateY(-50%);
-  pointer-events:none;
-}
-.measurement-steps b{
-  display:grid;
-  place-items:center;
-  flex:none;
-  width:32px;
-  height:32px;
-  border-radius:50%;
-  background:var(--lunar-control-highlight);
-  color:var(--lunar-control-ink);
-  font-variant-numeric:tabular-nums;
-}
-.measurement-steps .active,
-.measurement-steps li:hover{
-  color:var(--lunar-control-ink);
-  background:var(--lunar-control-highlight);
-}
-.measurement-steps .active b,
-.measurement-steps li:hover b{
-  color:white;
-  background:var(--lunar-brand);
-}
-.measurement-steps li[role="button"]{cursor:pointer}
-.measurement-steps li:focus-visible,
 .lunar-stepped-stepper button:focus-visible{outline:2px solid var(--brand-focus);outline-offset:2px}
 
 #lightPanel,#rimPanel{bottom:55px;width:618px;padding:0;border:0;background:transparent;box-shadow:none}

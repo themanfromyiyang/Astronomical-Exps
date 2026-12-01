@@ -1,34 +1,10 @@
-/* Analysis 05 matches the indigo exhibition hall. */
+/* Data 08 for fixed controls. */
 .hall-readouts, .fp-parameter-dialog, .fp-demo-speed {
   background: var(--brand-surface);
   border: 1px solid var(--brand-60);
   color: var(--brand-13);
 }
-.astro-stage-progress {
-  background: transparent;
-  box-shadow: none;
-  color: var(--brand-13);
-}
-.astro-stage-progress li + li::before { border-color: var(--brand-40); }
-.astro-stage-progress li { padding: 3px 10px 3px 4px; border-radius: 999px; }
-.astro-stage-progress li:not(.current, :hover) > span:last-child {
-  text-shadow: 0 1px 2px var(--brand-surface), 0 0 4px var(--brand-surface);
-}
-.astro-stage-progress .step-number {
-  background: var(--brand-40);
-  color: var(--brand-ink);
-  border-radius: 50%;
-}
-.astro-stage-progress .step-done .step-number { color: var(--brand-ink); }
-.astro-stage-progress :is(.current, .clickable:hover) {
-  background: var(--brand-highlight);
-  color: var(--brand-ink);
-}
-.astro-stage-progress .current .step-number {
-  background: var(--brand-surface);
-  color: var(--brand-13);
-}
-#paramButton { background: var(--brand-surface); filter: none; }
+#paramButton { background: var(--brand-surface); color: var(--brand-13); filter: none; }
 #paramButton .badge-shell { fill: var(--brand-surface); stroke: var(--brand-60); }
 #paramButton .badge-ring { stroke: var(--brand-40); }
 #paramButton .badge-cable { fill: var(--brand-13); stroke: none; }
@@ -65,12 +41,6 @@
   font-weight: 600;
 }
 
-.astro-stage-progress .step-number { box-shadow: none; }
-.astro-stage-progress .current .step-number::after { display: none; }
-.astro-stage-progress li:focus-visible {
-  outline: 2px solid var(--brand-13);
-  outline-offset: 2px;
-}
 #stage .stage-next {
   border-color: var(--brand-60);
   border-radius: 999px;

@@ -358,7 +358,10 @@
     for(const [i,el] of steps.entries()){
       const done=i<current||(i===3&&view.height!==null);
       el.classList.toggle('active',i===shown&&(!done||requested!==null));el.classList.toggle('done',done);
-      el.querySelector('b').textContent=done?'✓':String(i+1);
+      const marker=el.querySelector('b');
+      if(done){
+        if(!marker.firstElementChild)marker.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 12 3-3 5 5 9-10 3 3-12 13Z"/></svg>';
+      }else if(marker.textContent!==String(i+1)||marker.firstElementChild)marker.textContent=String(i+1);
       el.setAttribute('aria-label',el.querySelector('.step-name').textContent+(i===shown?'，当前阶段':done?'，已完成':''));
       if(i===shown&&(!done||requested!==null))el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
     }

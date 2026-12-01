@@ -26,16 +26,7 @@ body { position:relative;overflow:clip; }
 .starfield { opacity:.12; }
 .experiment-heading { position:absolute;left:48px;top:36px;z-index:30; }
 .experiment-heading h1 { margin:0;color:var(--ink);font-family:var(--font-ui);font-size:48px;font-weight:600;line-height:1.1;letter-spacing:2.88px;white-space:nowrap; }
-.astro-stage-progress { left:auto;right:48px;top:28px;transform:none;padding:8px 0;background:none;box-shadow:none;border-radius:0; }
-.astro-stage-progress ol { gap:40px; }
-.astro-stage-progress li { font-size:16px;gap:10px;color:#a2a6c1; }
-.astro-stage-progress li+li::before { width:16px;left:-28px;border-top:1px solid var(--control-muted); }
-.astro-stage-progress .step-number { width:30px;height:30px;border-radius:50%;background:transparent;border:1px solid var(--control-edge);color:inherit;font-size:15px; }
-.astro-stage-progress :is(.complete,.step-done) { color:var(--control-mint); }
-.astro-stage-progress :is(.complete,.step-done) .step-number { background:var(--control-mint);border-color:var(--control-mint);color:var(--control-ink);box-shadow:none; }
-.astro-stage-progress .current { color:var(--control-gold); }
-.astro-stage-progress .current .step-number { background:var(--control-gold);color:var(--control-ink);border-color:var(--control-gold);box-shadow:none; }
-.astro-stage-progress .current .step-number::after { display:none; }
+.astro-stage-progress { right:48px;top:36px; }
 .orbit-heading { display:none; }
 .orbit-heading b { font-size:16px;font-weight:500;color:#abbcc5; }
 .orbit-heading span { display:none; }
@@ -548,8 +539,6 @@ body { position:relative;overflow:clip; }
 
 /* Whiteboard readability floor: instructional and control copy stays >=18px. */
 .stage :is(
-  .astro-stage-progress li,
-  .astro-stage-progress .step-number,
   .step-check,
   .timeline-end,
   .view-mode-tab,

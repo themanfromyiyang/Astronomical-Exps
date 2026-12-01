@@ -9,7 +9,8 @@
     "test:browser": "node tools/smoke.cjs",
     "export": "python tools/export.py",
     "export:eight": "node tools/export-eight.cjs",
-    "lint:layout": "node tools/lint-segmented-layout.cjs"
+    "lint:layout": "node tools/lint-segmented-layout.cjs",
+    "lint:brand": "node tools/lint-segmented-layout.cjs --brand-colors"
   },
   "devDependencies": {
     "acorn": "8.19.0",

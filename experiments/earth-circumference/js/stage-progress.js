@@ -3,7 +3,7 @@
 export function mountStageProgress(scene){
  const progress=document.createElement('nav');progress.className='astro-stage-progress';progress.setAttribute('aria-label','实验进度');
  const names=['选取观测点','观测正午夹角','计算地球周长'];
- progress.innerHTML='<ol>'+names.map((name,i)=>`<li><span class="step-number">${i+1}</span><span>${name}</span></li>`).join('')+'</ol>';
+ progress.innerHTML='<ol class="brand-stepper">'+names.map((name,i)=>`<li><span class="step-number">${i+1}</span><span>${name}</span></li>`).join('')+'</ol>';
  const notice=document.createElement('output');
  notice.className='step-entry-note';notice.hidden=true;progress.append(notice);
  let requested=null;

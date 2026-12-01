@@ -240,19 +240,7 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 @keyframes metric-arrow-down { from{opacity:0;transform:translateY(-9px)}35%{opacity:1}to{opacity:1;transform:none} }
 @media(prefers-reduced-motion:reduce){.metric-value,.metric-value output,.metric-delta{animation:none!important}}
 /* Top progress control (extracted from EXP-04). */
-.astro-stage-progress { position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:30;padding:12px 28px;border-radius:40px;background:#0b1c38e8;box-shadow:0 3px 16px #040a1a50;color:#8799bd; }
-.astro-stage-progress ol { display:flex;gap:46px;align-items:center;list-style:none;margin:0;padding:0; }
-.astro-stage-progress li { position:relative;display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:20px; }
-.astro-stage-progress li.clickable { cursor:pointer; }
-.astro-stage-progress li.clickable:hover { color:#cdd8ee; }
-.astro-stage-progress li+li:before { content:'';position:absolute;left:-31px;top:50%;width:16px;border-top:2px dashed #61769f; }
-.step-number { display:grid;place-items:center;width:42px;height:42px;border-radius:48% 52% 47% 53%;background:#243e67;color:#a8bfdf;font-size:26px; }
-.astro-stage-progress .current { color:#fff2cf; }
-.current .step-number { background:#b2d8f5;color:#153254;box-shadow:0 0 0 2px #d3ebff44; }
-.current .step-number:after { content:'';position:absolute;left:4px;top:46px;width:32px;height:5px;border-bottom:2px solid #b2d8f5;border-radius:50%; }
-.astro-stage-progress .complete .step-number { box-shadow:inset 0 0 0 2px #8fc9bb; }
-.astro-stage-progress .step-done .step-number { font-weight:700;color:#b5dbc9; }
-.astro-stage-progress li[role="button"]:not([aria-disabled="true"]) { cursor:pointer; }
+.astro-stage-progress { position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:30; }
 .stage-next { position:absolute;right:45px;bottom:28px;z-index:35;min-width:158px;min-height:58px;padding:12px 25px;color:#fff0c9;background:#28446b;border:1px solid #c4d8ef;border-radius:14px 12px 15px 11px;font-family:inherit;font-size:22px;line-height:1.3;cursor:pointer;box-shadow:0 3px 10px #07122680;animation:stage-next-in .45s ease-out; }
 .stage-next[hidden] { display:none; }.stage-next:hover,.stage-next:focus-visible { background:#385c89;outline:2px solid #ffe5ad;outline-offset:3px; }
 @keyframes stage-next-in { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }

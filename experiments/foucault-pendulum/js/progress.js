@@ -7,7 +7,7 @@ export function mountProgress(container, stages, {getCurrent, getCompleted, onSe
   const progress=document.createElement('nav');
   progress.className='astro-stage-progress';
   progress.setAttribute('aria-label','实验进度');
-  progress.innerHTML='<ol>'+stages.map((name,i)=>`<li><span class="step-number">${i+1}</span><span>${name}</span></li>`).join('')+'</ol>';
+  progress.innerHTML='<ol class="brand-stepper">'+stages.map((name,i)=>`<li><span class="step-number">${i+1}</span><span>${name}</span></li>`).join('')+'</ol>';
   const lis=[...progress.querySelectorAll('li')];
   const next=onNext?document.createElement('button'):null;
   const back=onBack?document.createElement('button'):null;

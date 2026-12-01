@@ -9,24 +9,6 @@ body .stage {
   --control-focus: var(--brand-ink);
   --control-night: var(--brand);
 }
-body .astro-stage-progress { color: var(--brand-13); background: transparent; }
-body .astro-stage-progress li { color: var(--brand-13); padding: 2px 8px 2px 3px; border-radius: 999px; }
-body .astro-stage-progress li + li::before { border-color: var(--brand-40); }
-body .astro-stage-progress .step-number {
-  background: var(--brand-40);
-  border-color: var(--brand-40);
-  color: var(--brand-ink);
-}
-body .astro-stage-progress .current {
-  background: var(--brand-highlight);
-  color: var(--brand-ink);
-}
-body .astro-stage-progress .current .step-number {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: white;
-}
-body .astro-stage-progress .step-done { color: var(--brand-13); }
 body .earth-stage-actions .stage-next {
   background: var(--brand-highlight);
   border-color: var(--brand-60);
@@ -98,7 +80,6 @@ body .step-entry-note {
 }
 
 /* Keep the progress steps and longitude controls directly on the scene. */
-body .astro-stage-progress,
 body .stage .meridian-selection {
   background: transparent;
   box-shadow: none;
