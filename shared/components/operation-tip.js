@@ -128,8 +128,12 @@
       this.card = dialog.querySelector('.operation-spotlight__card');
       this.card.prepend(this.symbol.cloneNode(true));
       this.dialogTitle = dialog.querySelector('.operation-spotlight__title');
+      const confirm = dialog.querySelector('button');
       dialog.addEventListener('cancel', event => event.preventDefault());
-      dialog.querySelector('button').addEventListener('click', () => {
+      dialog.addEventListener('pointerdown', event => {
+        if (!confirm.contains(event.target)) event.preventDefault();
+      });
+      confirm.addEventListener('click', () => {
         if (typeof this.spotlight === 'string') acknowledgedKeys.add(this.spotlight);
         else acknowledgedTargets.add(this.target);
 
