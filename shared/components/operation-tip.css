@@ -167,6 +167,8 @@
   place-items: center;
   width: max(44px, calc(44 * var(--spotlight-unit)));
   height: max(44px, calc(44 * var(--spotlight-unit)));
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 2px solid color-mix(in srgb, var(--spotlight-ink) 45%, var(--spotlight-color));
   border-radius: 50%;
