@@ -7,6 +7,7 @@ const AXIS_LEFT=94;
 const backdrop=new Image();
 const launchPad=new Image();
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const maximumSpeeds=PLANS.map((_,index)=>sampleStaging(index,1).dv);
 const conditions=PLANS.map((_,i)=>{
  const {dryTotal,fuelTotal}=sampleStaging(i,0);
  return `自重 ${dryTotal} t · 燃料 ${fuelTotal} t`;
@@ -136,7 +137,7 @@ export function drawStagingComparison(c,lesson){
   c.fillText(plan.name,labelX,COMPARISON_BOTTOM+29);
   c.font='21px "Alibaba PuHuiTi 3",sans-serif';
   c.fillText(conditions[index],labelX,COMPARISON_BOTTOM+54);
-  drawSpeedReadout(c,panel,samples[index].dv,plan.color);
+  drawSpeedReadout(c,panel,maximumSpeeds[index],plan.color);
  }
  c.restore();
 }
@@ -154,4 +155,4 @@ export function mountStagingComparison({lesson,controls,parts,feedback,invalidat
   else{play.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M5 2.5c0-1 1-1.6 1.9-1.1L22 10.9a1.3 1.3 0 0 1 0 2.2L6.9 22.6c-.9.5-1.9-.1-1.9-1.1z"/></svg>';play.setAttribute('aria-label','发射');play.title='发射';}
   wasLaunched=launched;
  }
- play.disabled=!isReady();onRunning(lesson.running);const speeds=lesson.samples();const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)+'，最大速度 '+speeds[i].dv.toFixed(2)+' km/s').join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}
+ play.disabled=!isReady();onRunning(lesson.running);const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)+'，最大速度 '+maximumSpeeds[i].toFixed(2)+' km/s').join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}
