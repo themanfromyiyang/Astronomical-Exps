@@ -210,9 +210,18 @@ async function main() {
             for (const label of ['陨石大小', '实验 1', '小 20 m', '实验 2', '大 300 m']) {
               await page.getByRole('button', {name: label, exact: true}).click();
             }
-            await page.locator('#fire').click();
-            await page.locator('#left .observed-result').waitFor({ state: 'visible', timeout: 30000 });
+            const observations = page.locator('#observations');
+            const fire = page.locator('#fire');
+            const observe = async () => {
+              await observations.waitFor({ state: 'hidden' });
+              await fire.click();
+              await page.locator('#left .observed-result').waitFor({ state: 'visible', timeout: 30000 });
+              await fire.waitFor({ state: 'hidden' });
+            };
+            await observe();
             await collect(experiment, viewport, '撞击结果');
+            await page.locator('#retry').click();
+            await observe();
             await page.getByRole('button', { name: '继续实验', exact: true }).click();
             await page.locator('#story[data-stage="factors"] #factors').waitFor({ state: 'visible' });
             await page.locator('#factors').getByRole('button', { name: '陨石大小', exact: true }).waitFor({ state: 'visible' });
