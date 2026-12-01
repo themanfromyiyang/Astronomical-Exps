@@ -56,6 +56,12 @@
   align-items: flex-end;
   gap: calc(10 * var(--type-unit));
 }
+.observatory:not([data-stage=mirrors]) #course-progress,
+.observatory[data-stage=observation] #course-progress {
+  left: auto;
+  right: calc(48 * var(--type-unit));
+  top: calc(48 * var(--type-unit));
+}
 #course-progress:focus,
 #course-progress:focus-visible { outline: none; }
 .newton-stepper > li { position: relative; }
