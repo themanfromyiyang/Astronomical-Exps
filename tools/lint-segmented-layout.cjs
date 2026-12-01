@@ -67,6 +67,10 @@ async function main() {
   const brandChecks = [];
   const strictPalette = process.argv.includes('--brand-colors');
   const preview = process.env.SEGMENTED_LINT_URL;
+  if (strictPalette && preview) {
+    throw new Error('lint:brand requires the eight default experiment entries. Unset SEGMENTED_LINT_URL.');
+  }
+  let activeCheck = 'starting the local server';
   try {
     let base = process.env.BASE_URL;
     if (!base && !preview) {
@@ -74,7 +78,21 @@ async function main() {
         { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });
       base = await startServer(server);
     }
-    browser = await chromium.launch(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
+    const channel = process.env.BROWSER_CHANNEL;
+    async function openExperiment(page, experiment) {
+      page.setDefaultTimeout(12000);
+      await page.goto(preview || base + '/experiments/' + experiment + '/');
+      if (!preview && ['lunar-crater-height', 'earth-circumference', 'light-pollution'].includes(experiment)) {
+        await page.waitForURL(url => url.pathname !== '/experiments/' + experiment + '/');
+      }
+      await page.evaluate(async () => { await document.fonts.ready; });
+      if (!preview && experiment === 'lunar-crater-height') {
+        await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--stage-scale') !== '');
+      }
+      if (!preview && stepperHosts[experiment]) {
+        await page.locator(stepperHosts[experiment]).waitFor({ state: 'attached' });
+      }
+    }
     let page;
     async function collect(experiment, viewport, state) {
       if (!preview) {
@@ -132,20 +150,14 @@ async function main() {
       const viewport = { width, height: width * 9 / 16 };
 
       for (const experiment of preview ? ['light-pollution'] : experiments) {
+        // Closing a page releases its context. Restart Chromium as well so
+        // WebGL renderer and GPU processes cannot accumulate across experiments.
+        activeCheck = `${experiment} ${width} launching Chromium (${channel || 'Playwright default'})`;
+        browser = await chromium.launch(channel ? { channel } : {});
+        activeCheck = `${experiment} ${width} layout`;
         page = await browser.newPage({ reducedMotion: 'reduce', viewport });
-        page.setDefaultTimeout(12000);
         try {
-          await page.goto(preview || base + '/experiments/' + experiment + '/');
-          if (!preview && ['lunar-crater-height', 'earth-circumference', 'light-pollution'].includes(experiment)) {
-            await page.waitForURL(url => url.pathname !== '/experiments/' + experiment + '/');
-          }
-          await page.evaluate(async () => { await document.fonts.ready; });
-          if (!preview && experiment === 'lunar-crater-height') {
-            await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--stage-scale') !== '');
-          }
-          if (!preview && stepperHosts[experiment]) {
-            await page.locator(stepperHosts[experiment]).waitFor({ state: 'attached' });
-          }
+          await openExperiment(page, experiment);
           await collect(experiment, viewport, '入口');
           if (experiment === 'light-pollution') await inspectLights(experiment, viewport);
           if (experiment === 'foucault-pendulum') {
@@ -191,29 +203,36 @@ async function main() {
             await collect(experiment, viewport, '辅助轮廓');
           }
         } catch (error) {
+          if (!browser.isConnected()) throw error;
           errors.push({ experiment, viewport, message: error.message });
         } finally {
           await page.close();
         }
+        activeCheck = `${experiment} ${width} interaction states`;
         const interactionPage = await browser.newPage({ viewport });
-        interactionPage.setDefaultTimeout(12000);
         try {
-          await interactionPage.goto(preview || base + '/experiments/' + experiment + '/');
-          if (!preview && ['lunar-crater-height', 'earth-circumference', 'light-pollution'].includes(experiment)) {
-            await interactionPage.waitForURL(url => url.pathname !== '/experiments/' + experiment + '/');
-          }
-          await interactionPage.evaluate(async () => { await document.fonts.ready; });
+          await openExperiment(interactionPage, experiment);
           await inspectInteraction(interactionPage, experiment, viewport, tolerance, interactions, ruleChecks);
         } catch (error) {
+          if (!browser.isConnected()) throw error;
           errors.push({ experiment, viewport, rule: 'interaction-states', message: error.message });
         } finally {
           await interactionPage.close();
         }
+        await browser.close();
+        browser = undefined;
       }
     }
+  } catch (error) {
+    const hint = browser && !browser.isConnected()
+      ? ' Chromium disconnected. Rerun with DEBUG=pw:browser for browser process logs.' : '';
+    throw new Error(`Layout checks stopped at ${activeCheck}.${hint}`, { cause: error });
   } finally {
-    await browser?.close();
-    server?.kill();
+    try {
+      await browser?.close();
+    } finally {
+      server?.kill();
+    }
   }
   const report = { rule: 'segmented-control-geometry', toleranceCssPx: tolerance,
     coverage, samples, failures, interactions, ruleChecks, brandChecks, errors };

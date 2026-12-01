@@ -23,6 +23,7 @@ jobs:
       - run: npm run export -- newton-telescope
       - run: npm run export -- light-pollution
       - run: npm run test:browser
+      - run: npm run lint:brand
       - name: Changed scope (maintainer review report)
         if: github.event_name == 'pull_request'
         env:
