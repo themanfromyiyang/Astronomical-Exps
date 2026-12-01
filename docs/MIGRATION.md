@@ -28,7 +28,7 @@
 | Newton/interaction-preview/newton-progress-adapter.js | experiments/newton-telescope/adapters/newton-progress-adapter.js |
 | 手势图片 | shared/assets/hands-flat |
 | 本地综合 HTML | prototypes |
-| Generated-Resources | archive/generated-resources |
+| Generated-Resources | 仓库外历史归档中的 `archive/generated-resources` |
 
 正式页面不引用 previews；预览可显式引用 Newton 的状态机和示例素材，不代表它们是公共 API。保留历史候选资源而不凭名称删除。旧位置可能因已有服务进程工作目录占用留下空目录，它们无文件，不进入 Git。
 

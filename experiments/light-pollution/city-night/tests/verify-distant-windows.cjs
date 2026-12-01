@@ -55,28 +55,48 @@ async function verify(browser, url, disconnected) {
     const presetSamples = () => page.evaluate(() =>
       [[1610,476],[1795,466],[2370,490],[1349,565],[1880,510],[1800,800]]
         .map(point => scenePreview.pixel(...point)));
+    const skylineHaze = () => page.evaluate(() =>
+      [[530,475],[1370,480],[2260,430]].map(point => scenePreview.pixel(...point)));
+    const fullSkylineHaze = await skylineHaze();
     const allLights = await presetSamples();
+    const fullHalo = await haloSample();
     await level('必要照明').check();
     await settle();
     const essential = await presetSamples();
     const essentialStars = await page.evaluate(() => scenePreview.sky().visibleStars);
     await page.screenshot({ path: path.join(output, prefix + '-essential.png') });
-    await level('较亮').check();
-    await settle();
-    const cityOnly = await pixels();
-    await page.screenshot({ path: path.join(output, prefix + '-city-only.png') });
-    const fullHalo = await haloSample();
+    const essentialPixels = await pixels();
     await level('全暗').check();
     await settle();
     const off = await pixels();
-    const noLights = await presetSamples();
     const sum = rgb => rgb.slice(0, 3).reduce((a,b) => a+b,0);
+    const darkSkylineHaze = await skylineHaze();
+    for (const [i, sample] of fullSkylineHaze.entries()) {
+      assert(sum(sample) > sum(darkSkylineHaze[i]) + 40, 'city glow dims across the skyline');
+    }
+    // Isolate the emissive windows from the diffuse glow before comparing off pixels.
+    await page.keyboard.down('Control');
+    const developer = page.getByRole('region', {name:'开发者模式：城市光晕'});
+    await developer.waitFor();
+    await page.keyboard.up('Control');
+    const halo = developer.getByRole('slider', {name:'总强度'});
+    const originalHalo = await halo.inputValue();
+    await halo.fill('0');
+    await settle();
+    const noLights = await presetSamples();
+    await level('必要照明').check();
+    await settle();
+    const essentialWithoutHaze = await presetSamples();
+    await level('全暗').check();
+    await halo.fill(originalHalo);
+    await developer.getByRole('button', {name:'关闭',exact:true}).click();
+    await settle();
     for (let i = 0; i < 3; i++) {
-      assert.deepEqual(essential[i], noLights[i], 'distant ad screen is dark');
+      assert.deepEqual(essentialWithoutHaze[i], noLights[i], 'distant ad screen is dark');
       assert(sum(allLights[i]) > sum(essential[i]) + 50);
     }
     for (let i = 3; i < 5; i++) {
-      assert(sum(essential[i]) > sum(noLights[i]) + 50, 'necessary light remains lit');
+      assert(sum(essentialWithoutHaze[i]) > sum(noLights[i]) + 50, 'necessary light remains lit');
     }
     assert.deepEqual(essential[5], allLights[5], 'nearby mall lighting remains independent');
     assert(await page.evaluate(() => scenePreview.sky().visibleStars) > essentialStars);
@@ -95,7 +115,7 @@ async function verify(browser, url, disconnected) {
 
     const energy = pixel => pixel.slice(0, 3).reduce((sum, channel) => sum + channel, 0);
     for (let i = lights.length; i < lights.length + searchlights.length; i++) {
-      assert(energy(firstOn[i]) > energy(cityOnly[i]) + 20);
+      assert(energy(firstOn[i]) > energy(essentialPixels[i]) + 20);
     }
     for (let i = 0; i < 12; i++) await level(i % 2 ? '全暗' : '极亮').check();
     await settle();
@@ -130,7 +150,7 @@ async function verify(browser, url, disconnected) {
     assert.notDeepEqual(await movingStripe(), stripeStart, 'selected beam sweeps');
     assert.equal(afterMotion.staticDraws, beforeMotion.staticDraws);
     assert.equal(afterMotion.uploads, beforeMotion.uploads);
-    await level('较亮').check();
+    await level('必要照明').check();
     await settle();
     const starPixels = () => page.evaluate(() => scenePreview.stars().slice(0, 20)
       .map(([x,y]) => scenePreview.pixel(Math.floor(x), Math.floor(y))));

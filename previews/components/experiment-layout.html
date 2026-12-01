@@ -1,4 +1,27 @@
 <!doctype html>
+<!-- Phosphor Icons Fill · https://github.com/phosphor-icons/core
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -7,10 +30,16 @@
   <link rel="stylesheet" href="../../shared/typography/typography.css">
   <link rel="stylesheet" href="../../shared/components/experiment-layout.css">
   <link rel="stylesheet" href="experiment-layout.css">
+  <link rel="stylesheet" href="../../shared/components/brand-themes.css">
 </head>
-<body>
+<body data-brand-theme="data">
   <main class="preview-shell">
     <div class="preview-toolbar" aria-label="布局预览选项">
+      <div class="option-group" role="group" aria-label="主题配色">
+        <span>主题</span>
+        <button type="button" data-theme-option="data" aria-pressed="true">Data 08 · 蓝青</button>
+        <button type="button" data-theme-option="analysis" aria-pressed="false">Analysis 05 · 紫</button>
+      </div>
       <div class="option-group" role="group" aria-label="右上角内容">
         <span>右上角</span>
         <button type="button" data-top-mode="progress" aria-pressed="true">进度控件</button>
@@ -20,13 +49,13 @@
         <span>主按钮</span>
         <button type="button" data-action-target="primary" data-format="label" aria-pressed="false">纯文字</button>
         <button type="button" data-action-target="primary" data-format="icon" aria-pressed="false">纯 ICON</button>
-        <button type="button" data-action-target="primary" data-format="icon-label" aria-pressed="true">文字 + ICON</button>
+        <button type="button" data-action-target="primary" data-format="icon-label" aria-pressed="true">ICON + 文字</button>
       </div>
       <div class="option-group" role="group" aria-label="次按钮内容形式">
         <span>次按钮</span>
         <button type="button" data-action-target="secondary" data-format="label" aria-pressed="false">纯文字</button>
         <button type="button" data-action-target="secondary" data-format="icon" aria-pressed="false">纯 ICON</button>
-        <button type="button" data-action-target="secondary" data-format="icon-label" aria-pressed="true">文字 + ICON</button>
+        <button type="button" data-action-target="secondary" data-format="icon-label" aria-pressed="true">ICON + 文字</button>
       </div>
       <label class="guide-toggle">
         <input id="layout-guides" type="checkbox" checked>
@@ -46,37 +75,34 @@
           <div class="experiment-layout__status" id="layout-status-slot">
             <nav class="demo-stage-progress" id="demo-stage-progress" aria-label="实验进度">
               <ol>
-                <li class="current" aria-current="step">
-                  <span class="step-number" aria-hidden="true"></span>
-                  <span class="step-order" aria-hidden="true">1</span>
+                <li>
+                  <span class="step-number" aria-hidden="true">1</span>
                   <span>选取观测点</span>
                 </li>
-                <li>
-                  <span class="step-number" aria-hidden="true"></span>
-                  <span class="step-order" aria-hidden="true">2</span>
+                <li aria-current="step">
+                  <span class="step-number" aria-hidden="true">2</span>
                   <span>观测正午夹角</span>
                 </li>
                 <li>
-                  <span class="step-number" aria-hidden="true"></span>
-                  <span class="step-order" aria-hidden="true">3</span>
+                  <span class="step-number" aria-hidden="true">3</span>
                   <span>计算地球周长</span>
                 </li>
               </ol>
             </nav>
             <button class="experiment-action experiment-action--secondary experiment-action--icon-label" id="layout-top-action" type="button" hidden>
+              <svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,109.66-32,32a8,8,0,0,1-11.32-11.32L148.69,136H88a8,8,0,0,1,0-16h60.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,173.66,133.66Z"/></svg>
               <span class="experiment-action__label">计算地球周长</span>
-              <span class="experiment-action__icon" aria-hidden="true">→</span>
             </button>
           </div>
 
           <div class="experiment-layout__actions" id="layout-actions" role="group" aria-label="当页实验操作">
             <button class="experiment-action experiment-action--secondary experiment-action--icon-label" id="layout-secondary-action" type="button">
-              <span class="experiment-action__icon" aria-hidden="true">↺</span>
+              <svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><mask id="layout-reset-cutout"><rect width="256" height="256" fill="white"/><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z" transform="translate(51.2 51.2) scale(.6)" fill="black"/></mask><circle cx="128" cy="128" r="104" mask="url(#layout-reset-cutout)"/></svg>
               <span class="experiment-action__label">重置</span>
             </button>
             <button class="experiment-action experiment-action--primary experiment-action--icon-label" id="layout-primary-action" type="button">
+              <svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>
               <span class="experiment-action__label">开始观测</span>
-              <span class="experiment-action__icon" aria-hidden="true">▶</span>
             </button>
           </div>
         </div>

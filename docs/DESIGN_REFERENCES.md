@@ -20,4 +20,4 @@
 
 图标尽量选同一套；组件和动效要服务于实验操作，避免遮挡读数或分散注意力。使用外部代码、图标或资源前，核对对应许可和依赖，保留来源说明，并按项目要求本地保存，保证离线可用。
 
-这些网站供学习参考。实际页面仍遵循[实验需求](../Function-Spec/README.md)、[视觉规范](../Visual-Spec/README.md)和[公共组件规则](COMPONENT_POLICY.md)。
+这些网站供学习参考。实际页面仍遵循[各实验需求](../README.md#实验目录)、[视觉规范](../Visual-Spec/README.md)和[公共组件规则](COMPONENT_POLICY.md)。

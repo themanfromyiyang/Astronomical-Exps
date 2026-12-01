@@ -68,11 +68,13 @@
 | --- | --- | --- |
 | 纯文字 | `experiment-action--label-only` | 隐藏图标，仅保留文字 |
 | 纯 ICON | `experiment-action--icon-only` | 方形 `64×64px`；必须有 `aria-label` |
-| 文字 + ICON | `experiment-action--icon-label` | 图标与文字间距 10px |
+| ICON + 文字 | `experiment-action--icon-label` | 图标在前，文字在后，间距 10px |
 
-按钮字号按角色沿用字体规范：主按钮 36/600，次按钮 24/400。图标不单独承担含义，纯 ICON 必须提供可访问名称。
+当页主、次操作有文字时统一使用 24 px／600，图标使用 24×24 px 面性图标。主操作使用主题浅色填底和深色文字，次操作使用低强调的主题描边及低对比底色。右上顺序跨页按钮沿用 24 px／400。纯 ICON 必须提供可访问名称。字号以[统一字体规范](../shared/typography/README.md)为准。
 
 ## 公共标记
+
+示例图标采用 Phosphor Icons Fill，来源和 MIT 许可见 [Layout Demo](../previews/components/experiment-layout.html)。
 
 ```html
 <div class="experiment-layout">
@@ -82,19 +84,19 @@
 
   <div class="experiment-layout__status">
     <button class="experiment-action experiment-action--secondary experiment-action--icon-label" type="button">
+      <svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,109.66-32,32a8,8,0,0,1-11.32-11.32L148.69,136H88a8,8,0,0,1,0-16h60.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,173.66,133.66Z"/></svg>
       <span class="experiment-action__label">计算地球周长</span>
-      <span class="experiment-action__icon" aria-hidden="true">→</span>
     </button>
   </div>
 
   <div class="experiment-layout__actions" role="group" aria-label="当页实验操作">
     <button class="experiment-action experiment-action--secondary experiment-action--icon-label" type="button">
-      <span class="experiment-action__icon" aria-hidden="true">↺</span>
+      <svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><mask id="layout-reset-cutout"><rect width="256" height="256" fill="white"/><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z" transform="translate(51.2 51.2) scale(.6)" fill="black"/></mask><circle cx="128" cy="128" r="104" mask="url(#layout-reset-cutout)"/></svg>
       <span class="experiment-action__label">重置</span>
     </button>
     <button class="experiment-action experiment-action--primary experiment-action--icon-label" type="button">
+      <svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>
       <span class="experiment-action__label">开始观测</span>
-      <span class="experiment-action__icon" aria-hidden="true">▶</span>
     </button>
   </div>
 </div>

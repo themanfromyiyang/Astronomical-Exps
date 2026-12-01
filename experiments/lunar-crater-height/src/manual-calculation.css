@@ -1,14 +1,14 @@
 .lunar-manual-tools{position:absolute;left:50%;bottom:36px;translate:-50% 0;z-index:8}
-#manualEntry{width:max-content;display:grid;gap:10px;padding:12px 16px;background:#142b38f5;border:1px solid #74909d;border-radius:12px;color:#fff0c9}
+#manualEntry{width:max-content;display:grid;gap:10px;padding:12px 16px;background:var(--lunar-control-surface);border:1px solid var(--lunar-brand-60);border-radius:12px;color:var(--lunar-control-pale)}
 #manualEntry[hidden],#lunarManualGrid[hidden]{display:none}
 .manual-equation,.manual-actions{display:flex;align-items:center;gap:8px}
-#manualGridHint{margin-right:auto;color:#ffdfa3}
+#manualGridHint{margin-right:auto;color:var(--lunar-control-pale)}
 #manualResult:not(:empty) + #manualGridHint{display:none}
 .manual-actions output:empty{margin-right:0}
-.manual-actions output{margin-right:auto;color:#ffdfa3;font-variant-numeric:tabular-nums}
+.manual-actions output{margin-right:auto;color:var(--lunar-control-pale);font-variant-numeric:tabular-nums}
 #manualEntry button{min-width:48px;min-height:46px}
-#manualConfirm:not(:disabled){background:#eed5a1;color:#142733}
-#manualEntry input{box-sizing:border-box;width:98px;min-height:46px;padding:4px 8px;border:1px solid #77909b;border-radius:8px;background:#102334;color:#fff0cb;font:inherit}
+#manualConfirm:not(:disabled){background:var(--lunar-control-highlight);color:var(--lunar-control-ink)}
+#manualEntry input{box-sizing:border-box;width:98px;min-height:46px;padding:4px 8px;border:1px solid var(--lunar-brand-60);border-radius:999px;background:var(--lunar-brand-22);color:var(--lunar-control-ink);font:inherit}
 #lunarManualGrid{position:absolute;inset:0;z-index:3;pointer-events:none;
   --grid-line:#f2b900e6;
   background-image:linear-gradient(to right,var(--grid-line) 1.5px,transparent 1.5px),linear-gradient(to bottom,var(--grid-line) 1.5px,transparent 1.5px);

@@ -3,9 +3,9 @@ import { mountTuneCollapse } from './tune-collapse.js';
 const STORAGE_KEY = 'foucault-globe-turn-v1';
 const DEFAULTS = {
   leftX: 67,
-  leftY: 700,
-  rightX: 612,
-  rightY: 700,
+  leftY: 496,
+  rightX: 660,
+  rightY: 496,
   width: 46,
   height: 97,
   stroke: 12,
@@ -42,6 +42,11 @@ export function mountGlobeTurnPanel() {
   const inputs = [...panel.querySelectorAll('[data-turn]')];
   const saved = {};
   try { Object.assign(saved, JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}); } catch {}
+  // Move untouched defaults from the previous layout while keeping custom positions.
+  const previousDefaults = { leftY: 700, rightX: 612, rightY: 700 };
+  for (const [key, value] of Object.entries(previousDefaults)) {
+    if (Number(saved[key]) === value) delete saved[key];
+  }
   const values = { ...DEFAULTS };
   for (const input of inputs) {
     const key = input.dataset.turn;

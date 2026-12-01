@@ -2,25 +2,27 @@
 // Local host adapter uses the public OpticalBeam API and the Earth scene frame event.
 let renderer, scene, camera, beam, renderedAngle;
 
-function incomingGradient(ctx,width,height,[dx,dy],distance){
- const norm=Math.hypot(dx,dy);
- const x=dx/norm,y=dy/norm;
- const halfSpan=(Math.abs(x)*width+Math.abs(y)*height)/2;
- const startX=width/2-x*halfSpan,startY=height/2-y*halfSpan;
- return ctx.createLinearGradient(startX,startY,startX+x*distance,startY+y*distance);
-}
-
-function drawSunEdgeGlow(ctx,width,height,direction,opacity){
- if(Math.hypot(direction[0],direction[1])<1e-8)return;
- const gradient=incomingGradient(ctx,width,height,direction,height*.32);
- gradient.addColorStop(0,'#ffd27e68');
- gradient.addColorStop(.35,'#e9ad4630');
- gradient.addColorStop(1,'#e9ad4600');
- ctx.save();
- ctx.globalAlpha*=opacity;
- ctx.fillStyle=gradient;
- ctx.fillRect(0,0,width,height);
- ctx.restore();
+function drawSunEdgeGlow(ctx, width, height, dx, dy) {
+  const distance = height * .32;
+  const edgeX = dx < 0 ? width : 0;
+  const edgeY = dy < 0 ? height : 0;
+  // Blend the two illuminated edges so diagonal incidence lights both sides.
+  const edges = [
+    [Math.abs(dx), edgeX, 0, edgeX + Math.sign(dx) * distance, 0],
+    [Math.abs(dy), 0, edgeY, 0, edgeY + Math.sign(dy) * distance],
+  ];
+  ctx.save();
+  for (const [strength, x0, y0, x1, y1] of edges) {
+    if (strength < 1e-8) continue;
+    const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+    gradient.addColorStop(0, '#ffd27e68');
+    gradient.addColorStop(.35, '#e9ad4630');
+    gradient.addColorStop(1, '#e9ad4600');
+    ctx.globalAlpha = strength;
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.restore();
 }
 
 function drawSunRays(ctx, width, height, angle) {
@@ -33,12 +35,12 @@ function drawSunRays(ctx, width, height, angle) {
     scene = new T.Scene();
     camera = new T.OrthographicCamera(0, width, 0, height, .1, 20);
     camera.position.z = 5;
-    beam = new window.SharedComponents.OpticalBeam({ THREE: T, parent: scene, width: 3, zOffset: 0 });
+    beam = new window.SharedComponents.OpticalBeam({ THREE: T, parent: scene, width: 4, zOffset: 0 });
     const extent = Math.hypot(width, height);
     for (let offset = -extent; offset <= extent; offset += 68) {
       beam.addSegment([-extent, offset, 0], [extent, offset, 0], { color: 0xffd395 });
     }
-    beam.setOpacity(.8);
+    beam.setOpacity(.95);
     beam.group.position.set(width / 2, height / 2, 0);
   }
   if (angle !== renderedAngle) {
@@ -93,8 +95,7 @@ export function mountEarthSunlight(earthScene) {
     previousFrame = frame;
     ctx.clearRect(0, 0, width, height);
     if (angle === null) return;
-    const direction = [Math.cos(angle), Math.sin(angle)];
-    drawSunEdgeGlow(ctx, width, height, direction, 1);
+    drawSunEdgeGlow(ctx, width, height, Math.cos(angle), Math.sin(angle));
     drawSunRays(ctx, width, height, angle);
     maskGlobeShadow(ctx, centre, radius, angle, Math.hypot(width, height));
   }

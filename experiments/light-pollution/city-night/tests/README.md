@@ -52,3 +52,7 @@ Glitch与Bloom联动：导出独立测试离线包后运行 verify-screen-glitch
 C 方案远景：运行 node experiments/light-pollution/city-night/tests/verify-distant-windows.cjs。通过实验根入口及断网离线包分别比较全亮和关灯，检查三个城市光样点、三个探照灯区域样点和前景／商场保护样点，重复切换并核对纹理上传数和 WebGL 错误。可用 CITY_URL 和 CITY_OUT 指定当前工作区入口与独立输出目录。
 
 课堂照明三档与单灯特写：node experiments/light-pollution/city-night/tests/verify-classroom-lighting.cjs。默认 HTTP 端口 11460，离线文件 dist/light-pollution/index.html，可用 CITY_URL 和 CITY_OFFLINE 指定。检查全局开关与星空、单灯局部与全景隔离、星位与纹理复用。
+
+路灯灯罩配光：导出离线包后运行 `node experiments/light-pollution/city-night/tests/verify-road-cones.cjs`。检查四种灯罩、三档亮度、灯头周围与落地光斑的像素、局部往返和静态资源复用。可用 CITY_URL 和 CITY_OUT 指定在线入口和截图目录。
+
+`verify-glare-clipping.cjs` 是 2026-11-16 的历史前后对照脚本，依赖该次留存的运行代码、接收纹理和旧灯罩控件。当前配光使用上面的路灯专项。

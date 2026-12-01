@@ -11,9 +11,16 @@ body {
 }
 
 body {
+  --stage-base: #091e27;
+  --action-ink: var(--brand-ink);
+  --action-highlight: var(--brand-highlight);
   background: #070d1b;
   color: #e9f1ff;
   font-family: var(--font-ui);
+}
+
+body[data-brand-theme="analysis"] {
+  --stage-base: #19152e;
 }
 
 .preview-shell {
@@ -60,6 +67,7 @@ body {
 }
 
 .preview-toolbar button {
+  border-radius: 999px;
   padding: 7px 11px;
   border-color: transparent;
   background: transparent;
@@ -67,12 +75,16 @@ body {
 }
 
 .preview-toolbar button:hover {
-  background: #21314d;
+  background: color-mix(in srgb, var(--brand) 30%, #111b31);
 }
 
 .preview-toolbar button[aria-pressed="true"] {
-  background: #8bb9f5;
-  color: #0d1b30;
+  background: var(--brand-60);
+  color: var(--action-ink);
+}
+
+.preview-toolbar [data-theme-option][aria-pressed="true"] {
+  background: var(--action-highlight);
 }
 
 .guide-toggle {
@@ -86,7 +98,7 @@ body {
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: #8bb9f5;
+  accent-color: var(--brand-60);
 }
 
 .stage-viewport {
@@ -113,9 +125,9 @@ body {
   overflow: hidden;
   color: #edf4ff;
   background:
-    radial-gradient(circle at 77% 23%, #23477d52 0 8%, transparent 31%),
-    radial-gradient(circle at 22% 82%, #294b8040 0 9%, transparent 35%),
-    linear-gradient(155deg, #111d38 0%, #091226 48%, #070d1d 100%);
+    radial-gradient(circle at 77% 23%, color-mix(in srgb, var(--brand) 36%, transparent) 0 8%, transparent 31%),
+    radial-gradient(circle at 22% 82%, color-mix(in srgb, var(--brand) 25%, transparent) 0 9%, transparent 35%),
+    linear-gradient(155deg, color-mix(in srgb, var(--brand) 20%, var(--stage-base)), var(--stage-base) 48%, #070d1b);
 }
 
 .star-field {
@@ -142,91 +154,93 @@ body {
 
 .experiment-action {
   border: 1px solid transparent;
+  border-radius: 999px;
   cursor: pointer;
 }
 
-.experiment-action:focus-visible {
-  outline: 2px solid #d8e8ff;
+.experiment-action:focus-visible,
+.preview-toolbar button:focus-visible {
+  outline: 2px solid var(--brand-22);
   outline-offset: 4px;
 }
 
 .experiment-action--primary {
-  border-color: #f3db9f;
-  background: linear-gradient(145deg, #f2d28d, #d6b16b);
-  color: #263143;
+  background: var(--action-highlight);
+  color: var(--action-ink);
 }
 
 .experiment-action--primary:hover {
-  background: linear-gradient(145deg, #f7dea5, #dfbd78);
+  border-color: var(--action-ink);
 }
 
 .experiment-action--secondary {
-  border-color: #7186a3;
-  background: #17263f;
-  color: #dce8f8;
+  border-color: var(--brand-60);
+  background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 36%, var(--stage-base)), var(--stage-base));
+  color: var(--brand-22);
 }
 
 .experiment-action--secondary:hover {
-  background: #223652;
+  background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 53%, var(--stage-base)), var(--stage-base));
 }
 
-.experiment-action__icon {
-  display: grid;
-  place-items: center;
-  font-size: calc(26 * var(--type-unit));
-  line-height: 1;
+.demo-stage-progress {
+  --step-gap: calc(34 * var(--type-unit));
+  --step-badge-size: calc(40 * var(--type-unit));
 }
 
-.experiment-action--secondary .experiment-action__icon {
-  font-size: calc(24 * var(--type-unit));
-}
-
-/* Presentation of the existing horizontal stage-progress control. */
 .demo-stage-progress ol {
   display: flex;
   align-items: center;
-  gap: calc(40 * var(--type-unit));
+  gap: var(--step-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .demo-stage-progress li {
+  position: relative;
   display: flex;
   align-items: center;
   gap: calc(10 * var(--type-unit));
-  color: #91a7c0;
+  padding: calc(6 * var(--type-unit)) calc(10 * var(--type-unit)) calc(6 * var(--type-unit)) calc(6 * var(--type-unit));
+  border-radius: 999px;
+  color: var(--brand-13);
   font-size: var(--type-body);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }
 
-.demo-stage-progress .step-number {
-  width: calc(40 * var(--type-unit));
-  height: calc(40 * var(--type-unit));
-  border: 2px solid #60748e;
-  border-radius: 50%;
+.demo-stage-progress li + li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(5 * var(--type-unit) - var(--step-gap));
+  inline-size: calc(var(--step-gap) - 10 * var(--type-unit));
+  border-block-start: max(1px, calc(2 * var(--type-unit))) dashed var(--brand-40);
+  transform: translateY(-50%);
 }
 
-.demo-stage-progress .step-order {
-  color: #9bb2cb;
-  font-size: var(--type-body);
+.demo-stage-progress .step-number {
+  display: grid;
+  place-items: center;
+  inline-size: var(--step-badge-size);
+  block-size: var(--step-badge-size);
+  flex: none;
+  border-radius: 50%;
+  background: var(--action-highlight);
+  color: var(--action-ink);
   font-variant-numeric: tabular-nums;
 }
 
-.demo-stage-progress .current {
-  color: #f1d8a2;
-  font-weight: 500;
+.demo-stage-progress [aria-current="step"] {
+  background: var(--action-highlight);
+  color: var(--action-ink);
 }
 
-.demo-stage-progress .current .step-number {
-  border-color: #ead09b;
-  background: #ead09b;
-}
-
-.demo-stage-progress .current .step-order {
-  color: #f1d8a2;
+.demo-stage-progress [aria-current="step"] .step-number {
+  background: var(--stage-base);
+  color: var(--brand-13);
 }
 
 .layout-guide {
@@ -379,24 +393,6 @@ body {
 
   .demo-stage-progress {
     display: none;
-  }
-
-  .demo-stage-progress ol {
-    gap: 12px;
-  }
-
-  .demo-stage-progress li {
-    gap: 5px;
-    font-size: 12px;
-  }
-
-  .demo-stage-progress .step-number {
-    width: 22px;
-    height: 22px;
-  }
-
-  .demo-stage-progress .step-order {
-    font-size: 12px;
   }
 
   .layout-stage[data-top-mode="button"] #layout-top-action {

@@ -7,7 +7,6 @@ export function mountAngleGuide(scene) {
     <circle class="calculation-center-halo" r="16"/><circle class="calculation-center-dot" r="4"/>
     <path class="angle-radius angle-radius-sun"/><path class="angle-radius angle-radius-site"/>
     <path class="angle-arc"/><g class="calculation-rods">
-      <g class="solar-field"></g>
       <g data-rod="site"><path class="calculation-rod"/><path class="calculation-shadow"/><path class="calculation-ray"/><path class="calculation-right"/><path class="calculation-zenith"/><text class="rod-length"/><text class="shadow-length"/><text class="zenith-label"/></g>
     </g>
   </svg>
@@ -25,12 +24,6 @@ export function mountAngleGuide(scene) {
   const value = host.querySelector('output');
   let progress = 0, arcProgress = 0;
   let angleFrame = 0;
-  const solarPaths = Array.from({ length: 5 }, () => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', 'solar-ray');
-    host.querySelector('.solar-field').append(path);
-    return path;
-  });
   let rodGrow = 0;
   let rodGrowId = 0;
   let wasMeasuring = false;
@@ -102,18 +95,7 @@ export function mountAngleGuide(scene) {
     const rayLen = Math.hypot(rdx0, rdy0) || 1;
     const rdx = rdx0 / rayLen;
     const rdy = rdy0 / rayLen;
-    const siteMark = drawSite(rodsHost.querySelector('[data-rod=site]'), site.normal, shadowCm, altitude ?? 0, { x: rdx, y: rdy });
-    const field = rodsHost.querySelector('.solar-field');
-    field.style.display = rodGrow > 0.62 ? '' : 'none';
-    const origin = place(sub.normal, 0);
-    const px = -rdy;
-    const py = rdx;
-    solarPaths.forEach((path, i) => {
-      const o = (i - 2) * 78;
-      const x = origin.x + px * o;
-      const y = origin.y + py * o;
-      path.setAttribute('d', `M${x - rdx * 520} ${y - rdy * 520}L${x + rdx * 220} ${y + rdy * 220}`);
-    });
+    drawSite(rodsHost.querySelector('[data-rod=site]'), site.normal, shadowCm, altitude ?? 0, { x: rdx, y: rdy });
     rodsHost.dataset.ready = shadowCm == null ? 'partial' : 'measured';
   }
   function paint() {

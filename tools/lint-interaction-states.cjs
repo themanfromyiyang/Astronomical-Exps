@@ -28,8 +28,11 @@ const scenarios = {
     await page.locator('#lightPanel [data-nudge="5"]').click();
     return {
       name: '光照与辅助轮廓往返',
-      anchors: ['light', 'start', 'measure', 'height'].map(step =>
-        page.locator(`.measurement-steps [data-step="${step}"]`)),
+      anchors: [
+        ...['light', 'start', 'measure', 'height'].map(step =>
+          page.locator(`.measurement-steps [data-step="${step}"]`)),
+        page.locator('#confirmLight:visible, #start:visible')
+      ],
       forward: async () => {
         await checkLunarInlineEditor(page, 'angle', record);
         await forward.click();
@@ -136,7 +139,33 @@ const scenarios = {
 };
 
 const additionalScenarios = {
-  'lunar-crater-height': async page => {
+  'lunar-crater-height': [
+    async page => {
+      const outline = page.locator('#start');
+      const back = page.locator('#previousStep');
+      const currentStep = step => page.locator(`.measurement-steps [data-step="${step}"][aria-current="step"]`).waitFor();
+      const selectPeak = () => page.getByRole('button', { name: '选择右侧山峰 A', exact: true }).first().click();
+      return {
+        name: '环形山主副按钮跨阶段点击区',
+        anchors: [page.locator('#start:visible, #height:visible'), back],
+        a: () => currentStep('start'),
+        b: async () => {
+          await currentStep('height');
+          await page.locator('#height').click({ trial: true });
+        },
+        forward: async confirm => {
+          await outline.click();
+          await confirm('measure', () => currentStep('measure'), '选点前');
+          await selectPeak();
+        },
+        back: async confirm => {
+          await back.click();
+          await confirm('measure', () => currentStep('measure'), '返回选点');
+          await back.click();
+        }
+      };
+    },
+    async page => {
     await page.locator('#start').click();
     await page.locator('[data-rim-candidate][data-side=right]').first().click();
     const manual=page.locator('#manualCalculation');
@@ -147,7 +176,8 @@ const additionalScenarios = {
       a:()=>page.locator('#manualEntry').waitFor({state:'hidden'}),
       b:()=>page.locator('#lunarManualGrid').waitFor({state:'visible'})
     };
-  },
+    }
+  ],
   'solar-lunar-eclipses': async page => {
     const solar = page.locator('#solarCategory');
     const lunar = page.locator('[data-event=lunar]');
@@ -231,10 +261,19 @@ async function checkLunarInlineEditor(page, id, record) {
 }
 
 async function measure(anchors) {
-  return Promise.all(anchors.map(async locator => {
+  return Promise.all(anchors.map(async anchor => {
+    const locator = anchor.expandedWith ? anchor.locator : anchor;
     const box = await locator.boundingBox();
     assert(box?.width > 0 && box.height > 0, `固定控件缺失或不可见: ${locator}`);
-    return box;
+    const expanded = await anchor.expandedWith?.boundingBox();
+    if (!expanded) return box;
+    const x = Math.min(box.x, expanded.x);
+    const y = Math.min(box.y, expanded.y);
+    return {
+      x, y,
+      width: Math.max(coordinate(box, 'right'), coordinate(expanded, 'right')) - x,
+      height: Math.max(coordinate(box, 'bottom'), coordinate(expanded, 'bottom')) - y
+    };
   }));
 }
 
@@ -264,7 +303,9 @@ async function inspectScenario(prepare, page, experiment, viewport, tolerance, r
         for (const dimension of dimensions) {
           const delta = coordinate(box, dimension) - coordinate(reference, dimension);
           if (Math.abs(delta) > tolerance) {
-            run.violations.push({ phase, state, scope, anchor: String(scenario.anchors[index]), dimension, delta });
+            const anchor = scenario.anchors[index];
+            const label = anchor.expandedWith ? `${anchor.locator} + ${anchor.expandedWith}` : String(anchor);
+            run.violations.push({ phase, state, scope, anchor: label, dimension, delta });
           }
         }
       }
@@ -291,8 +332,8 @@ async function inspectScenario(prepare, page, experiment, viewport, tolerance, r
 async function inspectInteraction(page, experiment, viewport, tolerance, report, ruleChecks = []) {
   const record = check => ruleChecks.push({ experiment, viewport, ...check });
   await inspectScenario(scenarios[experiment], page, experiment, viewport, tolerance, report, record);
-  if (additionalScenarios[experiment]) {
-    await inspectScenario(additionalScenarios[experiment], page, experiment, viewport, tolerance, report, record);
+  for (const prepare of [].concat(additionalScenarios[experiment] ?? [])) {
+    await inspectScenario(prepare, page, experiment, viewport, tolerance, report, record);
   }
   await inspectPageRules(page, experiment, tolerance, record);
 }

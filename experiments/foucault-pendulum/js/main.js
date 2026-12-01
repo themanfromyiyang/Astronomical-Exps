@@ -9,10 +9,10 @@ import {mountDebug} from './debug-panel.js';
 import {lighting,grid,pedestal,defaultPedestal,background} from './lighting.js';
 import {createMotion} from './pendulum-model.js?v=20261126-swing-plane';
 import { createTexturedRenderer } from './globe-renderer.js';
-import { mountGlobeObservatory } from './globe-observatory.js';
-import { createCityMarkers, CITIES } from './city-markers.js';
+import { mountGlobeObservatory } from './globe-observatory.js?v=20261129-live-trails';
+import { createCityMarkers, CITIES } from './city-markers.js?v=20261129-live-trails';
 import { mountProgress } from './progress.js';
-import { mountGlobeTurnPanel } from './globe-turn-panel.js';
+import { mountGlobeTurnPanel } from './globe-turn-panel.js?v=20261129-readout-panel';
 
 const developerMode=new URLSearchParams(location.search).get('dev')==='1';
 document.documentElement.classList.toggle('developer-mode',developerMode);
@@ -57,14 +57,14 @@ const trailColor=swingPlane.getAttribute('stroke');
 const swingSurface=document.querySelector('#swingSurface');
 let paramMode=false;
 const markers=createCityMarkers(document.querySelector('#cityMarkers'));
-let selectedCity=null;
+let selectedCity=null, trailOverview=false;
 const cityGesture=new window.ExperimentHints.GestureHint();
 const cityBubble=new window.ExperimentHints.NameBubble();
 let hintTarget=null;
 const cityHintAnchor=document.createElement('span');
 cityHintAnchor.className='city-hint-anchor';cityHintAnchor.setAttribute('aria-hidden','true');stage.append(cityHintAnchor);
 function syncCityHint(){
-  const target=!selectedCity&&!paramMode&&!document.hidden&&!drag?.moved
+  const target=!selectedCity&&!trailOverview&&!paramMode&&!document.hidden&&!drag?.moved
     ?document.querySelector('#cityMarkers .city:not(.hidden) .dot'):null;
   if(target){
     const point=target.getBoundingClientRect(),bounds=stage.getBoundingClientRect(),ratio=bounds.width/1600;
@@ -96,6 +96,14 @@ const locationName=document.querySelector('#locationName');
 const locationLat=document.querySelector('#locationLat');
 const swingPeriodMetric=createPeriodMetric(document.querySelector('#swingReadout .metric-value'),document.querySelector('#hallSwingPeriod'));
 const hallReadouts=document.querySelector('#hallReadouts');
+const trailOverviewToggle=document.querySelector('#trailOverviewToggle');
+trailOverviewToggle.addEventListener('click',()=>{
+  trailOverview=!trailOverview;
+  trailOverviewToggle.setAttribute('aria-checked',String(trailOverview));
+  stage.classList.toggle('trail-overview',trailOverview);
+  dirty=true;
+  wake();
+});
 const precessionReadout=document.querySelector('#precessionReadout');
 const precessionPeriod=document.querySelector('#precessionPeriod');
 const precessionPeriodUnit=document.querySelector('#precessionPeriodUnit');
@@ -183,7 +191,7 @@ function updateReadout(animatePrecession=false){
   swingPeriodMetric.set(pendulumConfig.periodOverride??2*Math.PI*Math.sqrt(pendulumConfig.length/9.81),true);
   periodInput.placeholder=(2*Math.PI*Math.sqrt(pendulumConfig.length/9.81)).toFixed(2);
   const city=CITIES.find(c=>c.id===selectedCity);
-  hallReadouts.hidden=!city;
+  hallReadouts.toggleAttribute('data-empty',!city);
   if(!city){
     locationName.textContent='';
     locationLat.textContent='';
@@ -291,7 +299,7 @@ function drawGlobe(){
   const basis=globeBasis();
   renderer.draw({sizePx:size,pxPerLogical:size/550*250/202,zoom:1,focus:{x:781,y:324},basis,sun:[.64,.48,.6],dashLen:grid.dashLen*Math.PI/180,dashGap:grid.dashGap*Math.PI/180});
   globeObservatory.setView(CITIES.find(city=>city.id===selectedCity),basis);
-  const selected=markers.update(basis, selectedCity);
+  const selected=markers.update(basis, selectedCity, trailOverview);
   syncCityHint();
   if(!selected){readout.style.visibility='hidden';dirty=false;return;}
   const {x,y,front}=selected;
@@ -300,7 +308,7 @@ function drawGlobe(){
   readout.style.left=(x+(cardOnLeft?-44:44))+'px';
   readout.style.top=y+'px';
   readout.dataset.side=cardOnLeft?'left':'right';
-  readout.style.visibility = front&&!drag?.moved ? 'visible' : 'hidden';
+  readout.style.visibility = front&&!trailOverview&&!drag?.moved ? 'visible' : 'hidden';
   dirty=false;
 }
 // Accumulated phases and immutable historical positions survive rate changes.
@@ -442,7 +450,10 @@ function tick(now){
   frame=0;if(document.hidden)return;
   if(last){
     const dt=Math.min((now-last)/1000,.5);
-    if(!reduced.matches&&!paramMode&&!stage.classList.contains('no-background'))globeObservatory.advance(dt);
+    if(!reduced.matches&&!paramMode&&!stage.classList.contains('no-background')){
+      if(trailOverview)markers.advanceTrailTips(dt);
+      else globeObservatory.advance(dt);
+    }
     if(selectedCity&&!reduced.matches&&!paramMode&&dt>0){
       if(!elapsed){
         swingSurface.removeAttribute('visibility');
@@ -462,7 +473,7 @@ function tick(now){
   if(dirty&&ready)drawGlobe();
   if(!paramMode){
     drawPendulum();
-    if(!stage.classList.contains('no-background'))globeObservatory.draw();
+    if(!trailOverview&&!stage.classList.contains('no-background'))globeObservatory.draw();
   }
   if(!reduced.matches||paramMode||precessionTransition||swingPeriodMetric.active){if(!paramMode)drawTrails();frame=requestAnimationFrame(tick);}
 }

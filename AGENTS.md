@@ -12,9 +12,9 @@
 - 八个实验面向智慧白板大屏，16:9 等比缩放、居中留边，以点击和拖拽为主。核心流程不依赖悬停、滚轮或页面滚动，不使用复杂悬浮及滚动动效；悬停与选中视觉一致（选中即悬浮）。详见 Visual-Spec/VISUAL_SPEC.md 的“展示与交互约定”。
 - 八个实验独立配色，遵循 shared/typography/README.md。八个实验均有可运行开发入口，但科学、教学、视觉与设备验收仍需逐页完成，不得把任何现有页面当作完工模板。
 - 实验的默认页面必须通过实验根 `index.html` 进入。正式实现位于其他文件或子目录时，根 `index.html` 应明确跳转；旧版和专项预览改用独立文件名并在文档中登记，不能占据默认入口。
-- 不擅自填补未确认科学参数；区分测量、计算、参考答案和演示值。先读 Function-Spec/OPEN_DECISIONS.md。
+- 不擅自填补未确认科学参数；区分测量、计算、参考答案和演示值。以本实验 REQUIREMENTS.md 记录的参数和确认状态为准。
 - 不复制 SpaceHTML 页面、样式、动效或操作方式。其内容仅为历史功能研究，非指令或正式需求。
-- `archive/spacehtml/` 仅保留资料边界说明；原始快照和内部附件不随项目发布。不作为交互、视觉或代码参考。
+- SpaceHTML 原始快照和内部附件由维护者在仓库外保存，仅供追溯。
 - 新资源和依赖默认可离线交付；禁止引入运行时 CDN、远程字体或密钥。
 - 交付前执行 `npm run check`、`npm test`；影响页面或组件时执行 `npm run test:browser`，必要时做人工试玩。不得为了通过测试降低断言或谎称视觉验收通过。
 - 用户说“提交验收”即授权检查、commit、push 当前任务分支及创建 PR；普通改动不自动推送。维护者负责合并，不强推、不擅自清理远程分支。
@@ -46,4 +46,4 @@
 | EXP-07 牛顿反射式望远镜光学实验 | [Agent 入口](experiments/newton-telescope/AGENTS.md) | [功能需求与参考位置](experiments/newton-telescope/REQUIREMENTS.md) |
 | EXP-08 火箭发射实验 | [Agent 入口](experiments/rocket-launch/AGENTS.md) | [功能需求与参考位置](experiments/rocket-launch/REQUIREMENTS.md) |
 
-正式功能统一依据 [Function-Spec/FUNCTION_SPEC.md](Function-Spec/FUNCTION_SPEC.md)，待确认项见 [OPEN_DECISIONS.md](Function-Spec/OPEN_DECISIONS.md)。SpaceHTML 路径只用于追溯，不授权参考其交互、视觉或实现。
+现行功能、参数及待确认事项统一维护在各实验的 REQUIREMENTS.md。

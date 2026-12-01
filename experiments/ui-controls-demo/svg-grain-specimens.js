@@ -1,28 +1,3 @@
-const progressSteps = ['选择光照', '框出轮廓', '选择山峰 A', '计算高度差'];
-
-function progressAlternatives(index = 1) {
-  const count = progressSteps.length;
-  const current = progressSteps[index];
-  const stage = `<span class="progress-index">${index + 1} / ${count}</span>`;
-  const segments = progressSteps.map((step, i) =>
-    `<li class="${i < index ? 'done' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="progress-tick" aria-hidden="true"></span><span>${step}</span></li>`
-  ).join('');
-  const remaining = index + 1 < count ? `下一步 · ${progressSteps[index + 1]}` : '最后一步';
-  return `
-    <div class="progress-variant"><p>观测刻度</p><div class="progress-face surface progress-scale">
-      <div class="progress-line"><strong>${current}</strong>${stage}</div>
-      <ol aria-label="实验步骤">${segments}</ol>
-    </div></div>
-    <div class="progress-variant"><p>章节索引</p><ol class="progress-face surface progress-index-list" aria-label="实验步骤">${segments}</ol></div>
-    <div class="progress-variant"><p>流程接力</p><div class="progress-face surface progress-handoff">
-      <div class="progress-line">${stage}<strong>${current}</strong></div>
-      <span class="progress-next">${remaining}</span>
-    </div></div>
-    <div class="progress-variant"><p>页签书签</p><div class="progress-face surface progress-bookmark">
-      <span class="progress-flag" aria-label="第 ${index + 1} 步，共 ${count} 步">${String(index + 1).padStart(2, '0')}</span><strong>${current}</strong>
-    </div></div>`;
-}
-
 function knowledgeDirections() {
   const placements = [['up', '底边 · 向上'], ['down', '顶边 · 向下'], ['left', '右边 · 向左'], ['right', '左边 · 向右']];
   return placements.map(([direction, label]) => `
@@ -62,9 +37,7 @@ function steppedBar(name, labels, selected) {
 const svgSpecimens = [
   ['按钮与导航', [
     ['文字与图标按钮','<div class="row"><button class="action surface">开始实验</button><button class="option surface">重置</button><button class="option surface" aria-label="关闭">×</button><button class="option surface" disabled>未解锁</button></div>'],
-    ['章节导航与阶段进度','<div class="row"><button class="option surface" aria-pressed="true">认识镜面</button><button class="option surface" aria-pressed="false">组装</button></div><progress max="3" value="2" aria-label="实验进度"></progress><span>完成 2 / 3</span>'],
-    ['实验顺序进度条','<div class="course-track surface"><ol class="course-rail" aria-label="实验顺序"><li class="done"><b aria-hidden="true">✓</b>选择因素</li><li aria-current="step"><b>2</b>设置参数</li><li><b>3</b>观察记录</li></ol></div>'],
-    ['实验进度条 · 四种样式', `<div class="progress-preview" data-progress-preview="1"><div class="progress-variants" data-progress-variants aria-live="polite">${progressAlternatives()}</div><div class="row progress-preview-actions"><button type="button" class="option surface" data-progress-delta="-1">上一步</button><button type="button" class="option surface" data-progress-delta="1">下一步</button></div></div>`],
+    ['章节导航','<div class="row"><button class="option surface" aria-pressed="true">认识镜面</button><button class="option surface" aria-pressed="false">组装</button></div>'],
     ['实验记录册入口','<button class="record-entry surface" data-dialog="records" aria-haspopup="dialog"><span class="record-spine"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h13v16H7a2 2 0 0 1 0-4h12M6 3.5a1 1 0 0 0-1 1v13M9 7.5h6M9 10.5h6"/></svg></span><span class="record-label">实验记录</span><b>01</b></button>'],
     ['弹出菜单与折叠区','<details><summary class="surface">实验章节</summary><div class="row"><button class="option surface">参数观测</button><button class="option surface">返回首页</button></div></details>']
   ]],

@@ -275,6 +275,14 @@
   const readyTip=new ExperimentUI.OperationTip(document.querySelector('.view.side'),{className:'lunar-ready-tip'});
   function bindSteppedSlider(panelId,inputId,outputId,unit=''){
     const input=$(inputId),output=$(outputId),bar=input.closest('.lunar-stepped-bar');
+    const filledLayer=document.createElement('span');
+    const filledOutput=output.cloneNode(false);
+    filledLayer.className='lunar-stepped-fill';
+    filledLayer.setAttribute('aria-hidden','true');
+    filledOutput.removeAttribute('id');
+    filledOutput.removeAttribute('for');
+    filledLayer.append(bar.querySelector('.lunar-slider-caption').cloneNode(true),filledOutput);
+    bar.append(filledLayer);
     const low=Number(input.min),high=Number(input.max);
     const buttons=[...$(panelId).querySelectorAll('[data-nudge]')];
     const numeric=$(inputId+'Number');
@@ -350,6 +358,7 @@
     return value=>{
       input.value=value;
       output.value=value+unit;
+      filledOutput.value=output.value;
       input.setAttribute('aria-valuetext',output.value);
       bar.style.setProperty('--slider-fill',100*(value-low)/(high-low)+'%');
       for(const button of buttons){
@@ -378,7 +387,7 @@
   const measurementAnimation={frame:0,horizontal:0,baseline:0,angle:0,vertical:0,angleShown:false,phase:'idle'};
   const steps=[...document.querySelectorAll('.measurement-steps [data-step]')];
   const notice=document.createElement('output');
-  notice.className='step-entry-note';notice.hidden=true;
+  notice.className='step-entry-note experiment-compact-toast';notice.hidden=true;
   steps[0].parentElement.after(notice);
   let reachable=[],requested=null,activeStep='light';
   function showMissing(i){

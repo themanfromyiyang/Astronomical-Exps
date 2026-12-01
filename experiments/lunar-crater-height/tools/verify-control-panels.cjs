@@ -131,7 +131,7 @@ const { pathToFileURL } = require('node:url');
       const previousPosition=await page.locator('#previousStep').boundingBox();
       const manualPosition=await page.locator('#manualCalculation').boundingBox();
       const primaryPosition=await page.locator('#height').boundingBox();
-      assert(previousPosition.x < manualPosition.x && manualPosition.x < primaryPosition.x);
+      assert(manualPosition.x < previousPosition.x && previousPosition.x < primaryPosition.x, 'Manual action extends left while back and primary retain their stage slots');
       assert.equal(manualPosition.y,primaryPosition.y);
       assert.equal(manualPosition.height,primaryPosition.height);
       assert.equal(previousPosition.width,previousPosition.height,'The arrow button is square');
