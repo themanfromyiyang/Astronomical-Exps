@@ -355,14 +355,32 @@ if(step===6){rocket3D.setXray(xray);if(selected!==null)selectStructure(selected)
 if(step===7){
  $('#prompt').hidden=false;assemblyProgress();
  if(rocket3D.ready){
+  let completion;
   const disposeParts=createAssembly3D({adapter:rocket3D,assembled,
-  onInspect(n){selectStructure(STRUCTURE_NODES.indexOf(n));},
-  onChange(){
-   selected=null;dirty=true;assemblyProgress();say('');
-  },
-  onFeedback:say
- });
-  disposeAssembly=disposeParts;
+   onInspect(n){selectStructure(STRUCTURE_NODES.indexOf(n));},
+   onChange(){
+    selected=null;dirty=true;assemblyProgress();say('');
+    if(assembled.size!==STRUCTURE_NODES.length)return;
+    if(!completion){
+     completion=new StageCompletionDialog();
+     completion.element.classList.add('rocket-assembly-completion');
+     completion.element.dataset.brandTheme=$('#app').dataset.brandTheme;
+     completion.element.querySelector('.completion-stay').hidden=true;
+     completion.element.querySelector('.completion-stamp').alt='';
+    }
+    completion.show({
+     kicker:'',
+     title:'火箭组装完成',
+     body:`已装配全部 ${STRUCTURE_NODES.length} 个部件。`,
+     action:'完成',
+    });
+   },
+   onFeedback:say
+  });
+  disposeAssembly=()=>{
+   disposeParts();
+   completion?.destroy();
+  };
  }
 }
 

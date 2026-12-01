@@ -164,3 +164,28 @@
 }
 #app .launch-altitude-pages button::before { clip-path: polygon(18% 0, 96% 50%, 18% 100%); }
 #app .launch-altitude-pages button:first-child::before { transform: rotate(180deg); }
+
+.rocket-assembly-completion .completion-paper {
+  background: var(--brand-surface);
+  border: 2px solid var(--brand-60);
+  color: var(--brand-on);
+}
+.rocket-assembly-completion .completion-kicker:empty {
+  display: none;
+}
+.rocket-assembly-completion .completion-paper .completion-title {
+  color: var(--brand-13);
+}
+.rocket-assembly-completion .completion-body {
+  border-top-color: color-mix(in srgb, var(--brand-60) 45%, transparent);
+}
+.rocket-assembly-completion .completion-actions .completion-confirm {
+  background: var(--brand-highlight);
+  border: 2px solid var(--brand-60);
+  border-radius: 999px;
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+.rocket-assembly-completion .completion-confirm:focus-visible {
+  outline-color: var(--brand-focus);
+}
