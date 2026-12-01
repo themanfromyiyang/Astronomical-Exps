@@ -214,12 +214,9 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 #stage[data-view=observe] .rail-head{top:170px;color:#c6d4e6;letter-spacing:0}
 #stage[data-eclipse-category=lunar] .penumbra-key::before{height:0;border-top:2px solid #73e6ff;background:none;box-shadow:none}
-#stage[data-eclipse-category=lunar] .observer-caption{font-size:16px;gap:8px}
-#stage[data-eclipse-category=lunar] .observer-caption output{white-space:nowrap}
-
-/* User review: remove repeated labels; keep phase position on the rail. */
-#stage[data-eclipse-category=lunar] #railScope,
-#stage[data-eclipse-category=lunar] .observer-caption{display:none}
+/* The lunar phase is on the rail. Reserve the caption row for a steady window anchor. */
+#stage[data-eclipse-category=lunar] #railScope { display: none; }
+#stage[data-eclipse-category=lunar] .observer-caption { visibility: hidden; }
 
 .observer-title{position:absolute;padding:2px 10px;background:#101c2d;border-radius:6px;left:0;bottom:calc(100% + 12px);margin:0;color:#e8edf6;font-size:var(--type-body);font-weight:500;line-height:var(--type-leading)}
 
@@ -233,20 +230,20 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
   position: absolute;
   left: 48px;
   bottom: 38px;
-  display: flex;
+  --ground-aperture-size: 336px;
+  display: grid;
+  grid-template-columns: 64px auto;
   align-items: center;
-  gap: 8px;
-  min-height: 476px;
+  column-gap: 8px;
   pointer-events: none;
 }
-#observer { width: 420px; padding: 10px; border-radius: 22px; pointer-events: auto; }
+#observer { grid-area: 1 / 2; width: calc(var(--ground-aperture-size) + 20px); padding: 10px; pointer-events: auto; }
 .observer-title{position:static;height:56px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;background:none;border-radius:0;color:#101722;font-size:30px;font-weight:600;line-height:40px}
-#observer .observation-aperture { width: 400px; margin-inline: auto; }
+#observer .observation-aperture { width: var(--ground-aperture-size); margin-inline: auto; }
 #sky { display: block; width: 100%; height: 100%; }
-/* Keep the original vertical space for the window and its separate caption. */
-#stage[data-eclipse-category=solar] #observerWorkspace { min-height: 410px; }
-#stage[data-eclipse-category=solar] #observer { width: 348px; }
-#stage[data-eclipse-category=solar] #observer .observation-aperture { width: 302px; }
+#sky[data-solar-photo-frame] {
+  mask-image: radial-gradient(circle closest-side, #000 calc(100% - 14px), transparent 100%);
+}
 
 .observation-transport{left:auto;right:48px;top:auto;bottom:38px;gap:16px;justify-content:flex-end;z-index:3}
 .observation-transport button{display:grid;place-items:center;width:72px;height:72px;min-height:72px;padding:19px;border-radius:50%}
@@ -266,6 +263,7 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 /* Observation controls: keep the scene and ground window unobstructed. */
 #observerCandidates {
+  grid-area: 1 / 1;
   display: flex;
   flex: none;
   flex-direction: column;

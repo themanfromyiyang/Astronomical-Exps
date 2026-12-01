@@ -577,7 +577,7 @@ function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,light
    if(lunar){
     sky.setup();const local=lunarLocalView(M,{scene:lunar,observer:observed.P,width:sky.w,height:sky.h}),basis={axis:local.vector({x:lunarBasis.axis[0],y:lunarBasis.axis[1],z:lunarBasis.axis[2]}),e2:local.vector({x:lunarBasis.e2[0],y:lunarBasis.e2[1],z:lunarBasis.e2[2]}),e3:local.vector({x:lunarBasis.e3[0],y:lunarBasis.e3[1],z:lunarBasis.e3[2]})};
     localSun=local.sun;moonFront.draw(-1000,-1000,1,basis,localSun);
-    sky.renderLunarScene({visible:observed.moonAltitude>0,texture:moonFront.canvas,shadow:(ctx,target)=>shadowSurface.draw(ctx,{layout:local.layout,center:local.center,radius:local.radius,model:lunar.model,mode:'lunar',...target,shade:true,edges:false,lunarAppearance:true})});
+    sky.renderLunarScene({visible:observed.moonAltitude>0,texture:moonFront.canvas,radius:local.radius,shadow:(ctx,target)=>shadowSurface.draw(ctx,{layout:local.layout,center:local.center,radius:local.radius,model:lunar.model,mode:'lunar',...target,shade:true,edges:false,lunarAppearance:true})});
    }else{
     const photo=state.observerSelected&&!observerTransition.active&&
       solarPhotoFrame(state.referenceCase,eventAngle(),contacts,observed,()=>{if(!disposed){skyKey='';request();}});

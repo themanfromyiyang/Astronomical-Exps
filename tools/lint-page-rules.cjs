@@ -208,15 +208,16 @@ const scenarios = {
   'solar-lunar-eclipses': async (page, tolerance, record) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#solarCategory').click();
+    let firstWindow;
     for (const event of ['total', 'annular', 'lunar']) {
       await page.locator(`[data-event="${event}"]`).click();
       if (event !== 'lunar') await page.locator('#observerCandidates button').nth(1).click();
       await page.locator('#observer').waitFor();
-      const windowGeometry = await page.locator('#observer .observation-aperture').evaluate(window => {
-        const frame = window.getBoundingClientRect();
-        const canvas = window.querySelector('canvas').getBoundingClientRect();
-        const style = getComputedStyle(window);
-        return { width: frame.width, height: frame.height, canvasWidth: canvas.width,
+      const windowGeometry = await page.locator('#observer .observation-aperture').evaluate(aperture => {
+        const frame = aperture.getBoundingClientRect();
+        const canvas = aperture.querySelector('canvas').getBoundingClientRect();
+        const style = getComputedStyle(aperture);
+        return { x: frame.x, y: frame.y, width: frame.width, height: frame.height, canvasWidth: canvas.width,
           canvasHeight: canvas.height, radius: style.borderRadius, overflow: style.overflow };
       });
       const { width, height, canvasWidth, canvasHeight, radius, overflow } = windowGeometry;
@@ -224,6 +225,10 @@ const scenarios = {
       if (Math.abs(width - height) > tolerance || Math.abs(canvasWidth - canvasHeight) > tolerance ||
           radius !== '50%' || overflow !== 'hidden' || Math.max(canvasWidth - width, canvasHeight - height) > tolerance) {
         problems.push('The ground observation aperture and its canvas must be square with circular clipping.');
+      }
+      firstWindow ??= windowGeometry;
+      if (['x', 'y', 'width', 'height'].some(key => Math.abs(windowGeometry[key] - firstWindow[key]) > tolerance)) {
+        problems.push('The ground observation aperture moved or resized between eclipse categories.');
       }
       record({ rule: 'ground-observation-aperture', state: event, geometry: windowGeometry, problems });
       for (const [id, camera] of [['observationOblique', 'oblique'], ['observationSide', 'level']]) {

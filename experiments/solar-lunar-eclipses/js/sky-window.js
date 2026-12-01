@@ -49,7 +49,7 @@
   SkyWindow.prototype.renderLunarScene = function (options) {
     this.setup();var ctx=this.ctx;ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,this.w,this.h);ctx.fillStyle='#080e1b';ctx.fillRect(0,0,this.w,this.h);
     if(!options.visible){ctx.fillStyle='#d8e2ef';ctx.font='16px "Alibaba PuHuiTi 3",sans-serif';ctx.textAlign='center';ctx.fillText('观察点 A：月球在地平线下',this.w/2,this.h/2);ctx.textAlign='left';return;}
-    var R=Math.min(this.w,this.h)*.44,side=R/.47;ctx.drawImage(options.texture,this.w/2-side/2,this.h/2-side/2,side,side);options.shadow(ctx,{width:this.w,height:this.h,dpr:this.dpr});
+    var side=options.radius/.47;ctx.drawImage(options.texture,this.w/2-side/2,this.h/2-side/2,side,side);options.shadow(ctx,{width:this.w,height:this.h,dpr:this.dpr});
   };
 
   SkyWindow.prototype.renderSolarPhoto = function (frame) {
