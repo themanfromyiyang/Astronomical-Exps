@@ -139,7 +139,7 @@ const scenarios = {
     };
   },
   'rocket-launch': async page => {
-    await page.locator('#chapters > button').filter({ hasText: '速度与轨道' }).click();
+    await page.locator('#chapters [role=button]').filter({ hasText: '速度与轨道' }).click();
     const steps = page.locator('#steps');
     const cannon = steps.locator('button').filter({ hasText: '高山大炮' });
     const vertical = steps.locator('button').filter({ hasText: '垂直发射' });

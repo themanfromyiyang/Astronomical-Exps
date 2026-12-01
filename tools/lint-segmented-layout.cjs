@@ -7,6 +7,8 @@ const { inspectPalette, pages: brandPages } = require('./lint-brand-palette.cjs'
 const { inspectStepper, stepperHosts } = require('./lint-brand-stepper.cjs');
 const { inspectTooltips, acknowledgeSpotlight } = require('./lint-brand-tooltip.cjs');
 
+const { inspectRoundedGeometry } = require('./lint-rounded-geometry.cjs');
+
 const root = resolve(__dirname, '..');
 const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
 const tolerance = 1;
@@ -103,6 +105,7 @@ async function main() {
       }
     }
     async function collect(experiment, viewport, state) {
+      ruleChecks.push({ rule: 'rounded-geometry', experiment, viewport, state, ...await inspectRoundedGeometry(page) });
       if (!preview) {
         brandChecks.push({ experiment, viewport, state, ...await inspectPalette(page, brandPages[experiment]) });
       }
@@ -198,7 +201,7 @@ async function main() {
             }
           }
           if (experiment === 'rocket-launch') {
-            await page.locator('#chapters > button').last().click();
+            await page.locator('#chapters [role=button]').last().click();
             await page.locator('#steps button').last().click();
             await collect(experiment, viewport, '部件认识');
           }
