@@ -1,4 +1,4 @@
-﻿async function inspectTooltips(page) {
+async function inspectTooltips(page) {
   const rows = await page.evaluate(() => {
     const info = '.experiment-info-tooltip[data-tooltip="info"]';
     const operation = '.experiment-operation-tip[data-tooltip="operation"]';
@@ -76,3 +76,55 @@
 }
 
 module.exports = { inspectTooltips };
+async function checkTooltipFlow(page, experiment, collect) {
+  const operation = page.locator('.experiment-operation-tip[data-tooltip="operation"]:visible');
+  const info = page.locator('.experiment-info-tooltip[data-tooltip="info"]:visible');
+  if (experiment === 'lunar-crater-height') {
+    const light = operation.filter({ hasText: '调节太阳高度角' });
+    await light.waitFor();
+    const id = await light.getAttribute('id');
+    if (!id) throw new Error('Solar altitude tip has no id');
+    await collect('太阳高度角操作提示');
+    await page.locator('#lightPanel [data-nudge="5"]').click();
+    await light.waitFor({ state: 'hidden' });
+    const associated = page.locator('[aria-describedby~="' + id + '"], [data-operation-target~="' + id + '"]');
+    await associated.first().waitFor({ state: 'detached' });
+    await operation.waitFor();
+    await collect('太阳高度角提示已收起');
+    await page.locator('#confirmLight').click();
+    await page.locator('#rimPanel').waitFor();
+    await operation.waitFor();
+    await collect('辅助圆操作提示');
+    return;
+  }
+  if (experiment === 'newton-telescope') {
+    const confirm = page.locator('.newton-objective[open] .newton-objective__confirm');
+    if (await confirm.isVisible()) await confirm.click();
+    // Prepare the assembled instrument through the course API, then use the actual hotspot.
+    await page.evaluate(async () => {
+      for (const type of ['plane', 'concave', 'convex']) Newton.course.mountMirror(type);
+      for (const type of ['concave', 'convex']) Newton.course.mountLens(type);
+      await Newton.course.requestEnter('assembly', { completionConfirmed: true });
+    });
+    await confirm.click();
+    await page.evaluate(() => {
+      Newton.course.install('primary', 'primary');
+      Newton.course.install('secondary', 'secondary');
+    });
+    await page.waitForFunction(() => Newton.step2Viewer &&
+      document.querySelector('.newton-rotation.is-ready:not(.is-introducing)'));
+    await page.evaluate(() => Newton.courseCompletion.dismiss());
+    await page.locator('.newton-part-dot:visible').first().click();
+  } else if (experiment === 'rocket-launch') {
+    await page.locator('[data-blueprint]:visible').first().click();
+  } else {
+    return;
+  }
+  await info.waitFor();
+  await collect('部件介绍打开');
+  await info.locator('.brand-popup-close').click();
+  await info.waitFor({ state: 'hidden' });
+  await collect('部件介绍关闭');
+}
+
+module.exports.checkTooltipFlow = checkTooltipFlow;

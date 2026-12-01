@@ -5,7 +5,7 @@ const { resolve } = require('node:path');
 const { inspectInteraction } = require('./lint-interaction-states.cjs');
 const { inspectPalette, pages: brandPages } = require('./lint-brand-palette.cjs');
 const { inspectStepper, stepperHosts } = require('./lint-brand-stepper.cjs');
-const { inspectTooltips } = require('./lint-brand-tooltip.cjs');
+const { inspectTooltips, checkTooltipFlow } = require('./lint-brand-tooltip.cjs');
 
 const root = resolve(__dirname, '..');
 const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
@@ -95,15 +95,18 @@ async function main() {
       }
     }
     let page;
+    async function collectTooltips(experiment, viewport, state, required = false) {
+      const tips = await inspectTooltips(page);
+      if (required && !tips.length) ruleChecks.push({ rule: 'brand-tooltip', experiment, viewport, state, problems: [] });
+      for (const tip of tips) {
+        ruleChecks.push({ rule: 'brand-tooltip', experiment, viewport, state, ...tip });
+      }
+    }
     async function collect(experiment, viewport, state) {
       if (!preview) {
         brandChecks.push({ experiment, viewport, state, ...await inspectPalette(page, brandPages[experiment]) });
       }
-      if (strictPalette) {
-        for (const tip of await inspectTooltips(page)) {
-          ruleChecks.push({ rule: 'brand-tooltip', experiment, viewport, state, ...tip });
-        }
-      }
+      if (strictPalette) await collectTooltips(experiment, viewport, state);
       if (!preview && stepperHosts[experiment]) {
         const result = await inspectStepper(page, stepperHosts[experiment], viewport);
         if (result.visible || result.problems.length) {
