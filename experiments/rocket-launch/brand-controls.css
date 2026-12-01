@@ -133,7 +133,7 @@
 #app .rocket-launch-toast,
 #app #launch-altitude-detail {
   color: var(--brand-ink);
-  background: var(--brand-60);
+  background: var(--brand-22);
   border-color: var(--brand-60);
 }
 #app .launch-record-point::before {

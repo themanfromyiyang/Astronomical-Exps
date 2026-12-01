@@ -635,8 +635,8 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 /* Larger model workbench; details attach to the selected 3D object. */
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) .stage{left:-16px;right:-20px;top:-126px;bottom:-8px}
 #app #feedback[data-floating="true"]{
- --rocket-tip-surface:#e5f4ed;--rocket-tip-edge:#84ab9d;
- padding:7px 13px 11px;background:var(--rocket-tip-surface);color:#1b3735;
+ --rocket-tip-surface:var(--brand-22);--rocket-tip-edge:var(--brand-60);
+ padding:7px 13px 11px;background:var(--rocket-tip-surface);color:var(--brand-ink);
  border:1px solid var(--rocket-tip-edge);border-radius:10px;box-shadow:0 3px 10px #071b303d;
 }
 #feedback[data-tip-side]::before{
@@ -649,7 +649,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 .rocket-info-copy{display:block;font-size:16px;line-height:1.45}
 .blueprint-note[data-active="true"]{color:#f2cb74;font-size:var(--type-data-label);font-weight:500;text-shadow:0 0 8px #e8bf7e30}
 .rocket-info-close{position:absolute;right:3px;top:0;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:#1b3735;font-size:23px;line-height:44px;font-weight:400;pointer-events:auto}
-.rocket-info-close:is(:hover,:focus-visible){color:#1b3735;background:#c4dfd4;outline:1px solid #197c67}
+.rocket-info-close:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
 @media(forced-colors:active){#feedback[data-tip-side]::before{display:none}}
 
 /* Consistent navigation contrast across every rocket chapter. */

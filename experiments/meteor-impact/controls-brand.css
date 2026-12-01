@@ -21,7 +21,7 @@
   font-size: var(--type-body);
   font-weight: 600;
 }
-#story :is(#settings, #observations, #selection-toast, #result-views, #result-view-status, .observed-readouts) {
+#story :is(#settings, #observations, #result-views, #result-view-status, .observed-readouts) {
   border-color: var(--brand-60);
   background-color: var(--brand-surface);
 }
@@ -54,3 +54,10 @@
 #story #factors .factor-button { border-radius: 999px; }
 
 #story #start { color: var(--brand-13); }
+
+#story #selection-toast {
+  border-color: var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-22);
+  color: var(--brand-ink);
+}

@@ -1,5 +1,5 @@
 /* Data 08 for fixed controls. */
-.hall-readouts, .fp-parameter-dialog, .fp-demo-speed {
+.hall-readouts, .fp-demo-speed {
   background: var(--brand-surface);
   border: 1px solid var(--brand-60);
   color: var(--brand-13);
@@ -19,27 +19,43 @@
 #trailOverviewToggle span { background: var(--brand-40); }
 #trailOverviewToggle[aria-checked="true"] { background: var(--brand-highlight); border-color: var(--brand-60); }
 #trailOverviewToggle[aria-checked="true"] span { background: var(--brand-ink); }
-.fp-parameter-dialog header { border-color: var(--brand-60); }
-.fp-parameter-settings small { color: var(--brand-22); }
-.fp-demo-speed button, .fp-parameter-settings footer button, .fp-parameter-dialog .fp-close {
+.fp-parameter-dialog {
+  background: var(--brand-22);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+  box-shadow: 0 24px 64px #02060bb3;
+}
+.fp-parameter-dialog header {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+.fp-parameter-dialog :is(.fp-formula, .fp-observation-note) { color: var(--brand-ink); }
+.fp-parameter-dialog .fp-blueprint { border-color: var(--brand-ink); }
+.fp-parameter-dialog button:focus-visible { outline-color: var(--brand-ink); }
+.fp-parameter-dialog .fp-demo-speed button:focus-visible { outline-color: var(--brand-13); }
+.fp-demo-speed button {
   border: 1px solid var(--brand-60);
   border-radius: 999px;
   background: var(--brand-surface);
   color: var(--brand-13);
 }
-.fp-options button {
+.fp-demo-speed button:is(:hover, [aria-pressed="true"]) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+.fp-parameter-dialog :is(.fp-close, .fp-options button, footer button) {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--brand-13);
-}
-.fp-options button:is(:hover, [aria-pressed="true"]),
-.fp-demo-speed button:is(:hover, [aria-pressed="true"]),
-.fp-parameter-settings footer button:is(:hover, [data-apply]),
-.fp-parameter-dialog .fp-close:hover {
-  background: var(--brand-highlight);
-  border-color: var(--brand-60);
   color: var(--brand-ink);
+}
+.fp-parameter-dialog footer button { background: var(--brand-13); }
+.fp-parameter-dialog :is(.fp-close, .fp-options button, footer button):hover {
+  background: var(--brand-40);
+}
+.fp-parameter-dialog :is(.fp-options button:is(:hover, [aria-pressed="true"]), footer [data-apply]) {
+  background: var(--brand-ink);
+  color: var(--brand-13);
 }
 .fp-parameter-settings footer button, .fp-parameter-settings footer [data-apply] {
   font-size: var(--type-body);

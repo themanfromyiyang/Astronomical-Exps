@@ -76,7 +76,9 @@ body .timeline-caret::before { background: var(--brand-60); }
 body .stage:not(.at-local-noon) .timeline[data-axis="date"] .selected-date { color: var(--brand-13); }
 body .step-entry-note {
   border-color: var(--brand-60);
-  color: var(--brand-13);
+  border-radius: 999px;
+  background: var(--brand-22);
+  color: var(--brand-ink);
 }
 
 /* Keep the progress steps and longitude controls directly on the scene. */
@@ -120,3 +122,8 @@ body :is(.timeline-stepper, .orbit-transport) svg {
 }
 body .stage-next svg { vertical-align: middle; }
 body .calendar-card { border-radius: 999px; }
+
+body .stage :is(.observation-panel, .calculation-panel) {
+  --control-panel: var(--brand-22);
+  box-shadow: 0 24px 64px #02060bb3;
+}
