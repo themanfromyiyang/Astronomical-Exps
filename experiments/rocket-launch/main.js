@@ -354,7 +354,7 @@ function mountDirectionIntro(){
  },$('#page-actions'));
  action.id='direction-show-demo';
  action.className='primary';
- const tip=new ExperimentUI.OperationTip(app,{target:action,icon:'ready',spotlight:'rocket-direction-demo',className:'direction-orbit-tip'});
+ const tip=new ExperimentUI.OperationTip(app,{target:action,icon:'select',spotlight:'rocket-direction-demo',className:'direction-orbit-tip'});
  tip.show('查看卫星入轨演示');
  mountOrbitScene(layer,controller.signal).then(scene=>{
   if(!controller.signal.aborted&&app.hasAttribute('data-direction-intro'))orbitIntroScene=scene;

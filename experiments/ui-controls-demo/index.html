@@ -391,7 +391,7 @@ input[type=file]{max-width:100%}
 <script>
   const operationPreview = document.getElementById('compact-demo-tip');
   const measurementAction = operationPreview.querySelector('button');
-  const operationTip = new ExperimentUI.OperationTip(operationPreview, { target: measurementAction, icon: 'ready', spotlight: true });
+  const operationTip = new ExperimentUI.OperationTip(operationPreview, { target: measurementAction, icon: 'select', spotlight: true });
   document.getElementById('show-operation-tip').addEventListener('click', () => {
     operationTip.hide();
     operationTip.show('开始测量');
