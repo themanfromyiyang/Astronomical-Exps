@@ -862,27 +862,48 @@ footer #prompt{
   right: 40px;
   text-align: right;
 }
+#rocket-navigation .brand-stepper > li {
+  min-block-size: 55px;
+}
 #steps:not([hidden]) {
   display: flex;
   justify-content: flex-end;
   flex-wrap: nowrap;
-  gap: 16px;
+  gap: 30px;
   margin-top: 8px;
 }
 #app #steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   min-height: 55px;
-  padding: 0 8px;
+  padding: 0;
   border: 0;
-  border-bottom: 2px solid transparent;
   border-radius: 0;
   background: none;
-  color: var(--brand-on);
-  font: 500 var(--type-body)/1.2 var(--font-ui);
+  color: rgb(216 225 225 / 74%);
+  font: 400 var(--type-body) / 1.2 var(--font-ui);
   white-space: nowrap;
 }
+#app #steps button::before {
+  content: "";
+  box-sizing: content-box;
+  flex: none;
+  width: 6.67px;
+  height: 6.67px;
+  border: 1.25px solid rgb(216 225 225 / 42%);
+  border-radius: 50%;
+}
 #app #steps button:is([aria-current="step"], :hover, :focus-visible) {
-  border-bottom-color: var(--brand-60);
-  color: var(--brand-22);
+  color: #eef3f6;
+}
+#app #steps button:is([aria-current="step"], :hover, :focus-visible)::before {
+  background: var(--brand-60);
+  border-color: var(--brand-60);
+}
+#app #steps button:focus-visible {
+  outline: 2px solid var(--brand-focus);
+  outline-offset: 2px;
 }
 #separation-progress li:not([aria-current="step"]) > span,
 .separation-progress-status {
@@ -896,4 +917,12 @@ footer #prompt{
 .rocket-objective .completion-paper .completion-title,
 .rocket-objective .completion-kicker {
   margin-right: 0;
+}
+
+.rocket-objective .completion-actions {
+  justify-content: flex-end;
+}
+.rocket-objective .completion-confirm {
+  flex: 0 0 auto;
+  min-width: min(230px, 100%);
 }

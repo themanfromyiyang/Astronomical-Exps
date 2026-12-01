@@ -84,7 +84,7 @@ export function createRocketCourseDialogs({ app, navigation, advance, inspect })
       completion ??= new window.StageCompletionDialog();
       // Final confirmation returns to the existing full-rocket inspection view.
       shown = completion.show({
-        kicker, title, body,
+        kicker: `${kicker} · 完成`, title, body,
         action: final ? '查看完整火箭' : '前往下一步 →'
       }, final ? inspect : advance);
     }
