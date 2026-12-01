@@ -223,15 +223,23 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(base + '/experiments/lunar-crater-height/');
+  const guide = page.locator('dialog.operation-spotlight[open]');
+  const acknowledge = guide.getByRole('button', { name: '我知道了' });
+  await acknowledge.waitFor({ state: 'visible' });
+  const acknowledgeBox = await acknowledge.boundingBox();
+  assert.equal(acknowledgeBox.width, acknowledgeBox.height, 'spotlight confirmation stays circular');
+  assert(acknowledgeBox.width >= 44, 'spotlight confirmation has a touch-sized hit area');
   for (const [selector, color] of [
     ['.measurement-steps .active b', 'rgb(38, 130, 161)'],
-    ['.lunar-light-prompt', 'rgb(200, 216, 219)'],
-    ['#lightPanel .lunar-stepped-bar', 'rgb(129, 175, 190)'],
+    ['.operation-spotlight[open] .operation-spotlight__card', 'rgb(248, 225, 155)'],
+    ['#lightPanel .lunar-stepped-bar', 'color(srgb 0.116667 0.348039 0.428627)'],
   ]) {
     const control = page.locator(selector);
     await control.waitFor({ state: 'visible' });
     assert.equal(await control.evaluate(el => getComputedStyle(el).backgroundColor), color, selector);
   }
+  await acknowledge.click();
+  await guide.waitFor({ state: 'hidden' });
   await assertLunarQuantitySelector(page, '#lightPanel', '#confirmLight');
   const angle = page.locator('#angle');
   await angle.press('Home');
@@ -243,6 +251,9 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
     secondary: '#previousStep',
     stepper: '.measurement-steps [aria-current="step"]'
   }, 'Lunar crater / outline');
+  await guide.getByText('调节辅助圆贴合坑缘').waitFor({ state: 'visible' });
+  await acknowledge.click();
+  await guide.waitFor({ state: 'hidden' });
   await assertLunarQuantitySelector(page, '#rimPanel', '#start');
 
   assert.deepEqual(errors, []);
