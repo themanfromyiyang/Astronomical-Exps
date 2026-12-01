@@ -50,7 +50,19 @@ async function inspectTooltips(page) {
           const target = byMarker[0];
           row.target = target.id || target.tagName.toLowerCase() + '.' + [...target.classList].join('.');
           if (!visible(target) || target.contains(tip) || tip.contains(target)) report('target must be a separate visible control');
-          if (getComputedStyle(target).boxShadow === 'none') report('target highlight is missing');
+          const activeShadow = getComputedStyle(target).boxShadow;
+          const marker = target.getAttribute('data-operation-target');
+          const otherTips = tokens(target, 'data-operation-target').filter(id => id !== tip.id);
+          // Compare against the same target without this tip, including any ordinary shadow.
+          try {
+            if (otherTips.length) target.setAttribute('data-operation-target', otherTips.join(' '));
+            else target.removeAttribute('data-operation-target');
+            if (activeShadow === 'none' || activeShadow === getComputedStyle(target).boxShadow) {
+              report('target highlight is missing');
+            }
+          } finally {
+            target.setAttribute('data-operation-target', marker);
+          }
         }
       }
       rows.push(row);
