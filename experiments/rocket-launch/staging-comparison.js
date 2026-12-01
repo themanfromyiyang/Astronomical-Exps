@@ -16,26 +16,28 @@ const heightText=(height,complete)=>`${complete?'最终高度':'当前高度'} $
 
 function drawPreview(c,panel,height,launched,color){
  const {x,y,width,height:boxHeight}=panel;
- const image=launched?backdrop:launchPad;
  c.save();
  c.beginPath();
  c.roundRect(x,y,width,boxHeight,12);
  c.clip();
  c.fillStyle='#14263a';
  c.fillRect(x,y,width,boxHeight);
- if(image.naturalWidth&&launched){
-  // Crop a vertical slice so the horizon can move through the tall window.
-  const altitude=reducedMotion.matches?(height>=98?100:height>=90?92:height>=45?86:0):height;
-  const sourceHeight=image.naturalHeight*.35;
+ const altitude=reducedMotion.matches?(height>=85?100:height>=30?30:height>=6?6:0):height;
+ const skyOpacity=launched&&backdrop.naturalWidth?Math.min(1,altitude/4):0;
+ if(launchPad.naturalWidth&&skyOpacity<1){
+  const scale=Math.max(width/launchPad.naturalWidth,boxHeight/launchPad.naturalHeight);
+  const imageWidth=launchPad.naturalWidth*scale, imageHeight=launchPad.naturalHeight*scale;
+  c.drawImage(launchPad,x+(width-imageWidth)/2,y+boxHeight-imageHeight,imageWidth,imageHeight);
+ }
+ if(skyOpacity>0){
+  // Pan the same sky plate upward throughout the climb, revealing the horizon first.
+  const sourceHeight=backdrop.naturalHeight*.35;
   const sourceWidth=sourceHeight*width/boxHeight;
-  const sourceTop=altitude<=86?.65-.12*altitude/86:
-   .53*Math.max(0,(100-altitude)/14);
-  c.drawImage(image,(image.naturalWidth-sourceWidth)/2,sourceTop*image.naturalHeight,
+  const sourceTop=.55-.39*Math.min(1,altitude/100);
+  c.globalAlpha=skyOpacity;
+  c.drawImage(backdrop,(backdrop.naturalWidth-sourceWidth)/2,sourceTop*backdrop.naturalHeight,
    sourceWidth,sourceHeight,x,y,width,boxHeight);
- }else if(image.naturalWidth){
-  const scale=Math.max(width/image.naturalWidth,boxHeight/image.naturalHeight);
-  const imageWidth=image.naturalWidth*scale, imageHeight=image.naturalHeight*scale;
-  c.drawImage(image,x+(width-imageWidth)/2,y+boxHeight-imageHeight,imageWidth,imageHeight);
+  c.globalAlpha=1;
  }
  c.fillStyle='#0d1c2d88';
  c.fillRect(x,y,width,boxHeight);
@@ -109,7 +111,7 @@ export function drawStagingComparison(c,lesson){
   const y=yAt(height), labelX=panel.x+panel.width/2;
   c.textAlign='center';
   altitudeLine(c,x,COMPARISON_BOTTOM,x,COMPARISON_BOTTOM+7,ALTITUDE_INK);
-  drawPreview(c,panel,height,launched,plan.color);
+  drawPreview(c,panel,heights[2],launched,plan.color);
   if(index===2&&(triple.phase==='eject'||detached)){
    c.fillStyle='#f2ddaf';
    c.font='22px "Alibaba PuHuiTi 3", sans-serif';

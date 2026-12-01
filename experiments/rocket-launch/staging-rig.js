@@ -1,4 +1,4 @@
-import {comparisonFlight,COMPARISON_MODEL_RISE,comparisonFrame,COMPARISON_HEIGHT} from './comparison-flight.js?v=fixed-ascent-scale';
+import {comparisonFlight,COMPARISON_MODEL_RISE,comparisonFrame,COMPARISON_HEIGHT,COMPARISON_BOTTOM} from './comparison-flight.js?v=fixed-ascent-scale';
 import * as T from './vendor/three/three.module.js';
 import {createRocketExhaust} from './rocket-exhaust.js?v=flight-refinement-20261117';
 
@@ -81,7 +81,7 @@ export class StagingRig{
    s.group.visible=eject<1;
    for(const tank of s.tanks){tank.fill.value=fraction;tank.fluid.visible=fraction>1e-6;tank.surface.visible=fraction>1e-6;tank.surface.position.y=T.MathUtils.lerp(tank.bounds.min.y,tank.bounds.max.y,fraction);}
    const burning=sample.progress>0&&sample.progress<1&&fraction>1e-6&&sample.remaining.slice(0,i).every(v=>v<1e-6)&&!['gate','eject','after'].includes(state.phase);
-   for(const e of s.exhausts){e.group.visible=burning;e.update(this.motion.matches?0:state.effectTime);}
+   for(const e of s.exhausts){e.group.visible=burning;e.update(this.motion.matches?0:state.effectTime,1,COMPARISON_HEIGHT-COMPARISON_BOTTOM+10);}
   });});
  }
  pick(e,renderer,camera){const r=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);this.root.updateMatrixWorld(true);for(const hit of ray.intersectObject(this.root,true)){let shown=true;for(let o=hit.object;o;o=o.parent)if(!o.visible)shown=false;if(!shown)continue;for(let o=hit.object;o;o=o.parent)if(o.userData.stagingPart)return o.userData.stagingPart;}return null;}
