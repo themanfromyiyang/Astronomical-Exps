@@ -2,18 +2,18 @@ import {sampleStaging,STAGING_CONSTANTS} from './staging-model.js';
 export const COMPARISON_WIDTH=1500;
 export const COMPARISON_HEIGHT=800;
 export const COMPARISON_BOTTOM=733;
-export const COMPARISON_TOP=200;
-export const COMPARISON_PANEL_TOP=90;
+export const COMPARISON_TOP=90;
 // Keep one vertical scale throughout playback so on-screen slope reflects relative ascent.
 export const COMPARISON_RANGE=Object.freeze({min:0,max:105});
+export const COMPARISON_MODEL_RISE=120;
 
-export const comparisonHeightY=(height,{min,max}=COMPARISON_RANGE)=>COMPARISON_BOTTOM-
+export const comparisonHeightY=(height,{min,max})=>COMPARISON_BOTTOM-
  (COMPARISON_BOTTOM-COMPARISON_TOP)*(height-min)/(max-min);
 
 export function comparisonFrame(index){
  const x=188+index*455;
- const panel={x:x+45,y:COMPARISON_PANEL_TOP,width:264,height:COMPARISON_BOTTOM-COMPARISON_PANEL_TOP};
- return {x,panel,modelX:panel.x+panel.width/2};
+ const panel={x:x+45,y:COMPARISON_TOP,width:264,height:COMPARISON_BOTTOM-COMPARISON_TOP};
+ return {x,panel,modelX:panel.x+panel.width/2,modelBase:COMPARISON_BOTTOM-72};
 }
 const N=384,integrals=Array.from({length:3},(_,i)=>{const a=new Float64Array(N+1);let previous=0;for(let n=1;n<=N;n++){const v=sampleStaging(i,n/N).dv;a[n]=a[n-1]+(previous+v)/2/N*STAGING_CONSTANTS.playbackSeconds;previous=v;}return a;});
 const gates=[1/3,2/3],coast=.8;

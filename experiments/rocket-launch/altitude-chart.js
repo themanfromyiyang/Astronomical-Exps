@@ -11,12 +11,12 @@ export function altitudeLine(context, x1, y1, x2, y2, color, width=1) {
  context.stroke();
 }
 
-export function drawAltitudeGrid(context,{left,right,top,ground,min=0,max,interval,yAt,title,titleY=top-68}) {
+export function drawAltitudeGrid(context,{left,right,top,ground,min=0,max,interval,yAt,title}) {
  context.font='20px "Alibaba PuHuiTi 3", sans-serif';
  context.textBaseline='middle';
  context.textAlign='left';
  context.fillStyle=ALTITUDE_INK;
- context.fillText(title,left,titleY);
+ context.fillText(title,left,top-68);
  altitudeLine(context,left,top,left,ground,ALTITUDE_INK);
  altitudeLine(context,left,ground,right,ground,ALTITUDE_INK);
  context.textAlign='right';

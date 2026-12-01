@@ -1,4 +1,4 @@
-import {COMPARISON_WIDTH,COMPARISON_HEIGHT} from './comparison-flight.js?v=shared-height-axis';
+import {COMPARISON_WIDTH,COMPARISON_HEIGHT} from './comparison-flight.js?v=taller-comparison';
 import {drawRocketSilhouette} from './rocket-silhouette.js';
 import { mountOrbitScene } from './orbit-scene.js';
 import { createOrbitGlobe, createOrbitHorizon, orbitGlobeView } from './orbit-globe.js';
@@ -11,11 +11,11 @@ import {createControlGroup, markChoice} from './interaction-contract.js?v=contro
 import {ascentOffset,smooth} from './flight-presentation.js';
 import {RocketFlightSky} from './components/rocket-flight-sky/index.js?v=fixed-nebula-20261124';
 import { PARTS, loadRocketAssets, drawRocket, STRUCTURE_PARTS } from './cz7.js?v=tip-pointer';
-import {Rocket3D, MODULES, STRUCTURE_NODES} from './rocket-3d.js?v=shared-height-axis';
+import {Rocket3D, MODULES, STRUCTURE_NODES} from './rocket-3d.js?v=taller-comparison';
 import {createAssembly3D} from './assembly-3d.js?v=assembly-original-position';
 import {SeparationLesson} from './separation-state.js';
 import {AutoStagingComparison,sampleStaging,STAGING_PLANS} from './staging-model.js';
-import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=shared-height-axis';
+import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=maximum-speed';
 import { createVelocityScene, DIRECTION_CONDITIONS, model, pathOf, solarPath, MODEL } from './velocity.js?v=cannon-orbit-integration';
 const $=s=>document.querySelector(s), c=$('#scene'),ctx=c.getContext('2d');
 let dirty=true;
