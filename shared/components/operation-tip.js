@@ -46,11 +46,12 @@
 
       this.reposition = () => this.position();
       this.observer = new ResizeObserver(this.reposition);
+      this.targetObserver = new MutationObserver(this.reposition);
     }
 
     show(text, target = this.defaultTarget) {
       if (this.destroyed) return;
-      if (!(target instanceof Element) || !target.isConnected) {
+      if (!String(text ?? '').trim() || !(target instanceof Element) || !target.isConnected) {
         this.hide();
         return;
       }
@@ -63,6 +64,7 @@
         updateToken(target, 'data-operation-target', this.node.id, true);
         this.observer.observe(this.root);
         this.observer.observe(target);
+        this.targetObserver.observe(target, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
         window.addEventListener('resize', this.reposition);
         window.addEventListener('scroll', this.reposition, true);
       }
@@ -105,6 +107,7 @@
       updateToken(this.target, 'data-operation-target', this.node.id, false);
       this.target = null;
       this.observer.disconnect();
+      this.targetObserver.disconnect();
       window.removeEventListener('resize', this.reposition);
       window.removeEventListener('scroll', this.reposition, true);
     }

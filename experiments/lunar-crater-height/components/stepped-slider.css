@@ -59,6 +59,7 @@ main{
 
 #rimPanel .lunar-rim-controls{margin-top:0}
 .lunar-rim-controls .lunar-stepped-slider{flex:1;min-width:0}
+.lunar-stepped-slider[data-operation-target]{border-radius:999px}
 
 /* Local adaptation of the stage action layout from a856d2d. Main removed that shared stylesheet. */
 .lunar-stage-actions{position:absolute;right:44px;bottom:44px;z-index:8;--lunar-action-height:52px;display:grid;grid-template-columns:var(--lunar-action-height) 144px;gap:12px}

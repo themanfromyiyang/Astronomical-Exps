@@ -167,7 +167,7 @@ tip.hide();
 tip.destroy();
 ```
 
-同一实例可调用 `show(短句, 新目标)` 切换关联。宿主负责何时显示和收起，组件负责定位、播报和目标高亮。减少动态效果模式保留静态高亮。[独立预览](../../previews/components/operation-tip.html)。
+同一实例可调用 `show(短句, 新目标)` 切换关联。若宿主移动目标的父节点，可在移动后调用 `reposition()`。宿主负责何时显示和收起，组件负责定位、播报和目标高亮。减少动态效果模式保留静态高亮。[独立预览](../../previews/components/operation-tip.html)。
 
 ## Compact UI
 
