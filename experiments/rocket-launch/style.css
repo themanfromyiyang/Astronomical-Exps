@@ -862,6 +862,9 @@ footer #prompt{
   right: 40px;
   text-align: right;
 }
+#rocket-navigation .brand-stepper {
+  justify-content: flex-end;
+}
 #rocket-navigation .brand-stepper > li {
   min-block-size: 55px;
 }
