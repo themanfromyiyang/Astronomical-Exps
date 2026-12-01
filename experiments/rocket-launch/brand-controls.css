@@ -44,8 +44,8 @@
 }
 #app #rocket-part-tabs button:is(:hover, [aria-selected="true"]),
 #app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
-  color: var(--brand-on);
-  background: var(--brand-surface);
+  color: var(--brand-ink);
+  background: var(--brand-60);
   border-color: var(--brand-60);
 }
 #app #rocket-navigation .brand-stepper > li:is([aria-current="step"], [role="button"]:hover) {
