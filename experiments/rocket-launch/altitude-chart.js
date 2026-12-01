@@ -11,8 +11,9 @@ export function altitudeLine(context, x1, y1, x2, y2, color, width=1) {
  context.stroke();
 }
 
-export function drawAltitudeGrid(context,{left,right,top,ground,min=0,max,interval,yAt,title}) {
- context.font='20px "Alibaba PuHuiTi 3", sans-serif';
+export function drawAltitudeGrid(context,{left,right,top,ground,min=0,max,interval,yAt,title,
+ axisFont='20px "Alibaba PuHuiTi 3", sans-serif'}) {
+ context.font=axisFont;
  context.textBaseline='middle';
  context.textAlign='left';
  context.fillStyle=ALTITUDE_INK;

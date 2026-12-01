@@ -15,7 +15,7 @@ import {Rocket3D, MODULES, STRUCTURE_NODES} from './rocket-3d.js?v=ascent-backgr
 import {createAssembly3D} from './assembly-3d.js?v=assembly-original-position';
 import {SeparationLesson} from './separation-state.js';
 import {AutoStagingComparison,sampleStaging,STAGING_PLANS} from './staging-model.js';
-import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=ascent-background';
+import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=staging-type';
 import { createVelocityScene, DIRECTION_CONDITIONS, model, pathOf, solarPath, MODEL } from './velocity.js?v=cannon-orbit-integration';
 const $=s=>document.querySelector(s), c=$('#scene'),ctx=c.getContext('2d');
 let dirty=true;

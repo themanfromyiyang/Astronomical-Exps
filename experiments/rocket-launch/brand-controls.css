@@ -201,7 +201,8 @@
   color: inherit;
   font-size: var(--type-title);
   font-weight: 500;
-  letter-spacing: normal;
+  line-height: 1.2;
+  letter-spacing: var(--type-unit);
 }
 .rocket-assembly-completion .completion-body {
   border-top-color: color-mix(in srgb, var(--brand-60) 40%, transparent);

@@ -2,7 +2,7 @@ import {loadRocketSilhouette} from './rocket-silhouette.js';
 import {decorateReplayButton} from './replay-icon.js';
 import {STAGING_PLANS as PLANS,sampleStaging} from './staging-model.js';
 import {comparisonFlight,comparisonFrame,comparisonHeightY,COMPARISON_RANGE,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=fixed-ascent-scale';
-import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js';
+import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js?v=staging-type';
 const AXIS_LEFT=94;
 const backdrop=new Image();
 const launchPad=new Image();
@@ -47,32 +47,39 @@ function drawPreview(c,panel,height,launched,color){
  c.restore();
 }
 
-function drawSpeedReadout(c,panel,speed,accent){
+function drawSpeedReadout(c,panel,speed,accent,font){
  const {x,y,width}=panel;
- const baseline=y+31;
+ const center=y+22;
  c.save();
  c.beginPath();
  c.roundRect(x,y,width,44,[12,12,0,0]);
  c.fillStyle='#142533';
  c.fill();
- c.textBaseline='alphabetic';
+ c.textBaseline='middle';
  c.textAlign='left';
- c.font='500 20px "Alibaba PuHuiTi 3",sans-serif';
+ c.font=font(24);
  c.fillStyle='#d6e1e9';
- c.fillText('最大速度',x+14,baseline);
+ c.fillText('最大速度',x+14,center);
  c.textAlign='right';
- c.font='600 30px "Alibaba PuHuiTi 3",sans-serif';
+ c.font=font(14,300);
+ const units='km/s';
+ const right=x+width-14;
+ const unitsWidth=c.measureText(units).width;
+ c.fillText(units,right,center);
+ c.font=font(36,500);
  c.fillStyle=accent;
- c.fillText(speed.toFixed(2),x+width-66,baseline);
- c.font='500 18px "Alibaba PuHuiTi 3",sans-serif';
- c.fillStyle='#d6e1e9';
- c.fillText('km/s',x+width-14,baseline);
+ c.fillText(speed.toFixed(2),right-unitsWidth-8,center);
  c.restore();
 }
 
-function drawResult(c,x,y,height,color){
+function drawResult(c,x,y,height,color,font){
+ c.save();
+ c.font=font(36,500);
+ const text=String(Math.round(height));
+ const width=Math.max(68,c.measureText(text).width+18);
+ c.textBaseline='middle';
  c.beginPath();
- c.roundRect(x-34,y-53,68,37,10);
+ c.roundRect(x-width/2,y-58,width,42,10);
  c.fillStyle='#192e43';
  c.fill();
  c.strokeStyle=color;
@@ -83,19 +90,23 @@ function drawResult(c,x,y,height,color){
  c.lineTo(x,y-8);
  c.lineTo(x+6,y-16);
  c.stroke();
- c.font='22px "Alibaba PuHuiTi 3",sans-serif';
  c.fillStyle=color;
- c.fillText(String(Math.round(height)),x,y-28);
+ c.fillText(text,x,y-37);
+ c.restore();
 }
 
 export function drawStagingComparison(c,lesson){
  const {heights}=comparisonFlight(lesson);
+ // The canvas object is fitted inside the 1600 x 900 scene, which scales 1.2x at 1920.
+ const {canvas}=c;
+ const referenceScale=1.2*Math.min(canvas.clientWidth/canvas.width,canvas.clientHeight/canvas.height);
+ const font=(size,weight=400)=>`${weight} ${size/referenceScale}px "Alibaba PuHuiTi 3",sans-serif`;
  const range=COMPARISON_RANGE;
  const yAt=height=>comparisonHeightY(height,range);
  const launched=lesson.running||lesson.progress>0||lesson.complete;
  c.save();
  drawAltitudeGrid(c,{left:AXIS_LEFT,right:1438,top:COMPARISON_TOP,ground:COMPARISON_BOTTOM,
-  ...range,interval:15,yAt,title:'相对高度（示意格）'});
+  ...range,interval:15,yAt,axisFont:font(14,300),title:'相对高度（示意格）'});
  if(lesson.complete){
   PLANS.forEach((plan,index)=>{
    const {x}=comparisonFrame(index);
@@ -114,7 +125,7 @@ export function drawStagingComparison(c,lesson){
   drawPreview(c,panel,heights[2],launched,plan.color);
   if(index===2&&(triple.phase==='eject'||detached)){
    c.fillStyle='#f2ddaf';
-   c.font='22px "Alibaba PuHuiTi 3", sans-serif';
+   c.font=font(24);
    const stage=triple.ejectStage===1?'一':'二';
    c.fillText(triple.phase==='eject'?stage+'级正在分离':'已分离 '+detached+' 级',panel.x+panel.width/2,COMPARISON_BOTTOM-28);
   }
@@ -124,10 +135,10 @@ export function drawStagingComparison(c,lesson){
     c.arc(x,y,7,0,Math.PI*2);
     c.fillStyle=plan.color;
     c.fill();
-    drawResult(c,x,y,height,plan.color);
+    drawResult(c,x,y,height,plan.color,font);
    }else{
     drawAltitudeFlight(c,x,y,COMPARISON_BOTTOM,plan.color);
-    c.font='20px "Alibaba PuHuiTi 3", sans-serif';
+    c.font=font(36,500);
     c.textAlign='right';
     c.fillStyle=plan.color;
     c.fillText(String(Math.round(height)),x-24,y-9);
@@ -135,11 +146,11 @@ export function drawStagingComparison(c,lesson){
    }
   }
   c.fillStyle=plan.color;
-  c.font='25px "Alibaba PuHuiTi 3",sans-serif';
+  c.font=font(24,500);
   c.fillText(plan.name,labelX,COMPARISON_BOTTOM+29);
-  c.font='21px "Alibaba PuHuiTi 3",sans-serif';
+  c.font=font(24);
   c.fillText(conditions[index],labelX,COMPARISON_BOTTOM+54);
-  drawSpeedReadout(c,panel,maximumSpeeds[index],plan.color);
+  drawSpeedReadout(c,panel,maximumSpeeds[index],plan.color,font);
  }
  c.restore();
 }
