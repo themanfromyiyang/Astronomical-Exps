@@ -5,7 +5,10 @@
  const stage=$('.observatory'),tray=$('.mirror-selector');
  const progress=new NewtonStepper($('#course-progress'),{onRequest:id=>course.requestEnter(id,{manual:true})});
  const restart=document.createElement('button');restart.type='button';restart.id='restart-course';restart.className='course-restart';restart.textContent='重新开始实验';stage.append(restart);
- restart.addEventListener('click',()=>{course.restart();});
+ restart.addEventListener('click',()=>{
+  stage.dispatchEvent(new Event('newton-course-restart'));
+  course.restart();
+ });
  const disconnect=connectNewtonProgress({course,view:progress,manualNavigation:true});
  const gesture=new ExperimentHints.GestureHint(),nameBubble=new ExperimentHints.NameBubble();
  let tipTarget=null;
@@ -52,6 +55,11 @@
    installationTip.show('按住镜片，拖到导轨上');
   },700);
  }
+ on(stage,'newton-course-restart',()=>{
+  clearTimeout(timer);
+  installationTip.resetSpotlight();
+  acknowledged=false;
+ });
  on($('#course-progress'),'newton-objective-stored',schedule);
  function describe(el){
   const s=course.get();if(N.trayTransition?.busy||s.stage!=='mirrors'||interacting||el.disabled)return;

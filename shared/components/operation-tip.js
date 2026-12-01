@@ -249,6 +249,12 @@
       if (this.spotlight) document.removeEventListener('close', this.reposition, true);
     }
 
+    resetSpotlight() {
+      this.hide();
+      if (typeof this.spotlight === 'string') acknowledgedKeys.delete(this.spotlight);
+      else if (this.spotlight && this.defaultTarget) acknowledgedTargets.delete(this.defaultTarget);
+    }
+
     destroy() {
       this.hide();
       this.node.remove();

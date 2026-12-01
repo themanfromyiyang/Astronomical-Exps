@@ -60,6 +60,11 @@
  }
  const progress=stage.querySelector('#course-progress');
  progress.addEventListener('newton-objective-stored',syncDragTip);
+ function resetDragTip(){
+  dragTipAcknowledged=false;
+  dragTip.resetSpotlight();
+ }
+ stage.addEventListener('newton-course-restart',resetDragTip);
  // Keep the controls in the clear upper band; the draggable dot still marks F.
  N.focusControls={place(x,y,w,h){
   dot.hidden=x<0||x>w||y<0||y>h;
@@ -68,5 +73,5 @@
   tip.style.setProperty('--focus-tip-top',64-y+'px');
  }};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion();});
- N.course.refresh();window.addEventListener('pagehide',()=>{progress.removeEventListener('newton-objective-stored',syncDragTip);dragTip.destroy();off();stopMotion();cancelAnimationFrame(moveFrame);pendingX=null;drag=null;});
+ N.course.refresh();window.addEventListener('pagehide',()=>{progress.removeEventListener('newton-objective-stored',syncDragTip);stage.removeEventListener('newton-course-restart',resetDragTip);dragTip.destroy();off();stopMotion();cancelAnimationFrame(moveFrame);pendingX=null;drag=null;});
 })(window.Newton);
