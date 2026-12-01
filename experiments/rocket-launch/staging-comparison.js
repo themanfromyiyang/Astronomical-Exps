@@ -2,7 +2,7 @@ import {loadRocketSilhouette} from './rocket-silhouette.js';
 import {decorateReplayButton} from './replay-icon.js';
 import {STAGING_PLANS as PLANS,sampleStaging} from './staging-model.js';
 import {comparisonFlight,comparisonFrame,comparisonHeightY,comparisonRange,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=scrolling-window';
-import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js?v=staging-type';
+import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js?v=readable-axis';
 const AXIS_LEFT=94;
 const backdrop=new Image();
 const launchPad=new Image();
@@ -106,7 +106,7 @@ export function drawStagingComparison(c,lesson){
  const launched=lesson.running||lesson.progress>0||lesson.complete;
  c.save();
  drawAltitudeGrid(c,{left:AXIS_LEFT,right:1438,top:COMPARISON_TOP,ground:COMPARISON_BOTTOM,
-  ...range,interval:5,yAt,axisFont:font(14,300),title:'相对高度（示意格）'});
+  ...range,interval:5,yAt,axisFont:font(14,300),tickFont:font(24),title:'相对高度（示意格）'});
  if(lesson.complete){
   PLANS.forEach((plan,index)=>{
    const {x}=comparisonFrame(index);
