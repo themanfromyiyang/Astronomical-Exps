@@ -219,7 +219,9 @@ const additionalScenarios = {
       });
       const toggle = page.locator('#whatIfToggle');
       const cameras = page.locator('#observationCameras');
-      const distance = page.locator('#distanceRange');
+      const moon = page.locator('#moonHandle');
+      const left = page.locator('#moonLeft');
+      const right = page.locator('#moonRight');
       const observerTabs = page.locator('#observerCandidates');
       const aperture = page.locator('#observer .observation-aperture');
       const cameraSettled = camera => page.locator(
@@ -237,6 +239,15 @@ const additionalScenarios = {
           throw Error('if 按钮或地面圆窗未对齐安全线，或仍显示食相说明');
         }
         if (active) {
+          const [moonBox, leftBox, rightBox] = await Promise.all(
+            [moon, left, right].map(control => control.boundingBox())
+          );
+          if (!moonBox || !leftBox || !rightBox ||
+              leftBox.x + leftBox.width >= moonBox.x || rightBox.x <= moonBox.x + moonBox.width ||
+              leftBox.x < bounds.x || rightBox.x + rightBox.width > bounds.x + bounds.width ||
+              [leftBox, rightBox].some(box => Math.abs(box.y + box.height / 2 - moonBox.y - moonBox.height / 2) > 1)) {
+            throw Error('月球移动按钮未在月球两侧对齐，或超出舞台');
+          }
           if (await observerTabs.isVisible() || await observerTabs.getByRole('button').count() ||
               await page.locator('#scene').getAttribute('data-observer-candidates') !== '[]' ||
               await page.locator('#scene').getAttribute('data-selected-marker') !== '') {
@@ -265,18 +276,22 @@ const additionalScenarios = {
           controls.every(node => node.inert === active) &&
           (active ? controls.every(node => getComputedStyle(node).visibility === 'hidden') :
             getComputedStyle(document.querySelector('#experimentTitle')).visibility === 'visible' &&
-            document.querySelector('#distanceRange').value === '384400');
+            document.querySelector('#moonControl').hidden &&
+            document.querySelector('#moonHandle').getAttribute('aria-valuenow') === '100');
       }, active);
-      await toggle.click();
-      await toggle.click();
       return {
-        name: '假想模式显隐、距离恢复与按钮锚点',
+        name: '假想模式显隐、月球移动与按钮锚点',
         anchors: [toggle, aperture],
         forward: () => toggle.click(),
         back: async () => {
-          if (await distance.isVisible()) {
-            await page.locator('#distanceSteps button[data-step="5000"]').click();
-            if (await distance.inputValue() === '384400') throw Error('地月距离未响应调节');
+          if (await page.locator('#stage').getAttribute('data-what-if-phase') === 'ready') {
+            await left.click();
+            await page.locator('#moonControl:not([data-moving])').waitFor();
+            assert.equal(await moon.getAttribute('aria-valuenow'), '103');
+            await right.click();
+            await page.locator('#moonControl:not([data-moving])').waitFor();
+            assert.equal(await moon.getAttribute('aria-valuenow'), '100');
+            await left.click();
           }
           await toggle.click();
           await settled(false)();
@@ -286,7 +301,18 @@ const additionalScenarios = {
           await cameraSettled(returnCamera);
         },
         a: async () => { await settled(false)(); await cameraSettled(returnCamera); await layout(false); },
-        b: async () => { await settled(true)(); await cameraSettled('level'); await layout(true); },
+        b: async () => {
+          await settled(true)();
+          await cameraSettled('level');
+          const info = page.getByRole('dialog', { name: '两个 400 倍' });
+          await info.waitFor();
+          assert.equal(await moon.isVisible(), false);
+          assert.equal(await page.getByRole('button', { name: '我知道了' }).isVisible(), false);
+          await info.getByRole('button', { name: '关闭说明' }).click();
+          assert.equal(await page.locator('#moonControl').getAttribute('data-selected'), 'false');
+          assert.equal(await moon.getAttribute('aria-valuenow'), '100');
+          await layout(true);
+        },
         inFlight: () => toggle.and(page.locator('[aria-pressed="true"]')).waitFor(),
         verifyNoLateReturn: async () => {
           await page.locator('#whatIfNote').waitFor({ state: 'hidden' });

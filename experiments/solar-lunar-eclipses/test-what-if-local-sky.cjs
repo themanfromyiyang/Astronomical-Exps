@@ -32,6 +32,8 @@ function sampleSky() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto((process.env.TEST_ORIGIN || 'http://127.0.0.1:9951') + '/experiments/solar-lunar-eclipses/');
+    await page.locator('#solarCategory[aria-expanded="true"]').waitFor();
+    let moonTipSeen = false;
     const scene = page.locator('#scene'), toggle = page.locator('#whatIfToggle'), handle = page.locator('#moonHandle');
     const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     for (const preset of ['total','annular']) {
@@ -54,9 +56,16 @@ function sampleSky() {
           await page.waitForFunction(phi => Math.abs(Number(document.querySelector('#scene').dataset.phi) - phi) < 1e-8, stage.phi);
 
           await toggle.click();
+          await page.getByRole('button', {name:'关闭说明'}).click();
+          const confirm = page.getByRole('button', {name:'我知道了'});
+          if (!moonTipSeen) {
+            await confirm.press('Enter');
+            moonTipSeen = true;
+          }
           const samples = {};
           for (const key of ['ArrowLeft','ArrowRight','Home','End']) {
             await handle.press(key);
+            await page.locator('#moonControl:not([data-moving])').waitFor();
             await settle();
             const result = await page.evaluate(sampleSky);
             samples[key] = result;

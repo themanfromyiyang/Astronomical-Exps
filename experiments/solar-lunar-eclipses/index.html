@@ -2,15 +2,31 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日月食原理演示</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../shared/typography/typography.css"><link rel="stylesheet" href="overview.css?v=eclipse-what-if-layout-20261201"><link rel="stylesheet" href="components/eclipse-timeline.css">
+<link rel="stylesheet" href="../../shared/typography/typography.css"><link rel="stylesheet" href="overview.css?v=eclipse-if-arrow-highlight-20261202"><link rel="stylesheet" href="components/eclipse-timeline.css">
 <link rel="stylesheet" href="typography.css?v=observer-controls-20261117-12">
 <link rel="stylesheet" href="../../shared/components/brand-themes.css">
 <link rel="stylesheet" href="../../shared/components/popup-close.css">
 <link rel="stylesheet" href="observation-brand.css">
+<link rel="stylesheet" href="../../shared/components/components.css">
+<link rel="stylesheet" href="../../shared/components/operation-tip.css">
+<link rel="stylesheet" href="../../shared/components/info-tip.css">
 <link rel="stylesheet" href="../../shared/components/observation-aperture.css">
-</head><body><main id="stage" data-brand-theme="data" data-view="overview" aria-label="日月食原理演示">
+</head><body><main id="stage" data-what-if="false" data-brand-theme="data" data-view="overview" aria-label="日月食原理演示">
 <canvas id="scene" role="img" aria-label="日地月公转示意：蓝灰色黄道面与金色倾斜月球轨道相交；天体大小和距离经过教学调整"></canvas>
 <div id="whatIfFrame" aria-hidden="true"></div>
+<svg id="whatIfMeasurements" viewBox="0 0 1600 900" aria-hidden="true">
+  <defs><mask id="whatIfBodyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+    <rect width="1600" height="900" fill="white"/>
+    <circle id="whatIfEarthCutout" fill="black"/><circle id="whatIfMoonCutout" fill="black"/>
+  </mask></defs>
+  <rect id="whatIfShade" width="1600" height="900" fill="black" mask="url(#whatIfBodyMask)"/>
+  <g id="whatIfGuides">
+    <path id="whatIfVerticalGuides"/>
+    <path id="whatIfLongLine" pathLength="1"/><path id="whatIfShortLine" pathLength="1"/>
+    <text id="whatIfLongReading"><tspan class="what-if-variable">l</tspan> ≈ <tspan id="whatIfRatio">400</tspan><tspan class="what-if-variable">d</tspan></text><text id="whatIfShortReading" class="what-if-variable">d</text>
+  </g>
+</svg>
+<div id="whatIfInfo" data-tip-side="below" tabindex="-1" hidden></div>
 <h1 id="experimentTitle" data-hide-in-what-if>日月食原理演示</h1>
 <div id="overviewCameras"><button id="splitCameraToggle" aria-pressed="false" aria-controls="scene splitViewLabels" aria-label="并排查看平视与垂直黄道面" title="双视角对照"><svg viewBox="0 0 36 32" width="36" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="31" height="25" rx="3"/><path d="M18 4v24M6 20h8M6 17l4-2 4 2"/><ellipse cx="25.5" cy="16" rx="4.8" ry="6.4"/><circle cx="25.5" cy="16" r="1.2"/></svg></button></div>
 <div id="splitDivider" hidden role="separator" tabindex="0" aria-label="调整双视图宽度，左右方向键调节，回车均分" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50"><span aria-hidden="true"></span></div>
@@ -33,17 +49,14 @@
   <button data-category="lunar" data-event="lunar" aria-pressed="false"><img src="assets/ui/lunar-eclipse-toggle.png" width="36" height="36" alt="">月食</button>
 </nav>
 <div id="whatIfControl">
-<button id="whatIfToggle" type="button" aria-label="假如：拖动月球" title="假如：拖动月球" aria-pressed="false" aria-controls="whatIfNote moonHandle distanceSteps"><span aria-hidden="true">if</span></button>
+<button id="whatIfToggle" type="button" aria-label="假如：拖动月球" title="假如：拖动月球" aria-pressed="false" aria-controls="whatIfNote moonControl"><span aria-hidden="true">if</span></button>
 <p role="status" id="whatIfNote" inert>假如能够调节地月距离......</p>
 </div>
 </div>
-<div id="moonHandle" hidden role="slider" tabindex="0" aria-label="假设的地月距离" aria-describedby="whatIfNote" aria-valuemin="100" aria-valuemax="100"></div>
-<div id="distanceSteps" role="group" aria-label="假设地月距离调节（千米）" hidden>
-  <button type="button" data-step="-5000" aria-label="拉近5,000 千米">−5,000</button>
-  <button type="button" data-step="-1000" aria-label="拉近1,000 千米">−1,000</button>
-  <label class="distance-track"><input id="distanceRange" type="range" step="1" aria-label="假设地月距离（千米）"><span>假设地月距离</span><output id="distanceValue" for="distanceRange">384,400 km</output></label>
-  <button type="button" data-step="1000" aria-label="推远1,000 千米">+1,000</button>
-  <button type="button" data-step="5000" aria-label="推远5,000 千米">+5,000</button>
+<div id="moonControl" role="group" aria-label="月球位置控制" hidden>
+  <div id="moonHandle" role="slider" tabindex="0" aria-label="月球位置" aria-valuemin="100" aria-valuemax="100" aria-valuenow="100" aria-valuetext="基准地月距离的 100%"></div>
+  <button id="moonLeft" type="button" aria-label="月球向左移动"><span aria-hidden="true">‹</span></button>
+  <button id="moonRight" type="button" aria-label="月球向右移动"><span aria-hidden="true">›</span></button>
 </div>
 <button id="sweepToggle" data-hide-in-what-if type="button" aria-label="隐藏全程扫掠色带" title="隐藏全程扫掠色带" aria-pressed="true" aria-controls="scene sweepLegend"><span>显示月影扫掠区域</span><span class="sweep-switch" aria-hidden="true"></span></button>
 <div id="observationCameras" data-hide-in-what-if role="group" aria-label="观察视角"><button id="observationSolar" aria-label="日食观察" title="日食观察" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-solar.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationOblique" aria-label="侧视" title="侧视" aria-pressed="true" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-oblique.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button><button id="observationSide" aria-label="正视" title="正视" aria-pressed="false" aria-controls="scene"><img class="camera-view-icon" src="assets/selected-icons/camera-front.svg?v=brand-20261130" width="40" height="40" alt="" aria-hidden="true"></button></div>
@@ -90,4 +103,4 @@
 <div id="dateRow" class="progress-row"><label for="date">日期 <output id="dateValue"></output></label><input id="date" type="range" min="0" max="364" step="1" value="0" aria-description="统一加速时间轴：现实2秒对应模拟1天；日期调节同步地月运动，非真实食象预报"></div>
 <div class="progress-row"><label for="moon">月球公转 <output id="moonValue"></output></label><input id="moon" type="range" min="0" max="360" step="0.1" value="135" aria-label="月球公转进度"><button id="play" aria-label="暂停地月运动" aria-pressed="true">Ⅱ</button></div>
 </section><p id="status" class="sr-only" aria-live="polite"></p>
-</main><script src="vendor/three.min.js"></script><script src="../../shared/components/optical-beam.js"></script><script src="js/eclipse-model.js"></script><script src="js/sky-window.js?v=partial-photo-20261120"></script><script src="js/stage-rail.js?v=lunar-icons-20261120"></script><script type="module" src="js/overview.js?v=eclipse-what-if-layout-20261201"></script></body></html>
+</main><script src="vendor/three.min.js"></script><script src="../../shared/components/optical-beam.js"></script><script src="js/eclipse-model.js"></script><script src="js/sky-window.js?v=partial-photo-20261120"></script><script src="js/stage-rail.js?v=lunar-icons-20261120"></script><script src="../../shared/components/affordance.js"></script><script src="../../shared/components/operation-tip.js"></script><script src="../../shared/components/info-tip.js"></script><script type="module" src="js/overview.js?v=eclipse-if-larger-step-20261202"></script></body></html>
