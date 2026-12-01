@@ -1,6 +1,5 @@
 /* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
 /* Use a stable outline across pressed, checked, focused and disabled states. */
-#app #page-actions button,
 #app #rocket-part-tabs,
 #app #controls button,
 #app .launch-altitude-pages button {
@@ -9,19 +8,28 @@
   background: var(--brand-60);
 }
 #app #page-actions button {
+  border: 1px solid var(--brand-60);
   border-radius: 999px;
 }
-#app #page-actions button:is(:hover, :focus-visible):enabled,
+#app #page-actions button:where(:not(.primary, .rocket-comparison-play)) {
+  color: var(--brand-22);
+  background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 36%, var(--brand-surface)), var(--brand-surface));
+}
+#app #page-actions button:where(:not(.primary, .rocket-comparison-play)):is(:hover, :focus-visible):enabled {
+  background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 53%, var(--brand-surface)), var(--brand-surface));
+}
 #app #controls button:is(:hover, :focus-visible):enabled,
 #app .launch-altitude-pages button:is(:hover, :focus-visible):enabled {
   background: var(--brand-40);
   border-color: var(--brand-60);
 }
-#app #page-actions button.primary,
-#app[data-step="9"] #page-actions .rocket-comparison-play {
+#app #page-actions button:where(.primary, .rocket-comparison-play) {
   color: var(--brand-ink);
   background: var(--brand-highlight);
   border-color: var(--brand-60);
+}
+#app #page-actions button:where(.primary, .rocket-comparison-play):is(:hover, :focus-visible):enabled {
+  border-color: var(--brand-ink);
 }
 #app #page-actions button:disabled,
 #app #controls button:disabled,
