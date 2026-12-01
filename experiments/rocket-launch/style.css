@@ -906,8 +906,8 @@ footer #prompt{
   padding-inline-start: calc(58 * var(--brand-unit) - 28.67px);
 }
 #app #steps button {
-  --substep-pill-inset: 9px;
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -917,8 +917,7 @@ footer #prompt{
   min-height: 55px;
   padding: 0 22px 0 10px;
   border: 0;
-  border-block: var(--substep-pill-inset) solid transparent;
-  border-radius: 999px;
+  border-radius: 0;
   background: none;
   color: var(--brand-40);
   font: 400 var(--type-body) / 1.2 var(--font-ui);
@@ -927,7 +926,7 @@ footer #prompt{
 #app #steps button + button::after {
   content: "";
   position: absolute;
-  inset-block-start: calc(-28 * var(--brand-unit) - var(--substep-pill-inset));
+  inset-block-start: calc(-28 * var(--brand-unit));
   inset-inline-start: calc(14.585px - 2.5 * var(--brand-unit));
   pointer-events: none;
 }
@@ -944,8 +943,17 @@ footer #prompt{
   color: var(--brand-13);
 }
 #app #steps button[aria-current="step"] {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-40) 32%, transparent), transparent) padding-box;
   font-weight: 600;
+}
+#steps .rocket-substep-fill { display: none; }
+#app #steps button[aria-current="step"] > .rocket-substep-fill {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 9px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-40) 32%, transparent), transparent);
+  pointer-events: none;
 }
 #app #steps button:is([aria-current="step"], :hover, :focus-visible)::before {
   background: var(--brand-60);

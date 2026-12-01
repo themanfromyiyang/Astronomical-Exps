@@ -238,11 +238,19 @@ function renderNavigation(){
    list.append(substeps);
   }
  });
+ const substepButton=(label,action)=>{
+  const control=button(label,action,steps);
+  const fill=document.createElement('span');
+  fill.className='rocket-substep-fill';
+  fill.setAttribute('aria-hidden','true');
+  control.prepend(fill);
+  return control;
+ };
  steps.hidden=chapter===0;
- if(chapter===1){for(const [mode,label]of [['horizontal','高山大炮'],['vertical','垂直发射']]){const b=button(label,()=>{if(velScene.state.mode!==mode)openVelocityMode(mode);},steps);if(velScene.state.mode===mode)b.setAttribute('aria-current','step');}return;}
+ if(chapter===1){for(const [mode,label]of [['horizontal','高山大炮'],['vertical','垂直发射']]){const b=substepButton(label,()=>{if(velScene.state.mode!==mode)openVelocityMode(mode);});if(velScene.state.mode===mode)b.setAttribute('aria-current','step');}return;}
  if(chapter===0)return;
  for(const i of chapterSteps[chapter]){
-  const b=button(names[i],()=>{if(i!==pageStep)go(i);},steps);
+  const b=substepButton(names[i],()=>{if(i!==pageStep)go(i);});
   if(i===pageStep)b.setAttribute('aria-current','step');
  }
 }
