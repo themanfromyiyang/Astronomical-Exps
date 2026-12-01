@@ -164,7 +164,7 @@
 }
 
 /* The round control has a distinct border, unlike the decorative round icon. */
-.operation-spotlight__confirm {
+.operation-spotlight .operation-spotlight__confirm {
   box-sizing: border-box;
   display: grid;
   flex: none;
@@ -181,20 +181,20 @@
   cursor: pointer;
 }
 
-.operation-spotlight__confirm:is(:hover, :focus-visible) {
+.operation-spotlight .operation-spotlight__confirm:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--spotlight-ink) 22%, var(--spotlight-color));
 }
 
-.operation-spotlight__confirm:active {
+.operation-spotlight .operation-spotlight__confirm:active {
   background: color-mix(in srgb, var(--spotlight-ink) 28%, var(--spotlight-color));
 }
 
-.operation-spotlight__confirm svg {
+.operation-spotlight .operation-spotlight__confirm svg {
   width: calc(20 * var(--spotlight-unit));
   height: calc(20 * var(--spotlight-unit));
   min-width: 20px;
   min-height: 20px;
-  fill: currentColor;
+  fill: var(--spotlight-ink);
 }
 
 
