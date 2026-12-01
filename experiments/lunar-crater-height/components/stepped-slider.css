@@ -49,6 +49,10 @@ main{
 .lunar-stepped-bar,.lunar-stepped-fill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px}
 .lunar-stepped-bar{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);border-radius:999px;background:var(--lunar-control-surface);color:var(--lunar-stepper-text,var(--lunar-control-ink))}
 .lunar-stepped-fill{position:absolute;inset:0;background:var(--lunar-control-highlight);color:var(--lunar-control-ink);clip-path:inset(0 calc(100% - var(--slider-fill,0%)) 0 0 round 999px);pointer-events:none}
+#lightPanel .lunar-stepped-bar{
+  background:color-mix(in srgb,var(--lunar-control-ink) 55%,var(--lunar-brand));
+  color:var(--lunar-control-pale);
+}
 .lunar-slider-caption{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;font-weight:600}
 .lunar-slider-caption svg{flex:none;width:20px;height:20px}
 .lunar-stepped-bar output{color:inherit;font-weight:600;font-variant-numeric:tabular-nums}
