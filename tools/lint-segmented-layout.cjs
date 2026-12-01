@@ -140,6 +140,9 @@ async function main() {
             await page.waitForURL(url => url.pathname !== '/experiments/' + experiment + '/');
           }
           await page.evaluate(async () => { await document.fonts.ready; });
+          if (!preview && experiment === 'lunar-crater-height') {
+            await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--stage-scale') !== '');
+          }
           if (!preview && stepperHosts[experiment]) {
             await page.locator(stepperHosts[experiment]).waitFor({ state: 'attached' });
           }
