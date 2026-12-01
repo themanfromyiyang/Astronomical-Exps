@@ -5,9 +5,9 @@
   width: calc(380 * var(--tip-unit));
   max-width: calc(100% - 24px);
   padding: calc(16 * var(--tip-unit)) calc(20 * var(--tip-unit));
-  border: 1px solid color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip, #f8e19b));
+  border: 1px solid var(--brand-60);
   border-radius: calc(16 * var(--tip-unit));
-  background: var(--brand-tooltip, #f8e19b);
+  background: var(--brand-22);
   color: var(--brand-ink);
   text-align: start;
   box-shadow: 0 12px 34px #02060b8c;
@@ -24,19 +24,14 @@
 .experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__description {
   margin: 0;
   font: 400 calc(24 * var(--tip-unit))/1.5 var(--font-ui, system-ui);
-  color: color-mix(in srgb, var(--brand-ink) 82%, var(--brand-tooltip, #f8e19b));
+  color: color-mix(in srgb, var(--brand-ink) 82%, var(--brand-22));
   overflow-wrap: anywhere;
 }
 
-.experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__close {
+.experiment-info-tooltip .experiment-info-tooltip__close {
   position: absolute;
   top: calc(8 * var(--tip-unit));
   right: calc(10 * var(--tip-unit));
-  background: color-mix(in srgb, var(--brand-ink) 12%, var(--brand-tooltip, #f8e19b));
-}
-
-.experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__close:is(:hover, :active) {
-  background: color-mix(in srgb, var(--brand-ink) 20%, var(--brand-tooltip, #f8e19b));
 }
 
 .experiment-info-tooltip[data-tip-side]::before {
@@ -46,7 +41,7 @@
   width: calc(12 * var(--tip-unit));
   height: calc(12 * var(--tip-unit));
   border-radius: 2px;
-  background: inherit;
+  background: var(--brand-22);
   translate: -50% 0;
   rotate: 45deg;
   pointer-events: none;

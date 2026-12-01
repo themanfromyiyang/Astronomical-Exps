@@ -9,9 +9,9 @@
   width: max-content;
   max-width: calc(100% - 16px);
   padding: calc(6 * var(--tip-unit)) calc(20 * var(--tip-unit));
-  border: calc(2 * var(--tip-unit)) solid color-mix(in srgb, var(--brand-ink, #173743) 45%, var(--brand-tooltip, #f8e19b));
+  border: calc(2 * var(--tip-unit)) solid color-mix(in srgb, var(--brand-ink, #173743) 30%, var(--brand-22, #c8d8db));
   border-radius: calc(10 * var(--tip-unit));
-  background: var(--brand-tooltip, #f8e19b);
+  background: var(--brand-22, #c8d8db);
   color: var(--brand-ink, #173743);
   font: 600 var(--type-body, 16px)/1.3 var(--font-ui, system-ui);
   box-shadow: 0 5px 18px #08132244;
@@ -53,16 +53,16 @@
   height: calc(28 * var(--tip-unit));
   padding: calc(4 * var(--tip-unit));
   border-radius: 50%;
-  background: color-mix(in srgb, var(--brand-ink, #173743) 18%, var(--brand-tooltip, #f8e19b));
+  background: color-mix(in srgb, var(--brand-ink, #173743) 18%, var(--brand-22, #c8d8db));
   fill: currentColor;
 }
 
 .experiment-operation-tip__icon path + path {
-  fill: color-mix(in srgb, currentColor 72%, var(--brand-tooltip, #f8e19b));
+  fill: var(--brand, #2682a1);
 }
 
 [data-operation-target][aria-describedby] {
-  --operation-glow: var(--brand-tooltip, #f8e19b);
+  --operation-glow: var(--brand-60, #81afbe);
   box-shadow: 0 0 6px 1px color-mix(in srgb, var(--operation-glow) 48%, transparent),
     0 0 18px 6px color-mix(in srgb, var(--operation-glow) 35%, transparent);
 }
@@ -149,6 +149,7 @@
   width: calc(36 * var(--spotlight-unit));
   height: calc(36 * var(--spotlight-unit));
   padding: calc(7 * var(--spotlight-unit));
+  background: color-mix(in srgb, var(--spotlight-ink) 18%, var(--spotlight-color));
 }
 
 .operation-spotlight__title {
@@ -158,22 +159,39 @@
   overflow-wrap: anywhere;
 }
 
+/* The round control has a distinct border, unlike the decorative round icon. */
 .operation-spotlight__confirm {
+  box-sizing: border-box;
+  display: grid;
   flex: none;
-  min-height: max(44px, calc(48 * var(--spotlight-unit)));
-  padding: 0 calc(18 * var(--spotlight-unit));
-  border: 0;
-  border-radius: calc(8 * var(--spotlight-unit));
-  background: var(--spotlight-ink);
-  color: #fff;
-  font: 600 max(16px, calc(22 * var(--spotlight-unit))) / 1.2 var(--font-ui, system-ui);
+  place-items: center;
+  width: max(44px, calc(44 * var(--spotlight-unit)));
+  height: max(44px, calc(44 * var(--spotlight-unit)));
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--spotlight-ink) 45%, var(--spotlight-color));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--spotlight-ink) 14%, var(--spotlight-color));
+  color: var(--spotlight-ink);
   cursor: pointer;
 }
 
-.operation-spotlight__confirm:is(:hover, :active) {
-  background: color-mix(in srgb, var(--spotlight-ink) 88%, var(--spotlight-color));
+.operation-spotlight__confirm:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--spotlight-ink) 22%, var(--spotlight-color));
 }
 
-.operation-spotlight__confirm:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--spotlight-color);
+.operation-spotlight__confirm:active {
+  background: color-mix(in srgb, var(--spotlight-ink) 28%, var(--spotlight-color));
+}
+
+.operation-spotlight__confirm svg {
+  width: calc(20 * var(--spotlight-unit));
+  height: calc(20 * var(--spotlight-unit));
+  min-width: 20px;
+  min-height: 20px;
+  fill: currentColor;
+}
+
+
+.operation-spotlight__card .experiment-operation-tip__icon path + path {
+  fill: color-mix(in srgb, currentColor 72%, var(--spotlight-color));
 }

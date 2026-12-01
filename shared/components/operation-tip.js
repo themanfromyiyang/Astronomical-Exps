@@ -121,7 +121,9 @@
         <div class="operation-spotlight__aperture" aria-hidden="true"></div>
         <div class="operation-spotlight__card">
           <span class="operation-spotlight__title" id="${this.node.id}-spotlight-title"></span>
-          <button type="button" class="operation-spotlight__confirm" autofocus>????</button>
+          <button type="button" class="operation-spotlight__confirm" aria-label="我知道了" autofocus>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${icons.ready[0]}"/></svg>
+          </button>
         </div>
       `;
       this.aperture = dialog.querySelector('.operation-spotlight__aperture');
