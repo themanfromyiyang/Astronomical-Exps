@@ -117,6 +117,9 @@
 }
 
 /* ---- Five-lens install guide: group aperture ---- */
+.operation-spotlight:has(.newton-install-gesture) {
+  --brand-unit: var(--type-unit);
+}
 .operation-spotlight:has(.newton-install-gesture) .operation-spotlight__aperture {
   border-radius: calc(24 * var(--spotlight-unit));
 }
