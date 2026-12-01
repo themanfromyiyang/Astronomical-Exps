@@ -14,7 +14,7 @@ const profiles={open:{mode:0,spill:1,ground:.60,width:1.8},cap:{mode:1,spill:.75
 const stadiumMaxGain=1;
 const state={gains:Object.fromEntries(Object.keys(labels).map(k=>[k,k==='stadium'?stadiumMaxGain:2])),groups:Object.fromEntries(Object.keys(names).map(k=>[k,{shade:'open',useTiled:false,gain:2,spread:1,halo:.85}])),distantSearchlights:true,media:{time:0,paused:false},traffic:{gain:1,glare:.65,speed:1,paused:false,beam:'high'},stadium:{overnight:true},park:{gain:1},pair:{warmth:.5,shade:'open'},view:'scene',time:0};
 // Editable visual demonstration gains; not photometric calibration.
-const haloDefaults=Object.freeze({total:1.5,stadium:.88,commercial:.48,billboard:.40,road:.80});
+const haloDefaults=Object.freeze({total:1.5,stadium:.88,commercial:.48,billboard:.40,road:.80,roadFixture:.77});
 const haloStorage='city-night-halo-v1';
 state.halo={...haloDefaults};
 try{const saved=JSON.parse(localStorage.getItem(haloStorage));for(const k in haloDefaults)if(Number.isFinite(saved?.[k]))state.halo[k]=Math.max(0,Math.min(3,saved[k]));}catch{}
@@ -268,8 +268,11 @@ function renderLamps(){
  }
  sprite(head,bodyRect,{flip,occlude:1});
  const radius=(road?120:85)*sz*a.spread*(.45+p.spill)*(shade==='half'?1.35:1);
- light(ex,ey,radius,radius,c,g*a.halo*p.spill*.32,9,0,p.mode);
- light(ex,ey,16*sz,16*sz,c,g*a.halo*.18,1,0,p.mode);
+ const haloGain=g*a.halo*(road?state.halo.roadFixture:1);
+ if(haloGain>0){
+  light(ex,ey,radius,radius,c,haloGain*p.spill*.32,9,0,p.mode);
+  light(ex,ey,16*sz,16*sz,c,haloGain*.18,1,0,p.mode);
+ }
  const aperture={open:[8,8],cap:[7,5],half:[6,3],full:[5,1.5]}[shade];light(ex,ey,aperture[0]*sz,aperture[1]*sz,c,g*(shade==='full'?.65:1),2);
  }
  // Building fixtures and all their received light belong to generated neighborhood fields.
@@ -725,14 +728,21 @@ const lampDefaults=window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group==='
 const retiredFixtureIds=new Set(window.SCENE_LIGHT_LAYOUT.retiredFixtureIds);
 const lampDock=document.createElement('div');lampDock.className='lane-dev lamp-dev';lampDock.innerHTML='<div id="lamp-edit-bar" hidden><span id="lamp-edit-status">拖动圆点移动路灯</span><button type="button" id="lamp-add">增加路灯</button><button type="button" id="lamp-delete">删除选中</button><button type="button" id="lamp-reset">恢复默认</button><button type="button" id="lamp-finish">收起</button></div>';layout.append(lampDock);
 const lampBar=$('lamp-edit-bar');
-const lampLayer=document.createElement('div');lampLayer.className='lane-editor';lampLayer.hidden=true;lampLayer.innerHTML='<svg viewBox="0 0 2736 1536" preserveAspectRatio="none"></svg>';layout.append(lampLayer);
+const lampLayer=document.createElement('div');lampLayer.className='lane-editor lamp-editor';lampLayer.hidden=true;lampLayer.innerHTML='<svg viewBox="0 0 2736 1536" preserveAspectRatio="none"></svg>';layout.append(lampLayer);
 function uprightLamps(){return window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group==='road'||f.group==='path')}
 function roadLamps(){return uprightLamps()}
 function clampFoot(x,y){return [Math.max(16,Math.min(2720,x)),Math.max(600,Math.min(1520,y))]}
 function placeFixture(source,ground,flip){const policy=window.SCENE_LIGHT_LAYOUT.fixturePerspective,[x,y]=clampFoot(ground[0],ground[1]),depth=y-policy.horizonY,size=policy.heightPerDepth*depth*policy.frameSize/(policy.footFrameY-policy.referenceEmitterY),facing=flip===0||flip===1?flip:source.group==='path'?source.flip:x>=1368?1:0;return {id:source.id,group:source.group,rect:[x-size/2,y-size*policy.footFrameY/policy.frameSize,size,size],flip:facing,ground:[x,y],receiver:source.receiver||0,sourceScale:size/policy.referenceRectSize,tileGid:source.group==='path'?source.tileGid:(facing?2147483651:3),defaultShade:source.defaultShade||(source.group==='path'?'full':'half')}}
 function commitUpright(lamps){const others=window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group!=='road'&&f.group!=='path');window.SCENE_LIGHT_LAYOUT.wholeFixtures=lamps.concat(others);demonstrationLampId=demonstrationLamp()?.id;changed();if(lampEditing)drawLampEditor()}
 function rememberLamps(){try{localStorage.setItem(lampStorage,JSON.stringify({version:2,fixtures:uprightLamps().map(f=>({id:f.id,group:f.group,ground:f.ground.slice(),flip:f.flip}))}));$('lamp-edit-status').textContent='路灯位置已记在本机';return true}catch{$('lamp-edit-status').textContent='本机存储不可用，本次仍生效';return false}}
-function drawLampEditor(){const svg=lampLayer.querySelector('svg'),ns='http://www.w3.org/2000/svg';svg.replaceChildren();for(const lamp of uprightLamps().slice().sort((a,b)=>a.ground[1]-b.ground[1])){const handle=document.createElementNS(ns,'circle');handle.dataset.role='handle';handle.dataset.id=lamp.id;handle.setAttribute('role','button');handle.setAttribute('aria-label','路灯 '+lamp.id);handle.setAttribute('cx',lamp.ground[0]);handle.setAttribute('cy',lamp.ground[1]);handle.setAttribute('r',Math.max(16,Math.min(34,lamp.sourceScale*46)));handle.setAttribute('fill',lamp.id===lampSelected?'#263f68':'#f7f9ff');handle.setAttribute('stroke','#f0c36a');if(lamp.id===lampSelected||lamp.id===lampDrag?.id)handle.classList.add('is-active');svg.append(handle)}}
+function drawLampEditor(){const svg=lampLayer.querySelector('svg'),ns='http://www.w3.org/2000/svg';svg.replaceChildren();for(const lamp of uprightLamps().slice().sort((a,b)=>a.ground[1]-b.ground[1])){const handle=document.createElementNS(ns,'circle');handle.dataset.role='handle';handle.dataset.id=lamp.id;handle.setAttribute('role','button');handle.setAttribute('aria-label','路灯 '+lamp.id);handle.setAttribute('cx',lamp.ground[0]);handle.setAttribute('cy',lamp.ground[1]);handle.setAttribute('r',Math.max(16,Math.min(34,lamp.sourceScale*46)));
+ const ring=document.createElementNS(ns,'circle');
+ ring.classList.add('lamp-placement-ring');
+ ring.setAttribute('cx',lamp.ground[0]);
+ ring.setAttribute('cy',lamp.ground[1]);
+ ring.setAttribute('r',Math.max(9,Math.min(16,lamp.sourceScale*23)));
+ if(lamp.id===lampSelected||lamp.id===lampDrag?.id)handle.classList.add('is-active');
+ svg.append(handle,ring)}}
 function stopLampPointer(){window.removeEventListener('pointermove',onLampMove);window.removeEventListener('pointerup',onLampUp);window.removeEventListener('pointercancel',onLampCancel)}
 function onLampMove(e){const d=lampDrag;if(!d||e.pointerId!==d.pointerId)return;e.preventDefault();const p=lanePoint(e);if(Math.hypot(p[0]-d.start[0],p[1]-d.start[1])>2)d.moved=true;const lamp=uprightLamps().find(f=>f.id===d.id);if(!lamp)return;Object.assign(lamp,placeFixture(lamp,[d.origin[0]+p[0]-d.start[0],d.origin[1]+p[1]-d.start[1]],lamp.group==='path'?d.flip:undefined));changed();drawLampEditor()}
 function onLampUp(e){if(!lampDrag||e.pointerId!==lampDrag.pointerId)return;const moved=lampDrag.moved;lampDrag=null;stopLampPointer();if(moved)rememberLamps();drawLampEditor()}
@@ -757,7 +767,7 @@ window.lightingUI={markerLayout:{positions:markerPositions,defaults:()=>JSON.par
 (()=>{
  const layout=document.querySelector('.layout'),box=document.createElement('section');box.id='city-halo-dev';box.hidden=true;box.setAttribute('aria-label','开发者模式：城市光晕');
  const style=document.createElement('style');style.textContent='#city-halo-dev{position:absolute;z-index:12;right:2%;top:12%;width:27%;padding:1.2cqw;background:#112136f5;border:1px solid #607694;border-radius:1cqw;color:#ecf1f9}#city-halo-dev h2{font-size:1.25cqw;margin:0 0 1cqw}#city-halo-dev label{font-size:.9cqw;margin:.7cqw 0}#city-halo-dev input{width:100%;accent-color:#edc68d}#city-halo-dev button{font-size:.85cqw;min-height:2cqw}#city-halo-dev .dev-actions{display:flex;gap:.4cqw;flex-wrap:wrap}#city-halo-dev p{font-size:.8cqw;margin:.6cqw 0 0}';document.head.append(style);
- const titles={total:'总强度',stadium:'体育场',commercial:'商业综合体',billboard:'独立广告牌',road:'道路路灯'};
+ const titles={total:'总强度',stadium:'体育场',commercial:'商业综合体',billboard:'独立广告牌',road:'道路扩散光',roadFixture:'前景路灯光晕'};
  box.innerHTML='<h2>开发者模式</h2><div class="dev-actions"><button id="lane-edit" type="button">调整行驶轨迹</button><button id="lamp-edit" type="button">摆放路灯</button><button id="marker-edit">拖动气泡位置</button><button id="marker-reset">恢复默认位置</button><button id="marker-export">导出气泡位置</button></div>'+Object.entries(titles).map(([k,t])=>range('city-halo-'+k,t,0,3,state.halo[k],.01)).join('')+'<div class="dev-actions"><button id="halo-save">保存参数</button><button id="halo-reset">恢复默认</button><button id="halo-export">导出参数</button><button id="halo-close">关闭</button></div><p id="halo-status" role="status">视觉演示参数</p>';layout.append(box);
  function sync(){for(const k in titles){$('city-halo-'+k).value=state.halo[k];$('o-city-halo-'+k).value=Math.round(state.halo[k]*100)+'%';}}
  for(const k in titles)$('city-halo-'+k).oninput=e=>{state.halo[k]=+e.target.value;sync();$('halo-status').textContent='未保存';changed()};

@@ -180,3 +180,20 @@ aside .labeled-step-control .step-caption{font-size:var(--type-body);font-weight
 
 aside label.warmth-control{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.58cqw;padding:.5cqw .65cqw;border-radius:999px;background:#e2dbf9;border:1px solid #b3a5dc}
 aside label.warmth-control input{grid-column:auto}
+
+/* Keep the drag target large while leaving the lamp foot visible. */
+.lamp-editor [data-role=handle],
+.lamp-editor [data-role=handle]:is(:hover, .is-active) {
+  fill: transparent;
+  stroke: none;
+}
+.lamp-editor .lamp-placement-ring {
+  fill: none;
+  stroke: #f0c36a;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.lamp-editor [data-role=handle]:is(:hover, .is-active) + .lamp-placement-ring {
+  stroke: #fff;
+}
