@@ -80,11 +80,13 @@
 #sweepToggle[aria-pressed=true] .sweep-switch::after { background: var(--brand); }
 
 #stage #observer {
-  background: var(--brand-13);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 #observer .observer-title,
 #observer .observer-caption,
-#observer .observer-caption output { color: var(--brand-ink); }
+#observer .observer-caption output { color: var(--brand-13); }
 #observerCandidates { background: var(--brand-22); }
 #stage #observerCandidates button {
   border-color: transparent;

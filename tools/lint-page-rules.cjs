@@ -212,6 +212,20 @@ const scenarios = {
       await page.locator(`[data-event="${event}"]`).click();
       if (event !== 'lunar') await page.locator('#observerCandidates button').nth(1).click();
       await page.locator('#observer').waitFor();
+      const windowGeometry = await page.locator('#observer .observation-aperture').evaluate(window => {
+        const frame = window.getBoundingClientRect();
+        const canvas = window.querySelector('canvas').getBoundingClientRect();
+        const style = getComputedStyle(window);
+        return { width: frame.width, height: frame.height, canvasWidth: canvas.width,
+          canvasHeight: canvas.height, radius: style.borderRadius, overflow: style.overflow };
+      });
+      const { width, height, canvasWidth, canvasHeight, radius, overflow } = windowGeometry;
+      const problems = [];
+      if (Math.abs(width - height) > tolerance || Math.abs(canvasWidth - canvasHeight) > tolerance ||
+          radius !== '50%' || overflow !== 'hidden' || Math.max(canvasWidth - width, canvasHeight - height) > tolerance) {
+        problems.push('The ground observation aperture and its canvas must be square with circular clipping.');
+      }
+      record({ rule: 'ground-observation-aperture', state: event, geometry: windowGeometry, problems });
       for (const [id, camera] of [['observationOblique', 'oblique'], ['observationSide', 'level']]) {
         await page.locator('#' + id).click();
         const scene = page.locator(`#scene[data-observation-camera="${camera}"][data-camera-transition="false"]`);

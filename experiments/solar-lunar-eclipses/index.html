@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="typography.css?v=observer-controls-20261117-12">
 <link rel="stylesheet" href="../../shared/components/brand-themes.css">
 <link rel="stylesheet" href="observation-brand.css">
+<link rel="stylesheet" href="../../shared/components/observation-aperture.css">
 </head><body><main id="stage" data-brand-theme="data" data-view="overview" aria-label="日月食原理演示">
 <canvas id="scene" role="img" aria-label="日地月公转示意：蓝灰色黄道面与金色倾斜月球轨道相交；天体大小和距离经过教学调整"></canvas>
 <h1 id="experimentTitle">日月食原理演示</h1>
@@ -43,7 +44,7 @@
 <aside id="eventTip" hidden aria-live="polite"><span id="eventText"></span><button id="enter">进入地月观测 →</button></aside>
 <div id="observerWorkspace" hidden>
 <div id="observerCandidates" role="group" aria-label="地球受影面候选观测点"></div>
-<section id="observer" hidden aria-label="观察点 A 地面视角"><h2 class="observer-title"><span>地面视角</span><span id="observerLabel" class="sr-only">观察点 A</span></h2><canvas id="sky" role="img" aria-label="观察点 A 看到的日月食"></canvas><div class="observer-caption"><span id="solarPhotoLabel" hidden>实拍示意</span><output id="phaseName"></output></div></section>
+<section id="observer" hidden aria-label="观察点 A 地面视角"><h2 class="observer-title"><span>地面视角</span><span id="observerLabel" class="sr-only">观察点 A</span></h2><div class="observation-aperture"><canvas id="sky" role="img" aria-label="观察点 A 看到的日月食"></canvas></div><div class="observer-caption"><span id="solarPhotoLabel" hidden>实拍示意</span><output id="phaseName"></output></div></section>
 </div>
     <div id="observerPrompt" hidden>选择观测点</div>
     <nav class="rail" id="stageRail" hidden aria-label="食相阶段">

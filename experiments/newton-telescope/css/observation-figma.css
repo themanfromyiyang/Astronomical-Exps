@@ -110,7 +110,7 @@
 .observation-is-open .preview-heading{position:absolute;left:0;right:0;top:-43px;margin:0}
 .observation-is-open .preview-heading h2{font-size:22px;letter-spacing:2px}
 .observation-is-open .live-control{font-size:16px}
-.observation-is-open .planet-viewport{width:568px;height:568px;border-radius:50%;overflow:hidden;border:1px solid #6c8db166;background:#050a21;box-shadow:0 0 0 8px #08182b44,0 12px 35px #030a1d66}
+.observation-is-open .planet-viewport{width:568px;height:568px}
 .observation-aim-guide{position:absolute;inset:0;pointer-events:none;color:#efd9ad}
 .observation-aim-guide[hidden],.observation-aim-guide [hidden]{display:none!important}
 .observation-aim-reticle{position:absolute;left:50%;top:50%;width:28px;height:28px;border:1px solid #f0d5a766;border-radius:50%;transform:translate(-50%,-50%)}
