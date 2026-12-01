@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="../../shared/typography/typography.css"><link rel="stylesheet" href="overview.css?v=eclipse-mode-motion-20261123"><link rel="stylesheet" href="components/eclipse-timeline.css">
 <link rel="stylesheet" href="typography.css?v=observer-controls-20261117-12">
 <link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/popup-close.css">
 <link rel="stylesheet" href="observation-brand.css">
 <link rel="stylesheet" href="../../shared/components/observation-aperture.css">
 </head><body><main id="stage" data-brand-theme="data" data-view="overview" aria-label="日月食原理演示">
@@ -18,7 +19,7 @@
 <div id="sweepLegend" aria-label="整个过程的月影扫掠范围"><span class="sweep-central">全食／环食经过</span><span class="sweep-partial">偏食经过</span></div>
 <div id="observationSummary" hidden><div><span>全程结果</span><output id="eventOutcome"></output></div><div><span>当前状态</span><output id="currentObservation"></output></div></div>
 <div id="shadowLegend" hidden aria-label="当前影斑边界"><span class="current-shadow-label">当前影斑</span><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div>
-<section id="surfaceDetail" hidden role="region" aria-label="受影面放大观察"><div class="surface-header"><strong id="surfaceTitle">地球受影面</strong><div><button id="surfaceClose">关闭</button></div></div><canvas id="surfaceCanvas" role="img" aria-label="受影球面本影和半影分布"></canvas><div class="surface-legend"><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div></section>
+<section id="surfaceDetail" hidden role="region" aria-label="受影面放大观察"><div class="surface-header"><strong id="surfaceTitle">地球受影面</strong><div><button id="surfaceClose" type="button" class="brand-popup-close" aria-label="关闭"></button></div></div><canvas id="surfaceCanvas" role="img" aria-label="受影球面本影和半影分布"></canvas><div class="surface-legend"><span class="umbra-key">本影边界</span><span class="penumbra-key">半影边界</span><span class="antumbra-key" hidden>伪本影边界</span></div></section>
 <nav id="observationModes" aria-label="观察类别">
   <button id="solarCategory" data-category="solar" aria-pressed="true" aria-controls="eventTypes" aria-expanded="false"><img src="assets/ui/solar-eclipse-toggle.png" width="36" height="36" alt="">日食</button>
   <div class="eclipse-event-disclosure">

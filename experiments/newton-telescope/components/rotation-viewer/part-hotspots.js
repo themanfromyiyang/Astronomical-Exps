@@ -19,7 +19,7 @@
     layer.setAttribute('aria-label','望远镜可查看部件');host.append(layer);
     const popup=document.createElement('section');popup.className='newton-part-popover';popup.hidden=true;
     popup.setAttribute('role','dialog');popup.setAttribute('aria-label','望远镜部件介绍');
-    popup.innerHTML='<button type="button" class="newton-part-close" aria-label="关闭部件介绍">×</button><h3></h3><p></p>';
+    popup.innerHTML='<button type="button" class="newton-part-close brand-popup-close" aria-label="关闭部件介绍"></button><h3></h3><p></p>';
     host.append(popup);
     const title=popup.querySelector('h3'),description=popup.querySelector('p');
     const raycaster = new T.Raycaster(), toCamera=new T.Vector3(), project=new T.Vector3();

@@ -85,11 +85,8 @@
 .newton-part-popover h3{font-size:20px;font-weight:600;margin:5px 24px 7px 0;color:#ffebc7;}
 .newton-part-popover p{font-size:14px;line-height:1.65;margin:0;color:#e5dfd1;}
 .newton-part-popover .newton-part-close{
-  position:absolute;right:7px;top:7px;border:none;background:#ffffff12;
-  width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;
-  display:grid;place-items:center;color:#f4e7cf;font-size:19px;cursor:pointer;
+  position:absolute;right:7px;top:7px;
 }
-.newton-part-popover .newton-part-close:hover{background:#ffffff30;}
 /* Keep small independent controls on whiteboards, but do not cause scroll. */
 @media(prefers-reduced-motion:reduce){
  .newton-part-dot,.newton-rotation.real-mesh-viewer :is(header,.rotation-dock,[data-rotation-next]){transition:none;}

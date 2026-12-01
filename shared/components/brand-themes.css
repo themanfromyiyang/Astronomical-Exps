@@ -49,8 +49,7 @@
  * Override legacy experiment and user-agent outlines on the themed surfaces. */
 [data-brand-theme] :where(button, input, select, textarea, summary, a[href], #splitDivider,
   [role="button"], [role="tab"], [role="switch"], [role="slider"], [role="radio"]):focus-visible,
-[data-brand-theme] :where(.brand-quantity, .brand-step-segment, .experiment-compact-field,
-  .rod-length-bar, .meridian-stepper-field, .eclipse-time-axis):has(:focus-visible),
+[data-brand-theme] .eclipse-time-axis:has(:focus-visible),
 [data-brand-theme] .lighting-step-bar input:focus-visible + span,
 [data-brand-theme] .live-control input:focus-visible + .switch {
   outline: none !important;

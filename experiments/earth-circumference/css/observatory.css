@@ -92,7 +92,6 @@ body { position:relative;overflow:clip; }
   background:var(--control-surface);color:var(--control-ink);
 }
 .rod-length-control button:hover:not(:disabled) { background:var(--control-light); }
-.rod-length-control button:focus-visible,.rod-length-bar:focus-within { outline:2px solid var(--control-focus);outline-offset:2px; }
 .rod-length-bar {
   --rod-fill:100%;
   position:relative;display:flex;align-items:center;justify-content:space-between;min-height:44px;

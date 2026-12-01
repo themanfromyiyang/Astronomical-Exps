@@ -19,7 +19,7 @@
    this.button.addEventListener('click',()=>this.openBook());stage.append(this.button);
    this.book=document.createElement('dialog');this.book.className='observation-record-book';
    this.book.setAttribute('aria-labelledby','observation-record-book-title');
-   this.book.innerHTML=`<article class="observation-record-paper"><button type="button" class="observation-record-close">关闭 ×</button>
+   this.book.innerHTML=`<article class="observation-record-paper"><button type="button" class="observation-record-close brand-popup-close" aria-label="关闭实验记录"></button>
     <h2 id="observation-record-book-title">实验记录</h2><p class="observation-record-subtitle"></p><div class="observation-record-cards"></div></article>`;
    this.closeButton=this.book.querySelector('.observation-record-close');
    this.closeButton.addEventListener('click',()=>this.closeBook());

@@ -251,11 +251,6 @@
   touch-action: pan-y;
 }
 
-.brand-quantity:focus-within {
-  outline: calc(2 * var(--brand-unit)) solid var(--brand-focus);
-  outline-offset: calc(3 * var(--brand-unit));
-}
-
 .brand-quantity:has(input:disabled) {
   opacity: var(--brand-disabled-opacity);
 }
@@ -305,11 +300,6 @@
 .brand-step-segment:has(input:checked) {
   background: var(--brand-highlight);
   color: var(--brand-ink);
-}
-
-.brand-step-segment:has(input:focus-visible) {
-  outline: calc(2 * var(--brand-unit)) solid var(--brand-focus);
-  outline-offset: calc(-4 * var(--brand-unit));
 }
 
 .brand-step-segment:disabled {

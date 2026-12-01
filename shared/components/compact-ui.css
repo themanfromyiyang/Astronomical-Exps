@@ -45,8 +45,7 @@ button.experiment-compact-icon {
   opacity: .5;
 }
 
-.experiment-compact-icon:focus-visible,
-.experiment-compact-field:focus-within {
+.experiment-compact-icon:focus-visible {
   outline: 2px solid var(--compact-text, #d8e1e1);
   outline-offset: 3px;
 }

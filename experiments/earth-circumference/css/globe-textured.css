@@ -1077,7 +1077,6 @@ html, body {
 .meridian-selection{position:absolute;bottom:60px;transform:translateX(-50%);z-index:30;padding:18px 24px;background:#bcbbea;border:solid #827bac;border-width:0 2px 2px 0;border-radius:16px;color:#222445;font-size:14px;isolation:isolate}
 .meridian-selection[hidden]{display:none}
 .meridian-selection button{position:relative;isolation:isolate;min-height:44px;padding:8px 14px;border:solid #9a91b7;border-width:0 2px 2px 0;border-radius:25px;background:#e0def1;color:inherit;font:inherit;cursor:pointer}
-.meridian-selection :is(button:focus-visible,.meridian-stepper-field:focus-within){outline:2px solid #6252a2;outline-offset:2px}
 .meridian-stepper{display:flex;align-items:center;gap:6px}
 .meridian-stepper button:not([hidden]){
   display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;
