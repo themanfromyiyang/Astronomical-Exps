@@ -65,6 +65,12 @@
   border-radius: 50%;
 }
 
+#stage #observationCameras button {
+  width: calc(64px / 1.2);
+  height: calc(64px / 1.2);
+  padding: 0;
+}
+
 #stage #sweepToggle {
   border-radius: 999px;
   color: var(--brand-ink);
@@ -84,9 +90,7 @@
   border-color: transparent;
   box-shadow: none;
 }
-#observer .observer-title,
-#observer .observer-caption,
-#observer .observer-caption output { color: var(--brand-13); }
+#observer .observer-title { color: var(--brand-13); }
 #observerCandidates { background: var(--brand-22); }
 #stage #observerCandidates button {
   border-color: transparent;

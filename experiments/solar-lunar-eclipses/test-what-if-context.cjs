@@ -6,92 +6,67 @@ const assert = require('node:assert/strict');
   try {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
     await page.goto((process.env.TEST_ORIGIN || 'http://127.0.0.1:9951') + '/experiments/solar-lunar-eclipses/');
-    const toggle = page.locator('#whatIfToggle');
-    const handle = page.locator('#moonHandle');
-    const bite = () => page.locator('#sky').evaluate(async canvas => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const {width:w,height:h}=canvas, pixels=canvas.getContext('2d').getImageData(0,0,w,h).data;
-      const radius=Math.min(w,h)*70/352-2;
-      let x=0,y=0,count=0;
-      for(let row=0;row<h;row++)for(let col=0;col<w;col++){
-        const dx=col+.5-w/2, dy=h/2-row-.5;
-        if(dx*dx+dy*dy<radius*radius && pixels[(row*w+col)*4]<90){x+=dx;y+=dy;count++;}
-      }
-      return {x,y,count};
-    });
-    const snapshot = () => page.locator('#scene').evaluate(async scene => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const { phi, observerGround, moonCenter, cameraFront, selectedMarker } = scene.dataset;
-      return { phi, observerGround, moonCenter, cameraFront, selectedMarker, sky:document.querySelector("#sky").toDataURL(), shadowAxis:scene.dataset.shadowAxis };
-    });
+    const toggle = page.locator('#whatIfToggle'), handle = page.locator('#moonHandle'), scene = page.locator('#scene');
+    const read = () => scene.evaluate(el => ({
+      phi:Number(el.dataset.phi), ground:el.dataset.observerGround, sky:JSON.parse(el.dataset.observerSky),
+      marker:el.dataset.selectedMarker, camera:el.dataset.observationCamera,
+      moon:JSON.parse(el.dataset.moonCenter), earth:JSON.parse(el.dataset.earthCenter)
+    }));
+
     for (const kind of ['total', 'annular']) {
       await page.locator(`[data-event=${kind}]`).click();
       await page.locator('#observerCandidates button').nth(1).click();
-      await page.waitForFunction(()=>document.querySelector('#sky').hasAttribute('data-solar-photo-frame'));
-      const before = await snapshot();
-      assert.notEqual(Number(before.phi), Math.PI);
-      assert.match(before.selectedMarker, /观察点 B/);
-      for (const closeWithEscape of [false, true]) {
-        await toggle.click();
-        await handle.waitFor();
-        assert.deepEqual(await snapshot(),before,'unlock preserves scene and ground image');
-        await page.waitForTimeout(650);
-        assert.deepEqual(await snapshot(),before,'no delayed automatic alignment');
-        const moon=JSON.parse(before.moonCenter);
-        const earth=JSON.parse(await page.locator('#scene').getAttribute('data-earth-center'));
-        await page.mouse.move(moon.x,moon.y);
-        await page.mouse.down();
-        await page.mouse.move(moon.x+(moon.x-earth.x)*.1,moon.y+(moon.y-earth.y)*.1,{steps:6});
-        await page.mouse.up();
-        const after=await snapshot();
-        const dragged=JSON.parse(after.moonCenter);
-        const scale=Math.min(1.1,Number(await handle.getAttribute("aria-valuemax"))/100);
-        for(const key of ['x','y','depth']){
-          assert(Math.abs(dragged[key]-earth[key]-scale*(moon[key]-earth[key]))<2,'drag follows the current Earth–Moon line');
-        }
-        assert.notEqual(after.sky,before.sky,'ground view responds to dragging');
-        for(const [key,attr,direction] of [['Home','aria-valuemin','ArrowLeft'],['End','aria-valuemax','ArrowRight']]){
-          await handle.press(key);
-          const endpoint=await snapshot();
-          assert.equal(await handle.getAttribute('aria-valuenow'),await handle.getAttribute(attr));
-          await handle.press(direction);
-          assert.deepEqual(await snapshot(),endpoint,'input beyond the limit stays at the endpoint');
-          if(process.env.ECLIPSE_CAPTURE_DIR)await page.screenshot({path:process.env.ECLIPSE_CAPTURE_DIR+'/'+kind+'-'+key+'.png'});
-        }
-        if (closeWithEscape) await handle.press('Escape');
-        else await toggle.click();
-        await handle.waitFor({state:'hidden'});
-        await page.waitForFunction(center=>document.querySelector('#scene').dataset.moonCenter===center,before.moonCenter);
-        assert.deepEqual(await snapshot(), before);
-      }
-      await page.locator('#restartEvent').click();
-      for(let phase=0;phase<5;phase++){
-        await page.locator('#continuousPlay').click();
-        await page.waitForFunction(i=>{
-          const {phi,contacts}=document.querySelector('#scene').dataset;
-          return Math.abs(Number(phi)-JSON.parse(contacts)[i].phi)<1e-7 &&
-            document.querySelector('#continuousPlay').getAttribute('aria-pressed')==='false';
-        },phase);
-        const original=await snapshot(), photographed=await bite();
-        for(const key of ['ArrowLeft','ArrowRight']){
-          await toggle.click();
-          assert.deepEqual((await snapshot()).sky,original.sky);
-          for(let step=1;step<=5;step++){
-            await handle.press(key);
-            const current=await bite();
-            if(phase>0 && phase<4){
-              assert(photographed.y>0,`${kind} phase ${phase}: upper photographic bite`);
-              assert(current.count>0 && current.y>0 && current.x*photographed.x+current.y*photographed.y>0,
-                `${kind} phase ${phase}: bite flipped at ${key} step ${step}`);
-            }
-          }
-          await handle.press('Escape');
-          await page.waitForFunction(url=>document.querySelector('#sky').toDataURL()===url,original.sky);
-        }
-        console.log('PASS B-site distance changes',kind,phase+1);
-      }
+      await page.locator('#observationOblique').click();
+      await page.waitForFunction(() => document.querySelector('#scene').dataset.cameraTransition === 'false');
+      const before = await read();
+      assert.notEqual(before.phi, Math.PI); assert.match(before.marker, /观察点 B/);
+
+      await toggle.click();
+      await handle.waitFor();
+      await page.waitForFunction(() => {
+        const d=document.querySelector('#scene').dataset;
+        return document.querySelector('#stage').dataset.whatIf === 'true' && d.cameraTransition === 'false';
+      });
+      const axial = await read();
+      assert.equal(axial.phi, Math.PI, 'if mode starts at new moon on the Sun–Earth axis');
+      assert.equal(axial.camera, 'level', 'if mode always uses the dedicated level view');
+      assert.equal(axial.marker, '', 'if mode has no selected A/B/C marker');
+      assert(axial.sky.sep < 1e-6, 'central surface observer sees Sun and Moon on the same axis');
+      assert(axial.sky.altitude > 0, 'central surface observer is on the sunlit side');
+
+      await handle.press('End');
+      await page.waitForFunction(() => Number(document.querySelector('#moonHandle').getAttribute('aria-valuenow')) > 100);
+      await page.waitForFunction(original => {
+        const d=document.querySelector('#scene').dataset, moon=JSON.parse(d.moonCenter),earth=JSON.parse(d.earthCenter);
+        return Math.abs(Math.hypot(moon.x-earth.x,moon.y-earth.y,moon.depth-earth.depth)-original)>.01;
+      },Math.hypot(axial.moon.x-axial.earth.x,axial.moon.y-axial.earth.y,axial.moon.depth-axial.earth.depth));
+      const adjusted = await read();
+      assert(adjusted.sky.sep < 1e-6, 'changing Earth–Moon distance preserves axial alignment');
+      const distance = value => Math.hypot(value.moon.x-value.earth.x,value.moon.y-value.earth.y,value.moon.depth-value.earth.depth);
+      assert.notEqual(distance(adjusted),distance(axial),'distance control changes the displayed distance');
+
+      await toggle.click();
+      await handle.waitFor({state:'hidden'});
+      await page.waitForFunction((phi) => {
+        const d=document.querySelector('#scene').dataset;
+        return Number(d.phi) === phi && document.querySelector('#stage').dataset.whatIf === 'false' && d.cameraTransition === 'false';
+      }, before.phi);
+      const after = await read();
+      assert.equal(after.phi, before.phi, 'exit restores the original phase');
+      assert.equal(after.ground, before.ground, 'exit restores the original ground location');
+      assert.match(after.marker, /观察点 B/, 'exit restores the selected site');
+
+      await toggle.click();
+      await page.waitForFunction(() => {
+        const d=document.querySelector('#scene').dataset;
+        return d.cameraTransition === 'false' && Number(JSON.parse(d.observerSky).sep) < 1e-6;
+      });
+      assert.equal((await read()).sky.sep < 1e-6, true, 're-entry returns to the axial observer');
+      await toggle.click();
+      await handle.waitFor({state:'hidden'});
+      await page.waitForFunction(phi => Number(document.querySelector('#scene').dataset.phi) === phi, before.phi);
     }
-    console.log('PASS what-if preserves event time, selected site and framing across entry, distance changes and exit.');
+    console.log('PASS if mode uses the axial sunlit observer and restores the prior scene on exit.');
   } finally {
     await browser.close();
   }

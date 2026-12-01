@@ -72,7 +72,6 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 }
 
 
-.observer-caption{display:flex;justify-content:space-between;align-items:center;font-size:17px;min-height:32px;color:#efd2a0}.observer-caption output{color:#dce7f6}
 .rail-head{top:112px;right:45px;font-size:20px}.rail-sub,.rail-rest{display:none}.rail-node{min-width:100px;min-height:52px;font-size:23px;border:0;background:transparent}.rail-node:hover,.rail-node.is-on{color:#f6d49a;background:#26384c88}
 
 .observation-transport{position:absolute;left:430px;top:696px;display:flex;align-items:center;gap:12px}.observation-transport button,.observation-transport select{font-size:20px}.observation-transport label{margin-left:12px;font-size:20px}.observation-transport select{padding:12px;background:#142032;color:#e8edf6;border:1px solid #72829466;border-radius:10px}
@@ -146,8 +145,8 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #observationModes{
   --mode-accent:#ffe0a3;
   display:flex;align-items:center;
-  padding:6px;background:#101b2aeb;color:#e4ebf5;
-  border:solid #72829466;border-width:1px 1px 2px;border-radius:14px;
+  padding:0 6px;background:#101b2aeb;color:#e4ebf5;
+  border:solid #72829466;border-width:0 1px;border-radius:14px;
 }
 #observationModes > [data-category=lunar]{margin-inline-start:8px}
 .eclipse-event-disclosure{
@@ -214,9 +213,8 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 #stage[data-view=observe] .rail-head{top:170px;color:#c6d4e6;letter-spacing:0}
 #stage[data-eclipse-category=lunar] .penumbra-key::before{height:0;border-top:2px solid #73e6ff;background:none;box-shadow:none}
-/* The lunar phase is on the rail. Reserve the caption row for a steady window anchor. */
+/* The rail already identifies the lunar event. */
 #stage[data-eclipse-category=lunar] #railScope { display: none; }
-#stage[data-eclipse-category=lunar] .observer-caption { visibility: hidden; }
 
 .observer-title{position:absolute;padding:2px 10px;background:#101c2d;border-radius:6px;left:0;bottom:calc(100% + 12px);margin:0;color:#e8edf6;font-size:var(--type-body);font-weight:500;line-height:var(--type-leading)}
 
@@ -228,17 +226,22 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #stage[data-view=observe] #shadowLegend{display:none}
 #observerWorkspace {
   position: absolute;
-  left: 48px;
-  bottom: 38px;
+  --ground-padding: 8px;
+  left: calc(40px - var(--ground-padding));
+  bottom: calc(40px - var(--ground-padding));
   --ground-aperture-size: 336px;
+  --ground-title-height: 56px;
+  --observer-tab-size: calc(64px / 1.2);
+  --observer-tab-padding: 6px;
   display: grid;
-  grid-template-columns: 64px auto;
+  grid-template-columns: calc(var(--ground-aperture-size) + 2 * var(--ground-padding)) max-content;
+  grid-template-rows: calc(var(--ground-title-height) + var(--ground-aperture-size) + 2 * var(--ground-padding));
   align-items: center;
   column-gap: 8px;
   pointer-events: none;
 }
-#observer { grid-area: 1 / 2; width: calc(var(--ground-aperture-size) + 20px); padding: 10px; pointer-events: auto; }
-.observer-title{position:static;height:56px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;background:none;border-radius:0;color:#101722;font-size:30px;font-weight:600;line-height:40px}
+#observer { grid-area: 1 / 1; padding: var(--ground-padding); pointer-events: auto; }
+.observer-title{position:static;height:var(--ground-title-height);display:flex;align-items:center;justify-content:center;padding:0;margin:0;background:none;border-radius:0;color:#101722;font-size:30px;font-weight:600;line-height:40px}
 #observer .observation-aperture { width: var(--ground-aperture-size); margin-inline: auto; }
 #sky { display: block; width: 100%; height: 100%; }
 #sky[data-solar-photo-frame] {
@@ -263,18 +266,19 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 
 /* Observation controls: keep the scene and ground window unobstructed. */
 #observerCandidates {
-  grid-area: 1 / 1;
+  grid-area: 1 / 2;
+  margin-block-start: var(--ground-title-height);
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 4px;
-  padding: 6px;
+  padding: var(--observer-tab-padding);
   border-radius: 999px;
   pointer-events: auto;
 }
 #observerCandidates button {
-  width: 52px;
-  height: 52px;
+  width: var(--observer-tab-size);
+  height: var(--observer-tab-size);
   padding: 0;
   border-radius: 50%;
   font-size: var(--type-body);
@@ -293,19 +297,59 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #stage[data-eclipse-category=solar] #sweepLegend{left:906px;top:auto;bottom:108px;grid-auto-flow:column;gap:15px;font-size:18px;white-space:nowrap}
 
 .observer-title{gap:12px}
-#observer .observer-caption{justify-content:flex-end;color:#243951}
-#observer .observer-caption output{color:#243951}
-#solarPhotoLabel{margin-right:auto}
 
-#whatIfNote{position:absolute;width:306px;margin:0;padding:12px 18px 14px;border-radius:16px;background:var(--brand-22);color:var(--brand-ink);box-shadow:var(--brand-shadow);pointer-events:none;z-index:3;transform:translate(-50%,-100%)}
-#whatIfNote::after{content:"";position:absolute;width:12px;height:12px;bottom:-5px;left:clamp(9px,calc(50% - 6px + var(--tail-offset,0px)),calc(100% - 21px));border-radius:2px;background:inherit;transform:rotate(45deg)}
-#whatIfNote[data-side="right"]{transform:translateY(-50%)}
-#whatIfNote[data-side="right"]::after{left:-5px;top:clamp(9px,calc(50% - 6px + var(--tail-y,0px)),calc(100% - 21px));bottom:auto}
-#whatIfNote strong,#whatIfNote span,#whatIfNote small{display:block}
-#whatIfNote strong{font-size:20px;line-height:1.35}
-#whatIfNote strong::before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;vertical-align:3px;background:var(--brand);border-radius:50%}
-#whatIfNote span{font-size:16px;line-height:1.5}
-#whatIfNote small{margin-top:5px;font-size:15px;line-height:1.4}
+#stage {
+  --what-if-yellow: #ffe585;
+  --what-if-transition: 220ms;
+}
+#whatIfFrame {
+  position: absolute;
+  inset: 0;
+  border: 9px solid var(--what-if-yellow);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity var(--what-if-transition) ease;
+}
+#stage[data-what-if="true"] #whatIfFrame { opacity: 1; }
+#stage [data-hide-in-what-if], #whatIfNote {
+  transition: opacity var(--what-if-transition) ease, visibility var(--what-if-transition);
+}
+#stage [data-hide-in-what-if][inert], #whatIfNote[inert] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#whatIfControl { position: relative; }
+#whatIfNote {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 28px);
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--what-if-yellow);
+  color: var(--brand-ink);
+  white-space: nowrap;
+  font-size: 20px;
+  pointer-events: none;
+}
+#whatIfNote::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 8px);
+  transform: translateY(-50%);
+  border-block: 12px solid transparent;
+  border-left: 22px solid var(--what-if-yellow);
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage { --what-if-transition: 0ms; }
+}
 #moonHandle{position:absolute;border:2px dashed #ffe2a3;border-radius:50%;box-sizing:border-box;cursor:grab;touch-action:none;z-index:2}
 #moonHandle:active{cursor:grabbing}
 #moonHandle:focus-visible{outline:3px solid white;outline-offset:4px}
@@ -317,8 +361,9 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #distanceSteps .distance-track{position:relative;display:flex;width:234px;align-items:center;justify-content:space-between;padding:0 12px;overflow:hidden;border-radius:999px;color:var(--brand-ink);background:linear-gradient(to right,var(--brand-40) var(--fill),var(--brand-22) var(--fill));border:2px solid var(--brand-60);font-size:18px}
 #distanceRange{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #distanceSteps .distance-track:focus-within,#distanceSteps button:focus-visible{box-shadow:inset 0 0 0 2px var(--brand-40)}
-#eventControls{position:absolute;right:48px;top:27px;z-index:6;display:flex;align-items:center;gap:16px}
+#eventControls{position:absolute;right:40px;top:40px;z-index:6;display:flex;align-items:center;gap:16px}
 #whatIfToggle{width:56px;height:56px;padding:0;border-radius:50%;font:bold italic 28px Georgia,serif;color:var(--brand-ink);background:var(--brand-22);border:2px solid var(--brand-60)}
 #whatIfToggle[aria-pressed=true],#whatIfToggle:hover{color:var(--brand-ink);background:var(--brand-40)}
 
-#stage[data-eclipse-category=lunar] #whatIfToggle{display:none}
+#stage #whatIfToggle[aria-pressed=true]{background:var(--what-if-yellow);border-color:var(--what-if-yellow)}
+#stage[data-eclipse-category=lunar] #whatIfControl{visibility:hidden;pointer-events:none}

@@ -191,25 +191,110 @@ const additionalScenarios = {
       };
     }
   ],
-  'solar-lunar-eclipses': async page => {
-    const solar = page.locator('#solarCategory');
-    const lunar = page.locator('[data-event=lunar]');
-    const disclosure = page.locator('.eclipse-event-disclosure');
-    const settled = expanded => async () => {
-      await solar.and(page.locator(`[aria-expanded="${expanded}"]`)).waitFor();
-      await disclosure.evaluate(async node => {
+  'solar-lunar-eclipses': [
+    async page => {
+      const solar = page.locator('#solarCategory');
+      const lunar = page.locator('[data-event=lunar]');
+      const disclosure = page.locator('.eclipse-event-disclosure');
+      const settled = expanded => async () => {
+        await solar.and(page.locator(`[aria-expanded="${expanded}"]`)).waitFor();
+        await disclosure.evaluate(async node => {
+          await Promise.all(node.getAnimations().map(animation => animation.finished));
+        });
+      };
+      await solar.click();
+      return {
+        name: '食象类别折叠锚点',
+        anchors: [page.locator('#observationModes'), lunar],
+        fixedAnchors: [['right', 'y']],
+        forward: () => lunar.click(), back: () => solar.click(),
+        a: settled(true), b: settled(false)
+      };
+    },
+    async page => {
+      await page.locator('#solarCategory').click();
+      await page.locator('#solarCategory[aria-expanded="true"]').waitFor();
+      await page.locator('.eclipse-event-disclosure').evaluate(async node => {
         await Promise.all(node.getAnimations().map(animation => animation.finished));
       });
-    };
-    await solar.click();
-    return {
-      name: '食象类别折叠锚点',
-      anchors: [page.locator('#observationModes'), lunar],
-      fixedAnchors: [['right', 'y']],
-      forward: () => lunar.click(), back: () => solar.click(),
-      a: settled(true), b: settled(false)
-    };
-  },
+      const toggle = page.locator('#whatIfToggle');
+      const cameras = page.locator('#observationCameras');
+      const distance = page.locator('#distanceRange');
+      const observerTabs = page.locator('#observerCandidates');
+      const aperture = page.locator('#observer .observation-aperture');
+      const cameraSettled = camera => page.locator(
+        `#scene[data-observation-camera="${camera}"][data-camera-transition="false"]`).waitFor();
+      const layout = async active => {
+        const bounds = await page.locator('#stage').boundingBox();
+        const button = await toggle.boundingBox();
+        const window = await aperture.boundingBox();
+        const scale = bounds.width / 1920;
+        const aligned = [
+          window.x - bounds.x, bounds.y + bounds.height - window.y - window.height,
+          bounds.x + bounds.width - button.x - button.width, button.y - bounds.y
+        ].every(gap => Math.abs(gap - 48 * scale) <= 1);
+        if (!aligned || await page.locator('.observer-caption').count()) {
+          throw Error('if 按钮或地面圆窗未对齐安全线，或仍显示食相说明');
+        }
+        if (active) {
+          if (await observerTabs.isVisible() || await observerTabs.getByRole('button').count() ||
+              await page.locator('#scene').getAttribute('data-observer-candidates') !== '[]' ||
+              await page.locator('#scene').getAttribute('data-selected-marker') !== '') {
+            throw Error('假想模式仍显示选点控件或地球标记');
+          }
+          return;
+        }
+        const tabs = await observerTabs.boundingBox();
+        const options = await observerTabs.getByRole('button').allTextContents();
+        if (!tabs || tabs.x <= window.x + window.width ||
+            Math.abs(tabs.y + tabs.height / 2 - window.y - window.height / 2) > 1 ||
+            options.join('') !== 'ABC' ||
+            await observerTabs.locator('[aria-pressed="true"]').innerText() !== 'B') {
+          throw Error('地面视窗的选点位置、顺序或恢复状态不符合要求');
+        }
+      };
+      await observerTabs.getByRole('button', { name: '选择观察点 B', exact: true }).click();
+      let returnCamera = 'oblique';
+      await cameras.locator('#observationOblique').click();
+      await cameraSettled(returnCamera);
+      const settled = active => () => page.waitForFunction(active => {
+        const stage = document.querySelector('#stage');
+        const controls = [...stage.querySelectorAll('[data-hide-in-what-if]')];
+        return stage.dataset.whatIf === String(active) &&
+          getComputedStyle(document.querySelector('#whatIfFrame')).opacity === (active ? '1' : '0') &&
+          controls.every(node => node.inert === active) &&
+          (active ? controls.every(node => getComputedStyle(node).visibility === 'hidden') :
+            getComputedStyle(document.querySelector('#experimentTitle')).visibility === 'visible' &&
+            document.querySelector('#distanceRange').value === '384400');
+      }, active);
+      await toggle.click();
+      await toggle.click();
+      return {
+        name: '假想模式显隐、距离恢复与按钮锚点',
+        anchors: [toggle, aperture],
+        forward: () => toggle.click(),
+        back: async () => {
+          if (await distance.isVisible()) {
+            await page.locator('#distanceSteps button[data-step="5000"]').click();
+            if (await distance.inputValue() === '384400') throw Error('地月距离未响应调节');
+          }
+          await toggle.click();
+          await settled(false)();
+          await cameraSettled(returnCamera);
+          returnCamera = returnCamera === 'oblique' ? 'solar' : 'oblique';
+          await cameras.locator(returnCamera === 'oblique' ? '#observationOblique' : '#observationSolar').click();
+          await cameraSettled(returnCamera);
+        },
+        a: async () => { await settled(false)(); await cameraSettled(returnCamera); await layout(false); },
+        b: async () => { await settled(true)(); await cameraSettled('level'); await layout(true); },
+        inFlight: () => toggle.and(page.locator('[aria-pressed="true"]')).waitFor(),
+        verifyNoLateReturn: async () => {
+          await page.locator('#whatIfNote').waitFor({ state: 'hidden' });
+          await settled(false)();
+        }
+      };
+    }
+  ],
   'rocket-launch': async (page, record) => {
     const cannon = page.locator('#steps button').filter({ hasText: '高山大炮' });
     await cannon.click();
