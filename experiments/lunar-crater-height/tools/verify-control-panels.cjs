@@ -23,7 +23,8 @@ const { pathToFileURL } = require('node:url');
     for (const viewport of [{ width: 1600, height: 900 }, { width: 1200, height: 900 }]) {
       await page.setViewportSize(viewport);
       await page.goto(process.env.LUNAR_EXPERIMENT_URL || pathToFileURL(path.join(__dirname, '..', 'index.html')).href);
-      await page.locator('#lunarShadowScale [data-model-scale]').waitFor();
+      const confirmTip = () => page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').click();
+      await confirmTip();
       await page.waitForSelector('#angle');
       const altitude=page.locator('#solarAltitudeReadout');
       assert(await altitude.isVisible());
@@ -100,6 +101,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#rimPanel [data-nudge]').count(),2);
       assert.equal(await page.locator('[data-rim-handle]').count(),0);
       assert(await page.getByText('调节辅助圆贴合坑缘',{exact:true}).isVisible());
+      await confirmTip();
       assert(await readyTip.isHidden());
       assert(!(await page.locator('#confirmLight').getAttribute('aria-describedby')||'').split(/\s+/).includes(readyId));
       await page.locator('#rimPanel [data-nudge="5"]').click();

@@ -10,6 +10,7 @@ async function verify() {
   const offlineUrl = process.env.ROCKET_ASSEMBLY_OFFLINE_URL;
   if(offlineUrl)await page.context().setOffline(true);
   await page.goto(offlineUrl || (process.env.TEST_ORIGIN || 'http://127.0.0.1:5674')+'/experiments/rocket-launch/');
+  await page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').click();
   await page.getByRole('button',{name:'结构与组装'}).click();
   const recognize = page.locator('#steps').getByRole('button',{name:'认识与组装火箭',exact:true});
   await recognize.click();
