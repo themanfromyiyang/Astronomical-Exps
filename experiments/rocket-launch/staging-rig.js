@@ -1,4 +1,4 @@
-import {comparisonFrame,COMPARISON_HEIGHT} from './comparison-flight.js?v=taller-comparison';
+import {comparisonFlight,COMPARISON_MODEL_RISE,comparisonFrame,COMPARISON_HEIGHT} from './comparison-flight.js?v=fixed-ascent-scale';
 import * as T from './vendor/three/three.module.js';
 import {createRocketExhaust} from './rocket-exhaust.js?v=flight-refinement-20261117';
 
@@ -68,9 +68,11 @@ export class StagingRig{
  reset(){for(const a of this.actors)for(const s of a.stages){s.group.position.set(0,s.baseY,0);s.group.rotation.set(0,0,0);s.group.visible=true;for(const t of s.tanks){t.fill.value=1;t.fluid.visible=true;t.surface.visible=true;t.surface.position.y=t.bounds.max.y;}for(const e of s.exhausts)e.reset();}}
  setState(lesson){
   const samples=lesson.samples(),triple=lesson.lessons?.[2]||lesson;
+  // The three models share a compact viewport ascent scale and the chart's flight clock.
+  const heights=lesson.lessons?.length===3?comparisonFlight(lesson).heights:[0,0,0];
   this.actors.forEach((a,index)=>{
    const frame=comparisonFrame(index);
-   a.root.position.set(frame.modelX,COMPARISON_HEIGHT-frame.modelBase+a.baseOffset,0);
+   a.root.position.set(frame.modelX,COMPARISON_HEIGHT-frame.modelBase+a.baseOffset+heights[index]*COMPARISON_MODEL_RISE/100,0);
    a.root.visible=lesson.activeIndex===undefined||lesson.activeIndex===index;const state=lesson.lessons?.[index]||lesson,sample=samples[index];a.stages.forEach((s,i)=>{
    const fraction=Math.max(0,sample.remaining[i]/(index===1?300:100)),eject=index===2?(i<sample.detached?1:triple.phase==='eject'&&triple.ejectStage===i+1?triple.ejectProgress:0):0;
    const drop=this.motion.matches?0:eject;

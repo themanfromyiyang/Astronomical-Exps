@@ -1,7 +1,7 @@
 import {loadRocketSilhouette} from './rocket-silhouette.js';
 import {decorateReplayButton} from './replay-icon.js';
 import {STAGING_PLANS as PLANS,sampleStaging} from './staging-model.js';
-import {comparisonFlight,comparisonFrame,comparisonHeightY,comparisonRange,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=taller-comparison';
+import {comparisonFlight,comparisonFrame,comparisonHeightY,COMPARISON_RANGE,COMPARISON_BOTTOM,COMPARISON_TOP} from './comparison-flight.js?v=fixed-ascent-scale';
 import {ALTITUDE_INK,altitudeLine,drawAltitudeGrid,drawAltitudeFlight,drawAltitudeGuides} from './altitude-chart.js';
 const AXIS_LEFT=94;
 const backdrop=new Image();
@@ -56,7 +56,7 @@ function drawSpeedReadout(c,panel,speed,accent){
  c.textAlign='left';
  c.font='500 20px "Alibaba PuHuiTi 3",sans-serif';
  c.fillStyle='#d6e1e9';
- c.fillText('理想速度',x+14,baseline);
+ c.fillText('最大速度',x+14,baseline);
  c.textAlign='right';
  c.font='600 30px "Alibaba PuHuiTi 3",sans-serif';
  c.fillStyle=accent;
@@ -87,12 +87,12 @@ function drawResult(c,x,y,height,color){
 
 export function drawStagingComparison(c,lesson){
  const {heights}=comparisonFlight(lesson);
- const range=comparisonRange(heights);
+ const range=COMPARISON_RANGE;
  const yAt=height=>comparisonHeightY(height,range);
  const launched=lesson.running||lesson.progress>0||lesson.complete;
  c.save();
  drawAltitudeGrid(c,{left:AXIS_LEFT,right:1438,top:COMPARISON_TOP,ground:COMPARISON_BOTTOM,
-  ...range,interval:5,yAt,title:'相对高度（示意格）'});
+  ...range,interval:15,yAt,title:'相对高度（示意格）'});
  if(lesson.complete){
   PLANS.forEach((plan,index)=>{
    const {x}=comparisonFrame(index);
@@ -154,4 +154,4 @@ export function mountStagingComparison({lesson,controls,parts,feedback,invalidat
   else{play.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M5 2.5c0-1 1-1.6 1.9-1.1L22 10.9a1.3 1.3 0 0 1 0 2.2L6.9 22.6c-.9.5-1.9-.1-1.9-1.1z"/></svg>';play.setAttribute('aria-label','发射');play.title='发射';}
   wasLaunched=launched;
  }
- play.disabled=!isReady();onRunning(lesson.running);const speeds=lesson.samples();const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)+'，理想速度 '+speeds[i].dv.toFixed(2)+' km/s').join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}
+ play.disabled=!isReady();onRunning(lesson.running);const speeds=lesson.samples();const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)+'，最大速度 '+speeds[i].dv.toFixed(2)+' km/s').join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}

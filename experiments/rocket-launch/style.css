@@ -742,12 +742,16 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   border-radius: 16px;
   padding: 18px 24px;
 }
-.direction-panels h3 {
-  margin: 0;
-  text-align: center;
-  font-size: var(--type-body);
-  color: var(--ink);
-  font-weight: 600;
+#app .direction-panels h3 {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: calc(8 * var(--type-unit)) calc(18 * var(--type-unit));
+  border: 1px solid var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-22);
+  color: var(--brand-ink);
+  font: 400 var(--type-body)/1.3 var(--font-ui);
 }
 #app[data-vertical-flight] aside {
   grid-template-columns: minmax(0, 1fr);
@@ -755,11 +759,31 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   align-content: center;
 }
 #app[data-vertical-flight] #direction-conclusion {
+  position: static;
   grid-column: 1;
   grid-row: 1;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
+}
+#app[data-vertical-flight] #direction-conclusion[hidden] {
+  display: none;
+}
+#app #page-actions :is(#direction-fire, #direction-pause) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--type-unit));
+  width: calc(192 * var(--type-unit));
+  min-width: 0;
+  padding-inline: calc(16 * var(--type-unit));
   font-size: var(--type-body);
-  color: var(--ink-dim);
+  font-weight: 600;
+}
+#app #page-actions :is(#direction-fire, #direction-pause) svg {
+  width: calc(24 * var(--type-unit));
+  height: calc(24 * var(--type-unit));
+  flex: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   #app[data-vertical-flight] .stage,

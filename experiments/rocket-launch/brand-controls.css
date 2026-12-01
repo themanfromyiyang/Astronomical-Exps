@@ -127,10 +127,8 @@
   border-color: var(--brand);
   color: var(--brand-ink);
 }
-#app #controls legend,
-#app .direction-panels h3 { color: var(--brand-13); }
-#app footer #prompt,
-#app[data-vertical-flight] #direction-conclusion { color: var(--brand-22); }
+#app #controls legend { color: var(--brand-13); }
+#app footer #prompt { color: var(--brand-22); }
 
 
 #app .rocket-replay-icon svg { fill: currentColor; stroke: none; }

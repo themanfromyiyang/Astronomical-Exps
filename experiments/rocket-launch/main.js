@@ -2,7 +2,7 @@ import {COMPARISON_WIDTH,COMPARISON_HEIGHT} from './comparison-flight.js?v=talle
 import {drawRocketSilhouette} from './rocket-silhouette.js';
 import { mountOrbitScene } from './orbit-scene.js';
 import { createOrbitGlobe, createOrbitHorizon, orbitGlobeView } from './orbit-globe.js';
-import {decorateReplayButton} from './replay-icon.js';
+import {decorateReplayButton,replayIcon} from './replay-icon.js?v=direction-ui';
 import {LaunchAltitudeRuler,MAX_HEIGHT} from './launch-altitude-ruler.js?v=taller-comparison';
 import {LaunchForceDiagram,LAUNCH_PREVIEW_X} from './launch-force-diagram.js?v=launch-ascent-20261118';
 import {ThrustArrow} from './components/thrust-arrow/index.js?v=aligned-20261113';
@@ -15,7 +15,7 @@ import {Rocket3D, MODULES, STRUCTURE_NODES} from './rocket-3d.js?v=taller-compar
 import {createAssembly3D} from './assembly-3d.js?v=assembly-original-position';
 import {SeparationLesson} from './separation-state.js';
 import {AutoStagingComparison,sampleStaging,STAGING_PLANS} from './staging-model.js';
-import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=taller-comparison';
+import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=fixed-ascent-scale';
 import { createVelocityScene, DIRECTION_CONDITIONS, model, pathOf, solarPath, MODEL } from './velocity.js?v=cannon-orbit-integration';
 const $=s=>document.querySelector(s), c=$('#scene'),ctx=c.getContext('2d');
 let dirty=true;
@@ -456,6 +456,11 @@ function mountDirectionIntro(){
   disposeComparison?.();
  };
 }
+function setDirectionAction(button,label,icon=''){
+ if(button.textContent===label)return;
+ button.innerHTML=icon;
+ button.append(label);
+}
 function mountDirectionControls(){
  const panels=document.createElement('div');
  panels.className='direction-panels';
@@ -479,9 +484,14 @@ function mountDirectionControls(){
  const pause=button('暂停',()=>{velScene.togglePause();syncDirectionControls();},playback);
  pause.id='direction-pause';
  playback.append(pause,fire);
- const conclusion=document.createElement('p');
+ const conclusion=document.createElement('div');
  conclusion.id='direction-conclusion';
- conclusion.setAttribute('aria-live','polite');
+ conclusion.className='experiment-info-tooltip';
+ conclusion.dataset.tooltip='info-inline';
+ conclusion.setAttribute('role','status');
+ const description=document.createElement('p');
+ description.className='experiment-info-tooltip__description';
+ conclusion.append(description);
 
  $('#controls').before(conclusion);
  c.setAttribute('aria-label','垂直发射对照。左侧无水平推力，右侧有水平推力。轨迹与时间为教学示意。');
@@ -494,19 +504,20 @@ function syncDirectionControls(){
  const done=direction.straight.phase==='landed'&&direction.turn.phase==='orbited';
  $('#next').disabled=started&&!done;
  const fire=$('#direction-fire'),pause=$('#direction-pause');
- const focusPause=document.activeElement===fire&&started&&!done;
+ const focused=document.activeElement;
  fire.hidden=started&&!done;
  fire.className='primary';
- fire.textContent=done?'重播':'开始';
- pause.hidden=!started;
- pause.classList.toggle('primary',started&&!done);
- pause.textContent=paused?'继续':'暂停';
+ setDirectionAction(fire,done?'重播':'开始',done?replayIcon:'');
+ pause.hidden=!started||done;
+ pause.className='primary';
+ setDirectionAction(pause,paused?'继续':'暂停');
  const conclusion=$('#direction-conclusion');
  const statement=done?'转向的一侧成功入轨。载荷除了升到高处，还需要足够的水平速度。'
   :started?'':'哪一种发射方式能让卫星进入轨道？';
- if(conclusion.textContent!==statement)conclusion.textContent=statement;
+ if(conclusion.firstElementChild.textContent!==statement)conclusion.firstElementChild.textContent=statement;
  conclusion.hidden=!statement;
- if(focusPause)pause.focus();
+ if(focused===fire&&fire.hidden)pause.focus();
+ if(focused===pause&&pause.hidden)fire.focus();
  dirty=true;
 }
 function syncVelocityControls(){
