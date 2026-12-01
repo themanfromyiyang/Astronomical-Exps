@@ -1,37 +1,5 @@
 /* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
-/* The active lesson has the strongest fill. Chapters stay quiet when expanded. */
-#app #chapters > button {
-  color: var(--brand-22);
-  border-radius: 999px;
-}
-#app #chapters > button::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  margin-inline: 4px 8px;
-  vertical-align: .04em;
-  background: currentColor;
-  color: var(--brand-60);
-  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
-}
-#app #chapters > button[aria-expanded="true"]::before { transform: rotate(90deg); }
-#app #chapters > button:is(:hover, [aria-expanded="true"])::before { color: var(--brand-ink); }
-#app #chapters > button:is(:hover, [aria-expanded="true"]) {
-  color: var(--brand-ink);
-  background: var(--brand-60);
-}
-#app #chapters #steps { border-color: var(--brand-60); }
-#app #chapters #steps button {
-  color: var(--brand-22);
-  border-radius: 999px;
-}
-#app #chapters #steps button:is(:hover, [aria-current="step"]) {
-  color: var(--brand-ink);
-  background: var(--brand-highlight);
-}
-
 /* Use a stable outline across pressed, checked, focused and disabled states. */
-#app #next.rocket-next-action,
 #app #page-actions button,
 #app #rocket-part-tabs,
 #app #controls button,
@@ -40,11 +8,9 @@
   border: 1px solid var(--brand);
   background: var(--brand-60);
 }
-#app #next.rocket-next-action,
 #app #page-actions button {
   border-radius: 999px;
 }
-#app #next.rocket-next-action:where(:hover, :focus-visible):not(:disabled),
 #app #page-actions button:is(:hover, :focus-visible):enabled,
 #app #controls button:is(:hover, :focus-visible):enabled,
 #app .launch-altitude-pages button:is(:hover, :focus-visible):enabled,
@@ -55,7 +21,6 @@
   border-color: var(--brand-60);
 }
 #app #page-actions button:disabled,
-#app #next:disabled,
 #app #controls button:disabled,
 #app .launch-altitude-pages button:disabled {
   opacity: 1;
@@ -117,8 +82,6 @@
 #app .launch-altitude-pages output,
 #app[data-step] .cannon-height-label { color: var(--brand-22); }
 #app .balloon-reading output,
-#app #separation-progress li[data-complete] { color: var(--brand-13); }
-#app #separation-progress li[aria-current="step"] { color: var(--brand-40); }
 #app .rocket-launch-toast,
 #app #launch-altitude-detail {
   color: var(--brand-ink);
@@ -134,16 +97,14 @@
   box-shadow: 0 0 0 4px var(--brand-60);
 }
 
-#app :is(#chapters, #page-actions, #controls, #rocket-part-tabs, #velocity-preset-axis, .launch-altitude-pages) button:focus-visible,
-#app #next.rocket-next-action:focus-visible {
+#app :is(#chapters, #page-actions, #controls, #rocket-part-tabs, #velocity-preset-axis, .launch-altitude-pages) button:focus-visible {
   outline: 2px solid var(--brand-13);
   outline-offset: 2px;
 }
 
 
 /* Swap text and gradient together so the old light label never crosses a light fill. */
-#app :is(#chapters, #controls, #page-actions, #rocket-part-tabs, #velocity-preset-axis) button,
-#app #next {
+#app :is(#chapters, #controls, #page-actions, #rocket-part-tabs, #velocity-preset-axis) button {
   transition-property: border-color;
 }
 #app .cannon-speed-input:focus-visible {
@@ -165,7 +126,6 @@
 #app[data-vertical-flight] #direction-conclusion { color: var(--brand-22); }
 
 
-#app .rocket-next-icon { width: 22px; height: 22px; flex: none; }
 #app .rocket-replay-icon svg { fill: currentColor; stroke: none; }
 #app :is(.rocket-launch-toast, #launch-altitude-detail) { border-radius: 999px; }
 #app .launch-altitude-pages { bottom: 0; }
@@ -191,16 +151,3 @@
 }
 #app .launch-altitude-pages button::before { clip-path: polygon(18% 0, 96% 50%, 18% 100%); }
 #app .launch-altitude-pages button:first-child::before { transform: rotate(180deg); }
-#app #separation-progress li::before {
-  background: var(--brand-60);
-  border: none;
-}
-#app #separation-progress li[data-complete]::before {
-  background: var(--brand-13);
-  border-radius: 0;
-  clip-path: polygon(0 48%, 21% 29%, 42% 50%, 84% 6%, 100% 23%, 42% 88%);
-}
-#app #separation-progress li[aria-current="step"]::before {
-  background: var(--brand-13);
-  box-shadow: 0 0 0 2px var(--brand);
-}

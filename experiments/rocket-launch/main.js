@@ -1,3 +1,4 @@
+import { createRocketCourseDialogs } from './course-dialogs.js';
 import {COMPARISON_WIDTH,COMPARISON_HEIGHT} from './comparison-flight.js?v=taller-comparison';
 import {drawRocketSilhouette} from './rocket-silhouette.js';
 import { mountOrbitScene } from './orbit-scene.js';
@@ -75,6 +76,7 @@ const balloonFixtures=new Image();balloonFixtures.src='assets/balloon-lab/stand-
 const props={};for(const n of ['balloon-deflated','balloon-normal','balloon-inflated','cannon-scene']){const im=new Image();im.src=n==='cannon-scene'?'assets/cannon-scene/scene.webp':`assets/balloon-lab/${n.replace('balloon-','balloon-blue-')}.webp`;im.onload=()=>{if(n==='cannon-scene')velScene.setCannon(im);dirty=true;};props[n]=im;}
 const names=['气球反作用力',null,'推力与载荷',null,'速度与轨道',null,'认识与组装火箭','认识与组装火箭','分级分离','为什么要分级'];
 const chapterSteps=[[0],[4],[2,9,8,6]],visibleSteps=chapterSteps.flat();
+const coursePages=['balloon','cannon','vertical','thrust','comparison','separation','assembly'];
 names[4]='速度与轨道';
 const dvLesson=new AutoStagingComparison();let stagingUI=null,launchDiagram=null,launchRuler=null;
 const resultNames=['环绕地球','逃离地球','逃离太阳系'];
@@ -82,6 +84,18 @@ let orbitIntroScene=null;
 let disposeAssembly=()=>{};let compare=false;let step=0,time=0,playing=false,last=0,charge=0,holding=false,prediction=null,selected=null,assembled=new Set(),pairs={},pairSource=null,pairChecked=false,xray=false,thrust=2,mass=1,load=1,speed=1,records=[];
 try{localStorage.removeItem('rocket-records-v1');}catch{}
 let pumpCount=0,pumpElapsed=0,pumpStartCount=0,balloonTip=null;
+function coursePage(){
+ if(step===4)return isVerticalFlight()?'vertical':'cannon';
+ return ({0:'balloon',2:'thrust',6:'assembly',7:'assembly',8:'separation',9:'comparison'})[step];
+}
+function advanceCourse(){
+ const next=coursePages[coursePages.indexOf(coursePage())+1];
+ if(next==='vertical')openVelocityMode('vertical');
+ else if(next)go(({cannon:4,thrust:2,comparison:9,separation:8,assembly:6})[next]);
+}
+const courseDialogs=createRocketCourseDialogs({
+ app:$('#app'),navigation:$('#rocket-navigation'),advance:advanceCourse,inspect:()=>go(6)
+});
 const pumpReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function pumpTravel(value){const pump=$('.pump-control');if(pump)pump.style.setProperty('--pump-travel',(pumpReducedMotion.matches?0:value)+'px');}
 function beginPump(){if(holding)return;holding=true;playing=false;time=0;pumpElapsed=0;pumpStartCount=pumpCount;balloonTip?.show('松开发射');dirty=true;}
@@ -142,19 +156,19 @@ function syncSeparation(){
  $('#separation-replay').hidden=!started;
  const progress=$('#separation-progress');
  $('#app').toggleAttribute('data-separation-started',started);
- $('#chapters').inert=started;
- progress.inert=!started;
+ $('#chapters').hidden=started;
+ progress.hidden=!started;
  if(!started)return;
  const current=complete ? separationProgressLabels.length-1 : ['ascent','chase'].includes(separation.phase)?0:separation.index+1;
  for(const [index,item] of Array.from(progress.querySelectorAll('li')).entries()){
-  item.toggleAttribute('data-complete',index<current);
+  item.classList.toggle('brand-stepper--done',index<current);
   if(index===current)item.setAttribute('aria-current','step');
   else item.removeAttribute('aria-current');
  }
  const status=progress.querySelector('[role="status"]');
  if(status.textContent!==separationProgressLabels[current])status.textContent=separationProgressLabels[current];
 }
-function startSeparation(){if(!rocket3D.ready||!rocket3D.separationPad)return;orbitHorizon?.hide();rocket3D.setScene('separation');payloadTime=0;separationEffectTime=0;separation.start();time=0;playing=true;say('');syncSeparation();}
+function startSeparation(){if(!rocket3D.ready||!rocket3D.separationPad)return;courseDialogs.rearm('separation');orbitHorizon?.hide();rocket3D.setScene('separation');payloadTime=0;separationEffectTime=0;separation.start();time=0;playing=true;say('');syncSeparation();}
 function toggleSeparationPlayback(){
  if(separation.phase==='waiting'){
   if(!separation.trigger())return;
@@ -172,7 +186,7 @@ function toggleSeparationPlayback(){
 }
 const launchToast=document.createElement('div');launchToast.className='rocket-launch-toast';launchToast.setAttribute('role','status');launchToast.setAttribute('aria-live','polite');launchToast.hidden=true;$('#app').append(launchToast);let launchToastTimer;function notifyLaunch(message){clearTimeout(launchToastTimer);launchToast.textContent=message;launchToast.hidden=false;launchToastTimer=setTimeout(()=>{launchToast.hidden=true;},4000);}
 const LAUNCH_DURATION = 5;
-function finishLaunch(interrupted=false){if(!launch||launch.saved)return;launch.saved=true;const r=records.find(r=>r.id===launch.id);if(r){r.status=interrupted?'interrupted':'complete';r.height=interrupted?Math.round(launch.distance*smooth(Math.min(time/LAUNCH_DURATION,1))):launch.distance;}launchRuler?.sync(records);playing=false;if(!interrupted){say('');notifyLaunch(launch.distance>0?'发射完成，实验已记录':'发射失败：推力不足，火箭未起飞');$('#launch-fire').disabled=false;for(const b of document.querySelectorAll('#controls fieldset button'))b.disabled=false;}}
+function finishLaunch(interrupted=false){if(!launch||launch.saved)return;launch.saved=true;const r=records.find(r=>r.id===launch.id);if(r){r.status=interrupted?'interrupted':'complete';r.height=interrupted?Math.round(launch.distance*smooth(Math.min(time/LAUNCH_DURATION,1))):launch.distance;}launchRuler?.sync(records);playing=false;if(!interrupted){say('');notifyLaunch(launch.distance>0?'发射完成，实验已记录':'发射失败：推力不足，火箭未起飞');$('#launch-fire').disabled=false;for(const b of document.querySelectorAll('#controls fieldset button'))b.disabled=false;if(launch.distance>0)courseDialogs.complete('thrust');}}
 
 function resize(){const s=Math.min(innerWidth/1600,innerHeight/900),a=$('#app');a.style.transform=`translate(${(innerWidth-1600*s)/2}px,${(innerHeight-900*s)/2}px) scale(${s})`;}addEventListener('resize',resize);resize();
 function button(text,fn,parent=$('#controls')){const b=document.createElement('button');b.textContent=text;b.onclick=fn;parent.append(b);return b;}
@@ -198,16 +212,41 @@ function renderNavigation(){
  const steps=$('#steps'),chapters=$('#chapters'),pageStep=step===7?6:step,chapter=chapterSteps.findIndex(items=>items.includes(pageStep));
  $('#separation-progress')?.remove();
  $('#app').removeAttribute('data-separation-started');
- chapters.inert=false;
- steps.remove();steps.replaceChildren();chapters.replaceChildren();
+ chapters.hidden=false;
+ steps.replaceChildren();
+ const list=chapters.querySelector('ol');
+ list.replaceChildren();
  ['推力与起飞','速度与轨道','结构与组装'].forEach((name,i)=>{
-  const b=button(name,()=>go(chapterSteps[i][0]),chapters);
-  b.classList.toggle('active',chapter===i);b.setAttribute('aria-expanded',String(chapter===i));
-  if(chapter===i){b.setAttribute('aria-controls','steps');chapters.append(steps);}
+  const item=document.createElement('li');
+  const number=document.createElement('b');
+  number.textContent=String(i+1);
+  number.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');
+  label.textContent=name;
+  item.append(number,label);
+  item.setAttribute('role','button');
+  item.tabIndex=chapter===i?0:-1;
+  if(chapter===i)item.setAttribute('aria-current','step');
+  item.onclick=()=>{if(chapter!==i)go(chapterSteps[i][0]);};
+  item.onkeydown=event=>{
+   const {key}=event;
+   if(!['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(key))return;
+   event.preventDefault();
+   event.stopPropagation();
+   if(key==='Enter'||key===' '){item.click();return;}
+   const count=chapterSteps.length;
+   const next=key==='Home'?0:key==='End'?count-1:(i+(key==='ArrowRight'?1:-1)+count)%count;
+   item.tabIndex=-1;
+   list.children[next].tabIndex=0;
+   list.children[next].focus();
+  };
+  list.append(item);
  });
- if(chapter===1){for(const [mode,label]of [['horizontal','高山大炮'],['vertical','垂直发射']]){const b=button(label,()=>openVelocityMode(mode),steps);b.classList.toggle('active',velScene.state.mode===mode);if(velScene.state.mode===mode)b.setAttribute('aria-current','step');}return;}
+ steps.hidden=chapter===0;
+ if(chapter===1){for(const [mode,label]of [['horizontal','高山大炮'],['vertical','垂直发射']]){const b=button(label,()=>{if(velScene.state.mode!==mode)openVelocityMode(mode);},steps);if(velScene.state.mode===mode)b.setAttribute('aria-current','step');}return;}
+ if(chapter===0)return;
  for(const i of chapterSteps[chapter]){
-  const b=button(names[i],()=>go(i),steps);b.classList.toggle('active',i===pageStep);
+  const b=button(names[i],()=>{if(i!==pageStep)go(i);},steps);
   if(i===pageStep)b.setAttribute('aria-current','step');
  }
 }
@@ -265,23 +304,16 @@ function mountBalloonControls(){
  const observer=new ResizeObserver(placePump);
  observer.observe(parts);
  placePump();
- balloonTip.show('按住打气，松开发射');
+ courseDialogs.afterObjective(()=>balloonTip?.show('按住打气，松开发射'));
  disposeAssembly=()=>{observer.disconnect();balloonTip.destroy();balloonTip=null;reset.remove();app.removeAttribute('data-balloon-moving');};
 }
 
 function renderContent(){if(step!==2){if(launch&&!launch.saved)finishLaunch(true);clearTimeout(launchToastTimer);launchToast.hidden=true;}velScene.suspend();dvLesson.pause();stagingUI=null;launchDiagram=null;launchRuler=null;disposeAssembly();disposeAssembly=()=>{};directionOpening.reset();rocket3D.setScene(step===2?'launch':step===6?'structure':step===7?'assembly':step===8?'separation':step===9?'comparison':null);if((step===2||step>=6&&step<=9)&&!rocket3D.ready)rocket3D.load();launch=null;$('#controls').inert=false;$('#parts').inert=false;$('#controls').className='';document.querySelector('aside').insertBefore($('#controls'),$('#feedback'));$('#dock').replaceChildren();$('#dock').hidden=true;$('#app').dataset.step=step;$('#app').classList.remove('orbit-playing');$('#app').toggleAttribute('data-direction-arrival',step===2&&$('#app').hasAttribute('data-vertical-flight'));$('#app').toggleAttribute('data-vertical-flight',isVerticalFlight());velocityBackdrop.hidden=step!==4||isVerticalFlight();c.width=isVerticalFlight()?1248:step===8?1600:step===9?COMPARISON_WIDTH:step>=6||step===2||step===3||step===4?1500:1100;c.height=isVerticalFlight()?560:(step===6||step===7)?480:step===8?900:step===9?COMPARISON_HEIGHT:step===2?800:650;playing=false;time=0;holding=false;$('#title').textContent=names[step];c.setAttribute('aria-label','实验动态演示');$('#controls').replaceChildren();$('#page-actions').replaceChildren();$('#controls').classList.toggle('matching',step===5);$('#parts').replaceChildren();$('#scene-controls').replaceChildren();renderNavigation();
- const next=$('#next');
- const target=step===0?'高山大炮':step===4&&!isVerticalFlight()?'垂直发射':names[visibleSteps[visibleSteps.indexOf(step)+1]];
- next.hidden=step===6||step===7;
- next.disabled=step===7;
- $('#next-label').textContent=next.hidden?'':target;
- if(next.hidden)next.removeAttribute('aria-label');
- else next.setAttribute('aria-label','下一页：'+target);
  $('#app').dataset.rocketPhase=step===6?'recognize':step===7?'assemble':'';
  syncRocketPartTabs();$('#feedback').className='';$('#prompt').textContent='';$('#prompt').hidden=true;say('');
 if(step===0)mountBalloonControls();
 
-if(step===2){const params=cluster('发射条件',undefined,'parameters');field('推力',thrust,v=>setLaunchCondition('thrust',v),params);field('自重',mass,v=>setLaunchCondition('mass',v),params);field('载荷',load,v=>setLaunchCondition('load',v),params);const actions=cluster('发射操作',$('#page-actions'));const fire=button('发射',()=>{if(!rocket3D.ready||launch&&!launch.saved)return;const conditions={thrust,mass,load},id=Date.now()+'-'+records.length;records.push({...conditions,id,metric:'flight-height',unit:'示意格',height:null,status:'running'});launch={id,conditions,distance:distance(),saved:false};launchRuler.sync(records,true);fire.disabled=true;for(const b of params.querySelectorAll('button'))b.disabled=true;play();say('');if(launch.distance===0)finishLaunch();else notifyLaunch('发射中');},actions);fire.id='launch-fire';fire.className='primary';fire.disabled=!rocket3D.ready;$('#parts').append($('#controls'));launchDiagram=new LaunchForceDiagram({arrows:forceArrows,getState:()=>({thrust,mass,load})});launchRuler=new LaunchAltitudeRuler({host:$('#parts'),canvas:c,invalidate:()=>{dirty=true;},onSelect:reviewLaunchRecord});launchRuler.sync(records,true);}
+if(step===2){const params=cluster('发射条件',undefined,'parameters');field('推力',thrust,v=>setLaunchCondition('thrust',v),params);field('自重',mass,v=>setLaunchCondition('mass',v),params);field('载荷',load,v=>setLaunchCondition('load',v),params);const actions=cluster('发射操作',$('#page-actions'));const fire=button('发射',()=>{if(!rocket3D.ready||launch&&!launch.saved)return;courseDialogs.rearm('thrust');const conditions={thrust,mass,load},id=Date.now()+'-'+records.length;records.push({...conditions,id,metric:'flight-height',unit:'示意格',height:null,status:'running'});launch={id,conditions,distance:distance(),saved:false};launchRuler.sync(records,true);fire.disabled=true;for(const b of params.querySelectorAll('button'))b.disabled=true;play();say('');if(launch.distance===0)finishLaunch();else notifyLaunch('发射中');},actions);fire.id='launch-fire';fire.className='primary';fire.disabled=!rocket3D.ready;$('#parts').append($('#controls'));launchDiagram=new LaunchForceDiagram({arrows:forceArrows,getState:()=>({thrust,mass,load})});launchRuler=new LaunchAltitudeRuler({host:$('#parts'),canvas:c,invalidate:()=>{dirty=true;},onSelect:reviewLaunchRecord});launchRuler.sync(records,true);}
 
 if(isVerticalFlight())mountDirectionIntro();
 else if(step===4){
@@ -294,26 +326,21 @@ else if(step===4){
  const choose=e=>{const r=axis.getBoundingClientRect();let value=.5+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*16.2;for(const v of [1,7.9,11.2,16.7])if(Math.abs(value-v)<.13){value=v;break;}velScene.setValue(value);syncVelocityControls();};
  axis.onpointerdown=e=>{e.preventDefault();axis.setPointerCapture(e.pointerId);choose(e);};axis.onpointermove=e=>{if(axis.hasPointerCapture(e.pointerId))choose(e);};axis.onpointerup=e=>{if(axis.hasPointerCapture(e.pointerId))axis.releasePointerCapture(e.pointerId);};axis.oninput=()=>{velScene.setValue(Number(axis.value));syncVelocityControls();};axis.onkeydown=e=>e.stopPropagation();
  const place=()=>{const stage=document.querySelector('.stage'),w=stage.clientWidth,h=stage.clientHeight,k=Math.min(w/1500,h/650);Object.assign(axis.style,{left:((w-1500*k)/2+360*k)+'px',top:((h-650*k)/2+196*k)+'px',width:(960*k)+'px',height:(100*k)+'px'});for(const b of document.querySelectorAll('#velocity-preset-axis button')){const x=360+960*(Number(b.dataset.velocity)-.5)/16.2;Object.assign(b.style,{position:'absolute',left:((w-1500*k)/2+x*k)+'px',top:((h-650*k)/2+305*k)+'px'});}};const observer=new ResizeObserver(place);observer.observe(document.querySelector('.stage'));place();disposeAssembly=()=>observer.disconnect();
- const playback=cluster('轨迹播放',$('#page-actions'));const launchButton=button('开始',()=>{velScene.replay();syncVelocityControls();},playback);launchButton.id='velocity-fire';launchButton.className='primary';const pause=button('暂停',()=>{velScene.togglePause();syncVelocityControls();},playback);pause.id='velocity-pause';const adjust=button('调整初速度',()=>{velScene.setValue(velScene.value);syncVelocityControls();},playback);adjust.id='velocity-adjust';playback.append(adjust,pause,launchButton);syncVelocityControls();}
+ const playback=cluster('轨迹播放',$('#page-actions'));const launchButton=button('开始',()=>{courseDialogs.rearm('cannon');velScene.replay();syncVelocityControls();},playback);launchButton.id='velocity-fire';launchButton.className='primary';const pause=button('暂停',()=>{velScene.togglePause();syncVelocityControls();},playback);pause.id='velocity-pause';const adjust=button('调整初速度',()=>{velScene.setValue(velScene.value);syncVelocityControls();},playback);adjust.id='velocity-adjust';playback.append(adjust,pause,launchButton);syncVelocityControls();}
 
 if(step===6){rocket3D.setXray(xray);if(selected!==null)selectStructure(selected);}
 if(step===7){
  $('#prompt').hidden=false;assemblyProgress();
  if(rocket3D.ready){
-  const completion=$('.rocket-assembly-result');
-  completion.onclose=()=>{if(completion.returnValue==='inspect')go(6);};
   const disposeParts=createAssembly3D({adapter:rocket3D,assembled,
   onInspect(n){selectStructure(STRUCTURE_NODES.indexOf(n));},
   onChange(){
    selected=null;dirty=true;assemblyProgress();say('');
-   if(assembled.size===STRUCTURE_NODES.length){
-    completion.returnValue='';
-    completion.showModal();
-   }
+   if(assembled.size===STRUCTURE_NODES.length)courseDialogs.complete('assembly');
   },
   onFeedback:say
  });
-  disposeAssembly=()=>{completion.onclose=null;if(completion.open)completion.close();disposeParts();};
+  disposeAssembly=disposeParts;
  }
 }
 
@@ -322,16 +349,22 @@ if(step===8){separation.reset();
  progress.id='separation-progress';
  progress.setAttribute('aria-label','火箭发射进度');
  const timeline=document.createElement('ol');
- for(const label of separationProgressLabels){
+ timeline.className='brand-stepper';
+ for(const [index,label] of separationProgressLabels.entries()){
   const item=document.createElement('li');
-  item.textContent=label;
+  const number=document.createElement('b');
+  number.textContent=String(index+1);
+  number.setAttribute('aria-hidden','true');
+  const name=document.createElement('span');
+  name.textContent=label;
+  item.append(number,name);
   timeline.append(item);
  }
  const status=document.createElement('span');
  status.className='separation-progress-status';
  status.setAttribute('role','status');
  progress.append(timeline,status);
- $('#chapters').after(progress);
+ $('#rocket-navigation').append(progress);
  const operation=cluster('分离操作',$('#page-actions'));const start=button('开始发射',startSeparation,operation);start.className='primary';start.id='separation-start';const playback=cluster('飞行播放',$('#page-actions'));const pause=button('',toggleSeparationPlayback,playback);pause.id='separation-pause';pause.className='primary';const replay=button('重播',startSeparation,cluster('重播飞行',$('#page-actions')));$('#page-actions').append(replay.parentElement,playback,operation);replay.id='separation-replay';replay.className='secondary';syncSeparation();}
 if(step===9){c.setAttribute('aria-label','三枚火箭同步升空，纵轴为相对高度（示意格），横轴为火箭方案，模型小窗展示燃烧与分离');const mounted=mountStagingComparison({lesson:dvLesson,controls:$('#page-actions'),parts:$('#parts'),feedback:$('#feedback'),invalidate:()=>{dirty=true;},onRunning:running=>{playing=running;},isReady:()=>rocket3D.ready&&!!rocket3D.stagingRig});stagingUI=mounted;disposeAssembly=()=>mounted.destroy();}
 }
@@ -342,7 +375,7 @@ c.addEventListener('pointerdown',e=>{if(step!==4)return;const p=sceneLogical(e);
 c.addEventListener('pointermove',e=>{if(step!==4)return;if(!velScene.state.dragging)return;const p=sceneLogical(e);velScene.move(p.x,p.y);dirty=true;});
 addEventListener('pointerup',()=>{velScene.up();dirty=true;});
 addEventListener('pointercancel',()=>{velScene.up();dirty=true;});
-addEventListener('keydown',e=>{if(step!==4||isVerticalFlight())return;if(e.key==='ArrowRight'){velScene.nudge(1);dirty=true;e.preventDefault();}else if(e.key==='ArrowLeft'){velScene.nudge(-1);dirty=true;e.preventDefault();}});
+addEventListener('keydown',e=>{if(step!==4||isVerticalFlight()||courseDialogs.objectiveOpen||e.target.closest?.('button,dialog,[role="button"]'))return;if(e.key==='ArrowRight'){velScene.nudge(1);dirty=true;e.preventDefault();}else if(e.key==='ArrowLeft'){velScene.nudge(-1);dirty=true;e.preventDefault();}});
 function isVerticalFlight(){return step===4&&velScene.state.mode==='vertical';}
 function openVelocityMode(mode){
  velScene.setMode(mode);
@@ -385,7 +418,7 @@ function mountDirectionIntro(){
  action.id='direction-show-demo';
  action.className='primary';
  const tip=new ExperimentUI.OperationTip(app,{target:action,icon:'select',spotlight:'rocket-direction-demo',className:'direction-orbit-tip'});
- tip.show('查看卫星入轨演示');
+ courseDialogs.afterObjective(()=>tip.show('查看卫星入轨演示'));
  mountOrbitScene(layer,controller.signal).then(scene=>{
   if(!controller.signal.aborted&&app.hasAttribute('data-direction-intro'))orbitIntroScene=scene;
  }).catch(error=>{
@@ -416,6 +449,7 @@ function mountDirectionControls(){
  $('#parts').append(panels);
  const playback=cluster('垂直发射播放',$('#page-actions'));
  const fire=button('开始',()=>{
+  courseDialogs.rearm('vertical');
   directionOpening.start();
   velScene.replay();
   syncDirectionControls();
@@ -437,7 +471,7 @@ function syncDirectionControls(){
  if(!$('#direction-fire'))return;
  const {started,paused,direction}=velScene.state;
  const done=direction.straight.phase==='landed'&&direction.turn.phase==='orbited';
- $('#next').disabled=started&&!done;
+ if(started&&done)courseDialogs.complete('vertical');
  const fire=$('#direction-fire'),pause=$('#direction-pause');
  const focusPause=document.activeElement===fire&&started&&!done;
  fire.hidden=started&&!done;
@@ -459,6 +493,7 @@ function syncVelocityControls(){
  if(isVerticalFlight()){syncDirectionControls();return;}
  const {age,started}=velScene.state;
  if(started&&age>=velScene.duration&&velocityNodes.has(velScene.value))revealedVelocityNodes.add(velScene.value);
+ if(started&&age>=velScene.duration)courseDialogs.complete('cannon');
  const viewing=started&&age<velScene.duration;
  const app=$('#app'),hadFocus=app.classList.contains('orbit-playing');
  app.classList.toggle('orbit-playing',viewing);
@@ -474,7 +509,7 @@ function syncVelocityControls(){
  if(!viewing&&hadFocus&&document.activeElement===pause)fire?.focus();
  dirty=true;
 }
-function render(){dirty=true;renderContent();if(step===0||step===1){for(const group of [...$('#controls').children])if(group.dataset.controlKind!=='choice')$('#scene-controls').append(group);}}
+function render(){dirty=true;courseDialogs.enter(coursePage());renderContent();if(step===0||step===1){for(const group of [...$('#controls').children])if(group.dataset.controlKind!=='choice')$('#scene-controls').append(group);}}
 function go(n){if(!visibleSteps.includes(n))return;if(n===4){openVelocityMode('horizontal');return;}if(n===6){if(step!==6&&step!==7)assembled.clear();xray=false;selected=null;}step=n;render();}
 function assemblyProgress(){
  const total=STRUCTURE_NODES.length;
@@ -520,7 +555,6 @@ partTabs.onkeydown=event=>{
  const target=event.key==='Home'?recognizeTab:event.key==='End'?assembleTab:event.target===recognizeTab?assembleTab:recognizeTab;
  target.focus();
 };
-$('#next').onclick=()=>{if(step===6||step===7)return;if(step===4&&!isVerticalFlight()){openVelocityMode('vertical');return;}go(visibleSteps[visibleSteps.indexOf(step)+1]);};
 function syncLaunchChoices(){
  const values=[thrust,mass,load];
  document.querySelectorAll('#controls fieldset').forEach((field,i)=>
@@ -670,9 +704,11 @@ function advanceSeparation(lesson,dt){
 
 document.addEventListener('click',()=>{dirty=true;});document.addEventListener('change',()=>{dirty=true;});addEventListener('globe-texture-ready',()=>{dirty=true;});function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;lastDt=dt;if(!document.hidden&&orbitIntroScene&&!reducedOrbitMotion.matches)orbitIntroScene.advance(dt);const liveSeparationEffects=step===8&&rocket3D.mode==='separation'&&separation.phase!=='ready'&&!rocket3D.reducedMotion.matches;
 if(!document.hidden&&(liveSeparationEffects||(step===8&&playing)))separationEffectTime+=dt;
-if(!document.hidden&&(dirty||playing||liveSeparationEffects||holding||rocket3D.assemblyMotion||rocket3D.needsSelectionFrame||(step===4&&velScene.needsFrame()))){if(playing){time+=dt;if(step===0&&time>=4){time=4;playing=false;}if(step===2&&launch&&time>=LAUNCH_DURATION){time=LAUNCH_DURATION;finishLaunch();}if(step===9){dvLesson.advance(dt);time=dvLesson.progress*18;}
+if(!document.hidden&&(dirty||playing||liveSeparationEffects||holding||rocket3D.assemblyMotion||rocket3D.needsSelectionFrame||(step===4&&velScene.needsFrame()))){if(playing){time+=dt;if(step===0&&time>=4){time=4;playing=false;courseDialogs.complete('balloon');}if(step===2&&launch&&time>=LAUNCH_DURATION){time=LAUNCH_DURATION;finishLaunch();}if(step===9){const wasComplete=dvLesson.complete;dvLesson.advance(dt);time=dvLesson.progress*18;if(!wasComplete&&dvLesson.complete)courseDialogs.complete('comparison');}
 if(step===8&&separation.phase==='complete'){
+ const beforeDeployment=payloadTime<deploymentDuration;
  payloadTime+=dt;
+ if(beforeDeployment&&payloadTime>=deploymentDuration){syncSeparation();courseDialogs.complete('separation');}
 }else if(step===8){
 const event=advanceSeparation(separation,dt);if(event==='complete')separation.paused=true;playing=separation.running;if(event){dirty=true;syncSeparation();}}
 }if(!$('#app').hasAttribute('data-direction-intro'))draw();dirty=false;if(step!==8&&step!==9&&time>12)playing=false;}requestAnimationFrame(frame);}render();requestAnimationFrame(frame);
