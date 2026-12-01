@@ -156,8 +156,9 @@ function syncSeparation(){
  $('#separation-replay').hidden=!started;
  const progress=$('#separation-progress');
  $('#app').toggleAttribute('data-separation-started',started);
- $('#chapters').hidden=started;
- progress.hidden=!started;
+ const showFlightProgress=started&&(!complete||payloadTime<deploymentDuration);
+ $('#chapters').hidden=showFlightProgress;
+ progress.hidden=!showFlightProgress;
  if(!started)return;
  const current=complete ? separationProgressLabels.length-1 : ['ascent','chase'].includes(separation.phase)?0:separation.index+1;
  for(const [index,item] of Array.from(progress.querySelectorAll('li')).entries()){
