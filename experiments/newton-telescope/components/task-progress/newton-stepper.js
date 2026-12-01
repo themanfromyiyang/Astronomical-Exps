@@ -29,13 +29,12 @@
           return;
         }
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        const items = [...this.list.querySelectorAll('li[data-step]')].filter((node) => node.tabIndex >= 0);
+        const items = [...this.list.querySelectorAll('li[data-step]')]
+          .filter((node) => node.getAttribute('aria-disabled') !== 'true');
         const index = items.indexOf(item);
         if (index < 0) return;
         event.preventDefault();
         const next = items[(index + (event.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
-        items.forEach((node) => { node.tabIndex = -1; });
-        next.tabIndex = 0;
         next.focus();
       }, { signal: this.abort.signal });
     }
