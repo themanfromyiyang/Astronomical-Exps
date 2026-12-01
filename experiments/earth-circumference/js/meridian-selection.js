@@ -3,7 +3,7 @@ import { GLOBE_CENTER } from './globe-core.js';
 // Direct input and touch buttons share the same longitude preview.
 export function mountMeridianSelection(scene){
  const control=document.createElement('section');control.className='meridian-selection';
- const hint=new window.ExperimentUI.OperationTip(scene.stage,{top:'690px',className:'earth-pick-hint'});
+ const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:control,icon:'select',className:'earth-pick-hint'});
  // Adapt the 11458 svg-grain-demo dual-step specimen to the experiment's existing scene state.
  control.innerHTML=`
   <svg class="meridian-grain-defs" aria-hidden="true" focusable="false">
@@ -88,10 +88,12 @@ export function mountMeridianSelection(scene){
    input.focus({preventScroll:true});
    input.select();
   }
-  hint.show(scene.meridianAligning?'经线转向正午':scene.pickingMeridian?'选择经度，确认经线':'点按所选经线，选择观测点');
+  if(scene.meridianAligning||scene.measuring||scene.stage.dataset.viewMode==='orbit'||scene.stage.classList.contains('has-selection'))hint.hide();
+  else if(scene.pickingMeridian)hint.show('选择经度，确认经线',control);
+  else hint.show('点按经线选择观测点',scene.canvas);
   scene.canvas.setAttribute('aria-label',scene.pickingMeridian?'点按地球预选经线，随后确认':'点按所选经线选择观测点');
  }
- for(const event of ['globe-mode-change','meridian-selection-change'])window.addEventListener(event,update);
+ for(const event of ['globe-mode-change','meridian-selection-change','view-mode-change'])window.addEventListener(event,update);
  scene.stage.querySelector('[data-view-mode-button="earth"]').click();
  scene.beginMeridianSelection();update();
 }

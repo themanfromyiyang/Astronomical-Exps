@@ -1,15 +1,4 @@
 /* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
-#app[data-brand-theme] {
-  --operation-tip-accent: var(--brand);
-  --operation-tip-text: var(--brand-ink);
-  --operation-tip-bg: var(--brand-40);
-}
-#app .direction-orbit-tip {
-  --operation-tip-accent: var(--brand);
-  --operation-tip-text: var(--brand-ink);
-  --operation-tip-bg: var(--brand-40);
-}
-
 /* The active lesson has the strongest fill. Chapters stay quiet when expanded. */
 #app #chapters > button {
   color: var(--brand-22);

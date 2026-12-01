@@ -201,7 +201,7 @@ function mountBalloonControls(){
   span.setAttribute('aria-hidden','true');
   pump.append(span);
  }
- balloonTip=new ExperimentUI.OperationTip(app,{className:'balloon-operation-tip'});
+ balloonTip=new ExperimentUI.OperationTip(app,{target:pump,icon:'drag',className:'balloon-operation-tip'});
  balloonTip.show('按住打气，松开发射');
  const addReading=(id,label,initial,unit)=>{
   const group=document.createElement('div'),caption=document.createElement('span'),output=document.createElement('output');
@@ -330,8 +330,6 @@ function mountDirectionIntro(){
  layer.setAttribute('aria-label','天舟一号绕地球运行示意');
  app.prepend(layer);
  app.setAttribute('data-direction-intro','');
- const tip=new ExperimentUI.OperationTip(app,{top:'42px',className:'direction-orbit-tip'});
- tip.show('卫星如何进入近地轨道？');
  const controller=new AbortController();
  let fade,disposeComparison;
  const closeScene=()=>{
@@ -356,6 +354,8 @@ function mountDirectionIntro(){
  },$('#page-actions'));
  action.id='direction-show-demo';
  action.className='primary';
+ const tip=new ExperimentUI.OperationTip(app,{target:action,icon:'ready',className:'direction-orbit-tip'});
+ tip.show('查看卫星入轨演示');
  mountOrbitScene(layer,controller.signal).then(scene=>{
   if(!controller.signal.aborted&&app.hasAttribute('data-direction-intro'))orbitIntroScene=scene;
  }).catch(error=>{

@@ -55,8 +55,6 @@ main{
 .lunar-stepped-bar input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .lunar-stepped-bar input::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
 .lunar-stepped-bar input::-moz-range-thumb{width:1px;height:40px;border:0}
-.lunar-light-prompt:not([hidden]){animation:lunar-light-pulse 800ms ease-in-out 2}
-@keyframes lunar-light-pulse{50%{box-shadow:0 0 18px #81afbe66}}
 @media(prefers-reduced-motion:reduce){.lunar-light-prompt:not([hidden]){animation:none}}
 
 #rimPanel .lunar-rim-controls{margin-top:0}
@@ -68,15 +66,12 @@ main{
 .lunar-stage-actions > button.primary,.lunar-stage-actions > button.primary:hover{background:var(--lunar-control-highlight);color:var(--lunar-control-ink);border-color:var(--lunar-brand-60)}
 .lunar-stage-actions > #previousStep{grid-area:1 / -3;display:grid;place-items:center;min-width:0;padding:0}
 .lunar-stage-actions > .lunar-primary-action{grid-area:1 / -2;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px}
-.view.side .lunar-ready-tip{top:auto;bottom:112px;left:auto;right:44px;translate:none;animation:none}
-.lunar-light-tip,.lunar-ready-tip{--operation-tip-bg:var(--lunar-brand-22);--operation-tip-text:var(--lunar-control-ink)}
-.lunar-ready-tip::after{content:"";position:absolute;right:66px;bottom:-7px;width:12px;height:12px;background:var(--operation-tip-bg);border-right:calc(2 * var(--type-unit)) solid var(--compact-edge);border-bottom:calc(2 * var(--type-unit)) solid var(--compact-edge);rotate:45deg}
 
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])){grid-template-columns:144px var(--lunar-action-height) 144px}
 .lunar-stage-actions > #manualCalculation{grid-column:1}
 .lunar-stage-actions > #manualCalculation[aria-expanded="true"]{background:color-mix(in srgb,var(--lunar-brand) 35%,var(--lunar-control-surface));border-color:var(--lunar-brand-60)}
 
-.experiment-operation-tip,.step-entry-note.experiment-compact-toast{
+.step-entry-note.experiment-compact-toast{
   font-size:var(--type-body);
   line-height:var(--type-leading);
 }

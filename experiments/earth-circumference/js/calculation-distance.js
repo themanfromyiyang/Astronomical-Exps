@@ -2,9 +2,9 @@
 export function mountCalculationDistance(scene, host, { onStart, onDone }) {
   host.innerHTML='<svg viewBox="0 0 1600 900" aria-hidden="true"><path class="calculation-distance-path" pathLength="1"/><text class="calculation-distance-label" text-anchor="middle" hidden=""></text></svg>';
   const path=host.querySelector('path');
-  const tip=new window.ExperimentUI.OperationTip(scene.stage,{top:'116px',className:'calculation-distance-tip'});
   const selected=scene.stage.querySelector('.geo-selected');
   const reference=scene.stage.querySelector('.geo-subsolar');
+  const tip=new window.ExperimentUI.OperationTip(scene.stage,{target:selected,icon:'select',className:'calculation-distance-tip'});
   const shade=document.createElement('div');
   shade.className='distance-focus-shade';shade.setAttribute('aria-hidden','true');
   scene.stage.append(shade);
@@ -18,8 +18,8 @@ export function mountCalculationDistance(scene, host, { onStart, onDone }) {
     scene.stage.classList.toggle('is-connecting-distance',value==='committing');
     selected.classList.toggle('distance-target',value==='pickStart');
     reference.classList.toggle('distance-target',value==='pickEnd');
-    if(value==='pickStart')tip.show('点击观测点，确定测距起点');
-    else if(value==='pickEnd')tip.show('点击太阳直射点，确定测距终点');
+    if(value==='pickStart')tip.show('点击观测点，确定测距起点',selected);
+    else if(value==='pickEnd')tip.show('点击太阳直射点确定终点',reference);
     else tip.hide();
   }
   function exit(){host.querySelector('text').setAttribute('hidden','');animation?.cancel();animation=null;path.setAttribute('d','');phase('idle');}

@@ -2,7 +2,7 @@
 (function(N){
  const names={plane:'平面镜',concave:'凹面镜',convex:'凸面镜'};
  const bubble=new ExperimentHints.NameBubble();
- const tip=new ExperimentUI.OperationTip(document.querySelector('.observatory'),{top:'64px',className:'mirror-install-tip'});
+ const tip=new ExperimentUI.OperationTip(document.querySelector('.observatory'),{target:document.getElementById('viewport'),icon:'drag',className:'mirror-install-tip'});
  const empty=document.createElement('canvas');empty.width=empty.height=1;
  let ghost=null,hint=null;
  function end(){hint?.destroy();hint=null;bubble.hide();ghost?.remove();ghost=null;tip.hide();document.body.classList.remove('is-dragging-specimen');}

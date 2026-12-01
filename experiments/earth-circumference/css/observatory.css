@@ -296,11 +296,6 @@ body { position:relative;overflow:clip; }
 .stage:not(.is-measuring)[data-view-mode="orbit"] :is(.closeup-orbital-plane) { transition:opacity .15s ease-out,visibility 0s .15s; }
 
 /* Selection guidance stays on the globe and never intercepts a point tap. */
-.stage .earth-pick-hint { left:400px; }
-.stage[data-meridian-state="confirmed"] .earth-pick-hint { top:94px;left:48px;translate:none; }
-.stage[data-view-mode="orbit"] .earth-pick-hint,
-.stage.has-selection .earth-pick-hint,
-.stage.is-measuring .earth-pick-hint { display:none; }
 .stage .axis-layer #axisLine { stroke-dasharray:8 7;stroke-linecap:round;opacity:.24;filter:none; }
 .stage .axis-layer .axis-outer { opacity:.94; }
 
@@ -368,12 +363,6 @@ body { position:relative;overflow:clip; }
 .timeline-caret { top:32px; }
 .timeline-end,.selected-date { top:66px; }
 .timeline[data-axis="date"] .selected-date { visibility:visible;top:-32px;left:var(--date-progress,50%);font-size:20px;line-height:24px; }
-.earth-pick-hint,.noon-alignment-tip,.calculation-distance-tip {
-  --operation-tip-bg:var(--control-night);
-  --operation-tip-accent:var(--control-gold);
-  --operation-tip-text:var(--control-light);
-}
-
 /* Ordered arrival feedback: thumbnail first, guide flash second, point label last. */
 .stage.noon-arrival-tip .observation-tip-selected {
   animation:noon-observation-tip-in 0.476s cubic-bezier(.2,.8,.2,1) both;
@@ -531,7 +520,6 @@ body { position:relative;overflow:clip; }
 .meridian-measure-host { pointer-events:none!important; }
 .meridian-measure-host>svg { width:100%;height:100%;position:absolute;inset:0; }
 .calculation-distance-path { fill:none;stroke:#f3d8a0;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;filter:drop-shadow(0 0 4px #ffe5a555); }
-.calculation-distance-tip { left:64px!important;right:auto!important;translate:0 0;transform:none!important; }
 .geo-marker.distance-target { outline:2px solid #f4dfb6;outline-offset:5px;border-radius:50%; }
 .stage.is-calculating .angle-guide :is(.zenith-label,.altitude-label) { font-family:'Cambria Math','Times New Roman',serif;font-weight:400; }
 .simple-calculation[data-next-step="formula"] [data-calculate] { outline:2px solid var(--control-gold-edge);outline-offset:-2px;background:var(--control-gold-light); }
@@ -583,7 +571,6 @@ body { position:relative;overflow:clip; }
 
 .stage[data-view-mode="orbit"] .orbit-sun b,
 
-body .experiment-operation-tip,
 .stage .earth-measure-soft .mw-prompt,
 .stage .earth-measure-soft .mw-readout { font-size:18px; }
 

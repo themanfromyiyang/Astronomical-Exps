@@ -270,9 +270,10 @@
       replaceGeometry(sideSpan,new THREE.BufferGeometry().setFromPoints(view.points.map(x=>new THREE.Vector3(x,heightAt(x,view.cut)+.3,view.cut+.5))));
     }
   }
-  const lightTip=new ExperimentUI.OperationTip(document.querySelector('.view.top'),{top:'158px',className:'lunar-light-tip lunar-light-prompt'});
-  const rimTip=new ExperimentUI.OperationTip(document.querySelector('.view.top'),{top:'158px',className:'lunar-light-tip'});
-  const readyTip=new ExperimentUI.OperationTip(document.querySelector('.view.side'),{className:'lunar-ready-tip'});
+  const tipStage=$('top').closest('main');
+  const lightTip=new ExperimentUI.OperationTip(tipStage,{target:$('lightPanel').querySelector('.lunar-stepped-slider'),icon:'adjust',className:'lunar-light-tip lunar-light-prompt'});
+  const rimTip=new ExperimentUI.OperationTip(tipStage,{target:$('rimPanel').querySelector('.lunar-stepped-slider'),icon:'adjust',className:'lunar-light-tip'});
+  const readyTip=new ExperimentUI.OperationTip(tipStage,{target:$('confirmLight'),icon:'ready',className:'lunar-ready-tip'});
   function bindSteppedSlider(panelId,inputId,outputId,unit=''){
     const input=$(inputId),output=$(outputId),bar=input.closest('label');
     const filledLayer=document.createElement('span');
@@ -312,10 +313,10 @@
     $('solarAltitudeReadout').textContent=view.angle+'°';
     $('confirmLight').hidden=view.lightConfirmed||!lightReady;
     if(view.lightConfirmed||lightReady)lightTip.hide();
-    else lightTip.show('请选择适合测量的太阳高度角');
-    if(!view.lightConfirmed&&lightReady)readyTip.show('角度合适，可前往测量！');
+    else lightTip.show('调节太阳高度角');
+    if(!view.lightConfirmed&&lightReady)readyTip.show('角度合适，点击前往测量');
     else readyTip.hide();
-    if(view.lightConfirmed&&!view.outlined)rimTip.show('调节合适的测量辅助圆');
+    if(view.lightConfirmed&&!view.outlined)rimTip.show('调节辅助圆贴合坑缘');
     else rimTip.hide();
   }
 
@@ -401,7 +402,7 @@
     if(!view.lightConfirmed)return;
     rimCandidates=LunarRimMeasurement.candidates(terrain,view.radius,view.angle);
     if(!rimCandidates.length){
-      rimTip.show('这个辅助圆附近没有明显投影，请调整圆的大小，让它贴合坑缘。');
+      rimTip.show('调整辅助圆贴合有投影的坑缘');
       return;
     }
     view.outlined=true;view.measuring=true;clearReadout();

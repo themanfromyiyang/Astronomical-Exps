@@ -46,12 +46,6 @@ body .simple-calculation[data-next-step="formula"] [data-calculate] {
 body .rod-length-bar {
   background: linear-gradient(to right, var(--brand-60) var(--rod-fill), var(--brand-13) var(--rod-fill));
 }
-body .experiment-operation-tip {
-  --operation-tip-bg: var(--brand-22);
-  --operation-tip-accent: var(--brand-60);
-  --operation-tip-text: var(--brand-ink);
-}
-
 body .calendar-card {
   background: var(--brand-60);
   border-color: var(--brand);

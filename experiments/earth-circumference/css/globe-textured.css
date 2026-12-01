@@ -1107,7 +1107,6 @@ html, body {
 #longitude-error{position:absolute;left:0;bottom:calc(100% + 8px);padding:8px 12px;border-radius:8px;background:#15243d;color:#ffddd5;white-space:nowrap}
 .meridian-selection button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.stage[data-meridian-state="pending"] .prime-meridian{animation:none;opacity:.55}}
-.stage .calculation-distance-tip{translate:0 0!important;left:64px!important;max-width:670px}
 .simple-calculation [data-angle]:disabled{opacity:1;cursor:default}
 .simple-calculation .central-equation{display:none}
 

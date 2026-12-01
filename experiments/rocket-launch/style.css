@@ -654,7 +654,6 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 .balloon-reading output{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
 .balloon-reading-value{font-size:var(--type-number);font-weight:500}
 .balloon-reading-unit{color:var(--ink-dim);font-size:var(--type-body);font-weight:400}
-.balloon-operation-tip{font-size:var(--type-body)}
 .rocket-replay-icon,#controls .rocket-replay-icon,#app[data-step="4"] #controls .rocket-replay-icon{flex:none;color:var(--ink);background:#10263a99}
 .rocket-replay-icon:is(:hover,:focus-visible),#controls .rocket-replay-icon:is(:hover,:focus-visible){background:#344859;border-color:#d8b074;color:#f3e3c4}
 
@@ -916,9 +915,3 @@ footer #prompt{
 #app > .direction-orbit-intro { z-index: 3 }
 #app[data-direction-intro] > .workspace { visibility: hidden }
 #app[data-vertical-flight] > :is(header, #chapters, footer) { z-index: 4 }
-.direction-orbit-tip {
-  font-size: var(--type-body);
-  --operation-tip-accent: #849ab0;
-  --operation-tip-bg: #14283ceb;
-  --operation-tip-text: #e1ebf4;
-}
