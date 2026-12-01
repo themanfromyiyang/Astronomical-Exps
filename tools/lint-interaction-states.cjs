@@ -228,7 +228,8 @@ const additionalScenarios = {
     const playback = page.locator('#app.orbit-playing');
     const playing = () => playback.waitFor();
     return {
-      name: '高山大炮暂停锚点与播放往返', anchors: [pause],
+      name: '高山大炮主操作锚点与播放往返',
+      anchors: [page.locator(':is(#velocity-fire, #velocity-pause, #velocity-adjust):visible')],
       forward: async confirm => {
         await checkLabel('开始', fire);
         await fire.click();
