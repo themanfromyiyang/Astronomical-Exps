@@ -222,6 +222,8 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
   assert.equal(await page.locator('.experiment-layout__title').innerText(), '地球周长实验');
 
   await page.setViewportSize({ width: 1920, height: 1080 });
+  // Keep the moving spotlight button still in this geometry and color check.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(base + '/experiments/lunar-crater-height/');
   const guide = page.locator('dialog.operation-spotlight[open]');
   const acknowledge = guide.getByRole('button', { name: '我知道了' });
