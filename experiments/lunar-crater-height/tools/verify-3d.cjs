@@ -68,7 +68,7 @@ const {pathToFileURL}=require('node:url');
   await page.locator('#rimRadius').fill('70');await confirm();
   assert.equal(await page.locator('[data-rim-candidate]').count(),0,'Bad outline offers no interior points');
   assert(await page.locator('#start').isVisible(),'An invalid outline stays on the outline step');
-  assert.match(await page.getByText(/这个辅助圆附近没有明显投影/).textContent(),/没有明显投影/);
+  assert(await page.locator('.experiment-operation-tip:visible').getByText('调整辅助圆贴合有投影的坑缘',{exact:true}).isVisible());
   await page.locator('#rimRadius').fill('110');await settle();assert(await page.locator('#start').isVisible());
   await confirm();
   assert(await page.locator('#sunOverlay [data-measure-label=length]').isHidden(),'Confirming the rim does not reveal results');
