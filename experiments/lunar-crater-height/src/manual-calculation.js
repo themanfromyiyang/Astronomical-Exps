@@ -60,7 +60,7 @@
     if (form.hidden || calculate.disabled) return;
     const length = cells.valueAsNumber * Number(byId('manualCellKm').textContent);
     const height = length * Math.tan(angle.valueAsNumber * Math.PI / 180);
-    result.value = Number.isFinite(height) ? 'Δh ≈ ' + height.toLocaleString('zh-CN',{maximumFractionDigits:3}) + ' km' : '数值超出范围';
+    result.value = Number.isFinite(height) ? height.toLocaleString('zh-CN',{maximumFractionDigits:3}) + ' km' : '数值超出范围';
   });
   function close() {
     setOpen(false);

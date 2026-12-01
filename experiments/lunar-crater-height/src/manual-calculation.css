@@ -1,15 +1,76 @@
-.lunar-manual-tools{position:absolute;left:50%;bottom:36px;translate:-50% 0;z-index:8}
-#manualEntry{width:max-content;display:grid;gap:10px;padding:12px 16px;background:var(--brand-22);border:1px solid var(--brand-60);border-radius:16px;color:var(--brand-ink)}
-#manualEntry[hidden],#lunarManualGrid[hidden]{display:none}
-.manual-equation,.manual-actions{display:flex;align-items:center;gap:8px}
-#manualGridHint{margin-right:auto;color:var(--brand-ink)}
-#manualResult:not(:empty) + #manualGridHint{display:none}
-.manual-actions output:empty{margin-right:0}
-.manual-actions output{margin-right:auto;color:var(--brand-ink);font-variant-numeric:tabular-nums}
-#manualEntry button{min-width:48px;min-height:46px;border:0;border-radius:999px;background:var(--brand-40);color:var(--brand-ink)}
-#manualEntry button:disabled{opacity:var(--brand-disabled-opacity)}
-#manualConfirm:not(:disabled){background:var(--lunar-control-highlight);color:var(--lunar-control-ink)}
-#manualEntry input{box-sizing:border-box;width:98px;min-height:46px;padding:4px 8px;border:2px solid var(--brand-60);border-radius:999px;background:var(--brand-13);color:var(--brand-ink);font:inherit}
+#manualEntry {
+  z-index:8;
+  top:var(--manual-anchor-y);
+  left:calc(var(--manual-anchor-x) + 20px);
+  translate:0 -50%;
+  display:grid;
+  gap:8px;
+  --compact-surface:var(--brand-13);
+  --compact-text:var(--brand-ink);
+  width:max-content;
+  padding:14px 20px;
+}
+/* The shared InfoTooltip surface provides the pointer shape; this form attaches it to the left edge. */
+#manualEntry[data-tip-side="right"]::before {
+  left:0;
+  top:50%;
+  translate:-50% -50%;
+  border-left:1px solid var(--brand-60);
+  border-bottom:1px solid var(--brand-60);
+}
+#manualEntry[hidden], #lunarManualGrid[hidden] { display:none }
+.manual-heading, .manual-substitution {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.manual-heading { justify-content:space-between }
+.manual-heading h2 { margin:0; font-size:var(--type-data-label); font-weight:500 }
+.manual-equation {
+  display:grid;
+  grid-template-columns:auto auto 1fr auto;
+  grid-template-rows:auto auto calc(64 * var(--type-unit));
+  align-items:center;
+  gap:4px 8px;
+  font-size:var(--type-number);
+  font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+}
+.manual-equals { grid-column:2 }
+.manual-substitution { grid-column:3 / -1 }
+.manual-substitution {
+  font-size:var(--type-body);
+  font-weight:400;
+  line-height:var(--type-leading);
+  white-space:nowrap;
+}
+.manual-result-sign { visibility:hidden }
+.manual-equation:has(#manualResult:not(:empty)) .manual-result-sign { visibility:visible }
+#manualResult {
+  font-family:inherit;
+  color:inherit;
+  text-align:left;
+  font-weight:400;
+  font-size:var(--type-number);
+  line-height:1.15;
+  overflow-wrap:anywhere;
+  max-width:230px;
+}
+#manualCancel { min-width:0 }
+#manualConfirm { min-width:calc(192 * var(--type-unit)); justify-self:end }
+#manualEntry input {
+  width:88px;
+  min-height:46px;
+  padding-inline:8px;
+  appearance:textfield;
+  font-size:var(--type-body);
+}
+#manualEntry input::-webkit-inner-spin-button,
+#manualEntry input::-webkit-outer-spin-button { appearance:none; margin:0 }
+#manualEntry input::placeholder { color:var(--brand-ink); opacity:.72 }
+#manualEntry :is(button,input):focus-visible { outline:2px solid var(--brand-ink); outline-offset:2px }
+main:has(#manualEntry:not([hidden])) [data-measure-label="height"] tspan { display:none }
 #lunarManualGrid{position:absolute;inset:0;z-index:3;pointer-events:none;
   --grid-line:#f2b900e6;
   background-image:linear-gradient(to right,var(--grid-line) 1.5px,transparent 1.5px),linear-gradient(to bottom,var(--grid-line) 1.5px,transparent 1.5px);

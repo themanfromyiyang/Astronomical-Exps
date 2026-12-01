@@ -437,6 +437,7 @@
     heightAction.hidden=!view.outlined;
     heightAction.disabled=view.length===null||!!measurementAnimation.frame;
     heightAction.classList.toggle('primary',!complete);
+    $('manualCalculation').classList.toggle('primary',complete);
     heightAction.textContent=complete?'重新实验':'自动测高';
   }
   function cancelMeasurementAnimation(){
@@ -593,7 +594,7 @@
   function measureLabel(kind,x,y,anchor,value){
     const height=kind==='height';
     const text=height?'Δh':'L',color=height?'#a9d8df':'#fff0c9';
-    return `<text data-measure-label="${kind}" x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" fill="${color}" stroke="#102330" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-size:var(--type-data-label);font-variant-numeric:tabular-nums" font-weight="500" opacity="${height?measurementAnimation.vertical:1}">${text}=${formatModelDistance(value)}</text>`;
+    return `<text data-measure-label="${kind}" x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" fill="${color}" stroke="#102330" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-size:var(--type-data-label);font-variant-numeric:tabular-nums" font-weight="500" opacity="${height?measurementAnimation.vertical:1}">${text}<tspan data-height-value="${height}">=${formatModelDistance(value)}</tspan></text>`;
   }
 
   const raySpacing=32;
@@ -617,7 +618,6 @@
     topCamera.updateProjectionMatrix();
     topCamera.updateMatrixWorld();
     topCanvas.dataset.measureZoom=topCamera.zoom.toFixed(2);
-    $('manualGridHint').hidden=!fractionalGrid;
   }
 
   function fractionalDivisions(a,b,y,cell){
@@ -663,6 +663,9 @@
     let subdivisions='';
     if(!grid.hidden){
       const origin=project(view.points[0],view.cut);
+      const calculator=$('manualEntry');
+      calculator.style.setProperty('--manual-anchor-x', `${origin.x}px`);
+      calculator.style.setProperty('--manual-anchor-y', `${origin.y}px`);
       grid.style.backgroundSize=`${cell}px ${cell}px`;
       grid.style.backgroundPosition=`${origin.x}px ${origin.y}px`;
       if(fractionalGrid)subdivisions=fractionalDivisions(origin.x,project(view.points[1],view.cut).x,cutY,cell);

@@ -71,14 +71,23 @@ main{
 
 /* Local adaptation of the stage action layout from a856d2d. Main removed that shared stylesheet. */
 .lunar-stage-actions{position:absolute;right:44px;bottom:44px;z-index:8;--lunar-action-height:52px;display:grid;grid-template-columns:var(--lunar-action-height) 144px;gap:12px}
-.lunar-stage-actions > button{box-sizing:border-box;block-size:var(--lunar-action-height);border-radius:999px;white-space:nowrap}
+button.lunar-action{
+  box-sizing:border-box;
+  block-size:calc(64 * var(--type-unit));
+  border-radius:999px;
+  white-space:nowrap;
+  font-size:var(--type-body);
+  font-weight:600;
+}
+.lunar-action:disabled{opacity:var(--brand-disabled-opacity)}
+.lunar-stage-actions > button{block-size:var(--lunar-action-height)}
 .lunar-stage-actions > button.primary,.lunar-stage-actions > button.primary:hover{background:var(--lunar-control-highlight);color:var(--lunar-control-ink);border-color:var(--lunar-brand-60)}
 .lunar-stage-actions > #previousStep{grid-area:1 / -3;display:grid;place-items:center;min-width:0;padding:0}
 .lunar-stage-actions > .lunar-primary-action{grid-area:1 / -2;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px}
 
 .lunar-stage-actions:has(> #manualCalculation:not([hidden])){grid-template-columns:144px var(--lunar-action-height) 144px}
 .lunar-stage-actions > #manualCalculation{grid-column:1}
-.lunar-stage-actions > #manualCalculation[aria-expanded="true"]{background:color-mix(in srgb,var(--lunar-brand) 35%,var(--lunar-control-surface));border-color:var(--lunar-brand-60)}
+.lunar-stage-actions > #manualCalculation[aria-expanded="true"]{background:var(--brand-22);color:var(--brand-ink);border-color:var(--brand-60)}
 
 .step-entry-note.experiment-compact-toast{
   font-size:var(--type-body);

@@ -182,12 +182,28 @@ const additionalScenarios = {
     async page => {
       // The preceding scenario ends with a peak selected.
       const manual=page.locator('#manualCalculation');
+      const calculator=page.locator('#manualEntry[data-tip-side=right]');
+      const automaticValue=page.locator('#sunOverlay [data-measure-label="height"] tspan');
+      await page.locator('#height').click();
+      await page.waitForFunction(()=>document.querySelector('.view.side').dataset.measurePhase==='done');
       return {
         name:'手动数格打开、取消与重新进入',
         anchors:[manual,page.locator('#previousStep'),page.locator('#height')],
         forward:()=>manual.click(),back:()=>page.locator('#manualCancel').click(),
-        a:()=>page.locator('#manualEntry').waitFor({state:'hidden'}),
-        b:()=>page.locator('#lunarManualGrid').waitFor({state:'visible'})
+        a:async ()=>{
+          await calculator.waitFor({state:'hidden'});
+          await automaticValue.waitFor({state:'visible'});
+        },
+        b:async ()=>{
+          await calculator.waitFor({state:'visible'});
+          await page.locator('#lunarManualGrid').waitFor({state:'visible'});
+          const peak=page.locator('#lunarBoundaryPicker [data-point="0"] circle').first();
+          const [anchor, panel]=await Promise.all([peak.boundingBox(), calculator.boundingBox()]);
+          assert.ok(panel.x>=anchor.x+anchor.width);
+          assert.ok(Math.abs(panel.y+panel.height/2-anchor.y-anchor.height/2)<=1);
+          await automaticValue.waitFor({state:'hidden'});
+          assert.equal(await calculator.locator('#manualLength').inputValue(),'');
+        }
       };
     }
   ],
