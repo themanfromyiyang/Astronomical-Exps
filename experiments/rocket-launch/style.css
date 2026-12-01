@@ -959,15 +959,3 @@ footer #prompt{
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.rocket-objective .completion-paper .completion-title,
-.rocket-objective .completion-kicker {
-  margin-right: 0;
-}
-
-.rocket-objective .completion-actions {
-  justify-content: flex-end;
-}
-.rocket-objective .completion-confirm {
-  flex: 0 0 auto;
-  min-width: min(230px, 100%);
-}

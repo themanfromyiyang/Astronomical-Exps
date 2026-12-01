@@ -18,3 +18,4 @@ h2 {font-size:var(--type-data-label);font-weight:500}
 #app #page-actions #velocity-fire {font-size:var(--type-action);font-weight:600}
 #app[data-step] #feedback {font-size:var(--type-body);line-height:var(--type-leading)}
 #app #velocity-preset-axis button {font-weight:500}
+#app #next.rocket-next-action {font-size:var(--type-body);font-weight:400}

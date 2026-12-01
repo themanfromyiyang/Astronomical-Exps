@@ -1,15 +1,15 @@
 /* Sequential navigation uses the quieter button treatment. */
 #app #next.rocket-next-action {
   display:flex;align-items:center;justify-content:center;
-  gap:calc(10 * var(--type-unit));min-width:160px;
+  gap:calc(10 * var(--type-unit));min-width:calc(224 * var(--type-unit));
   min-height:calc(64 * var(--type-unit));padding:0 20px;
-  border:1px solid #849ab0;border-radius:calc(12 * var(--type-unit));
-  background:#14283ceb;color:#e1ebf4;white-space:nowrap;
+  border:0;border-radius:999px;
+  background:var(--brand-22);color:var(--brand-ink);white-space:nowrap;
 }
 #app #next.rocket-next-action:where(:hover,:focus-visible):not(:disabled) {
-  border-color:#b7c9db;background:#263e53;
+  background:var(--brand-highlight);
 }
 #app #next.rocket-next-action:focus-visible {
-  outline:3px solid #a8c4c6;outline-offset:5px;
+  outline:3px solid var(--brand-focus);outline-offset:5px;
 }
 #app #next.rocket-next-action:disabled {opacity:.45;cursor:default}
