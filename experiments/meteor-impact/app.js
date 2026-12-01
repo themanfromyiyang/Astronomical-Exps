@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const options = { size: [['small','小'],['medium','中'],['large','大']], speed: [['low','低'],['medium','中'],['high','高']], angle: [['90','90°'],['45','45°'],['30','30°']], ground: [['loose','疏松地面'],['compact','紧致地面']] };
-  const names = { size: '陨石大小', speed: '进入速度', angle: '入射角', ground: '地面疏松程度' };
+  const options = { size: [['small','小'],['medium','中'],['large','大']], speed: [['low','低'],['medium','中'],['high','高']], angle: [['90','90°'],['45','45°'],['30','30°']], ground: [['loose','疏松泥土地面'],['compact','坚硬岩石地面']] };
+  const names = { size: '陨石大小', speed: '进入速度', angle: '入射角', ground: '地面类型' };
   const label = (key, value) => options[key].find(item => item[0] === value)?.[1] || value;
   const worldName = world => world === 'earth' ? '地球' : '月球';
   const defaults = { size: 'medium', speed: 'medium', angle: '90', ground: 'compact' };
@@ -10,7 +10,7 @@
     { key: 'size', title: '大小', hint: '只改变陨石大小，观察坑口与坑深的变化。' },
     { key: 'speed', title: '速度', hint: '只改变进入速度，比较两次撞击形成的坑。' },
     { key: 'angle', title: '入射角', hint: '只改变入射角，观察坑形与溅射分布。' },
-    { key: 'ground', title: '地面', hint: '只改变地面疏松程度，比较坑口与坑深。' },
+    { key: 'ground', title: '地面', hint: '只改变地面类型，比较坑口与坑深。' },
     { key: 'world', title: '地球／月球', hint: '保持输入相同，观察两种环境下的撞击结果。' }
   ];
   let courseStep = 0;

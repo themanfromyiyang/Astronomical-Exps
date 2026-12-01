@@ -23,7 +23,7 @@ const scenarios = {
       b: () => dialog.waitFor({ state: 'visible' })
     };
   },
-  'lunar-crater-height': async page => {
+  'lunar-crater-height': async (page, record) => {
     const forward = page.locator('#confirmLight');
     const back = page.locator('#previousStep');
     await page.locator('#lightPanel [data-nudge="5"]').click();
@@ -34,7 +34,11 @@ const scenarios = {
           page.locator(`.measurement-steps [data-step="${step}"]`)),
         page.locator('#confirmLight:visible, #start:visible')
       ],
-      forward: () => forward.click(), back: () => back.click(),
+      forward: async () => {
+        await checkLunarInlineEditor(page, 'angle', record);
+        await forward.click();
+        await checkLunarInlineEditor(page, 'rimRadius', record);
+      }, back: () => back.click(),
       a: () => forward.waitFor({ state: 'visible' }),
       b: () => page.locator('#start').waitFor({ state: 'visible' })
     };
@@ -163,24 +167,16 @@ const additionalScenarios = {
       };
     },
     async page => {
-      const trigger = page.locator('#manualCalculation');
-      const history = page.locator('#manualHistory');
-      const entry = page.locator('#manualEntry');
-      const settled = expanded => async () => {
-        await page.locator(`#manualCalculation[aria-expanded="${expanded}"]`).waitFor();
-        await entry.waitFor({ state: expanded ? 'visible' : 'hidden' });
-      };
-      return {
-        name: '环形山行内测量输入开合',
-        // The form expands rightward from the records button along the bottom edge.
-        anchors: [trigger, page.locator('#previousStep'), page.locator('#height'), history,
-          { locator: history, expandedWith: entry }],
-        fixedAnchors: [null, null, null, null, ['x', 'bottom']],
-        forward: () => trigger.click(),
-        back: () => page.locator('#manualCancel').click(),
-        a: settled(false),
-        b: settled(true)
-      };
+    await page.locator('#start').click();
+    await page.locator('[data-rim-candidate][data-side=right]').first().click();
+    const manual=page.locator('#manualCalculation');
+    return {
+      name:'手动数格打开、取消与重新进入',
+      anchors:[manual,page.locator('#previousStep'),page.locator('#height')],
+      forward:()=>manual.click(),back:()=>page.locator('#manualCancel').click(),
+      a:()=>page.locator('#manualEntry').waitFor({state:'hidden'}),
+      b:()=>page.locator('#lunarManualGrid').waitFor({state:'visible'})
+    };
     }
   ],
   'solar-lunar-eclipses': async page => {
@@ -242,6 +238,28 @@ const additionalScenarios = {
     };
   }
 };
+
+async function checkLunarInlineEditor(page, id, record) {
+  const slider = page.locator('#' + id);
+  const editor = page.locator('#' + id + 'Number');
+  const bar = slider.locator('..');
+  const box = async () => JSON.stringify(await bar.boundingBox());
+  const expected = { value: await slider.inputValue(), box: await box(), editing: false };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await slider.dblclick();
+    await checkRecovery(record, {
+      state: id + ' / 双击输入',
+      expected: { ...expected, editing: true },
+      read: async () => ({ value: await editor.inputValue(), box: await box(), editing: await editor.isVisible() })
+    });
+    await editor.press('Escape');
+    await checkRecovery(record, {
+      state: id + ' / 取消输入',
+      expected,
+      read: async () => ({ value: await slider.inputValue(), box: await box(), editing: await editor.isVisible() })
+    });
+  }
+}
 
 async function measure(anchors) {
   return Promise.all(anchors.map(async anchor => {

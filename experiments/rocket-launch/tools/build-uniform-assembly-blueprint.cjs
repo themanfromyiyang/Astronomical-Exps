@@ -1,11 +1,11 @@
 // One metric scale for all five loose modules and all ten internal inspection pieces.
 const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'..'),A=path.join(root,'assets/blueprint-flat');
 const c=JSON.parse(fs.readFileSync(path.join(root,'selection-contours.js'),'utf8').split('export const selectionContours=')[1].trim().replace(/;$/,''));
-const top=[['Boosters'],['Fairing'],['Payload'],['Stage2'],['Stage1']],bottom=[['Stage1LOXTank'],['Stage1FuelTank'],['Stage1Engine01','Stage1Engine02'],['Stage2LOXTank'],['Stage2FuelTank'],['Stage2Engine01','Stage2Engine02','Stage2Engine03','Stage2Engine04']];
+const top=[['Boosters'],['Fairing'],['Stage2'],['Stage1']],bottom=[['Payload'],['Stage1LOXTank'],['Stage1FuelTank'],['Stage1Engine01','Stage1Engine02'],['Stage2LOXTank'],['Stage2FuelTank'],['Stage2Engine01','Stage2Engine02','Stage2Engine03','Stage2Engine04']];
 const size=n=>({w:c.entries[n].crop.width-24,h:c.entries[n].crop.height-24}),gap=18;
 const groupSize=names=>{if(names.length===1)return size(names[0]);const cols=2,rows=names.length/2,w=Math.max(...names.map(n=>size(n).w)),h=Math.max(...names.map(n=>size(n).h));return {w:cols*w+gap,h:rows*h+(rows-1)*gap};};
 let fit=Math.min(...top.map(g=>180/groupSize(g).h));
-while(top.reduce((sum,g)=>sum+Math.max(210,groupSize(g).w*fit),0)+4*24>1840)fit*=.995;
+while(top.reduce((sum,g)=>sum+Math.max(210,groupSize(g).w*fit),0)+(top.length-1)*24>1840)fit*=.995;
 const data=JSON.parse(fs.readFileSync(path.join(A,'hotspots.json'))),transforms={},regions=[],groups=[];
 const canonical=n=>n.replace(/Engine0[2-4]$/,'Engine01');
 function row(items,centreY,labelY,minWidth,between){
@@ -20,7 +20,7 @@ function row(items,centreY,labelY,minWidth,between){
   });left+=width+between;
  }
 }
-row(top,205,320,210,24);row(bottom,900,975,260,20);
+row(top,205,320,210,24);row(bottom,900,975,240,20);
 const names=[...top.flat(),...bottom.flat()],defs=names.map(n=>`<path id="p-${n}" d="${c.entries[n].path}"/><path id="d-${n}" d=""/>`).join('');
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080"><defs>${defs}</defs><style>.part{fill:#b5dbec08;stroke:#c2e3f1;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}</style>${groups.join('')}</svg>`;
 for(const suffix of ['', '-ink'])fs.writeFileSync(path.join(A,'02-assembly'+suffix+'.svg'),svg);

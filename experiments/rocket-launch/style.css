@@ -915,3 +915,34 @@ footer #prompt{
 #app > .direction-orbit-intro { z-index: 3 }
 #app[data-direction-intro] > .workspace { visibility: hidden }
 #app[data-vertical-flight] > :is(header, #chapters, footer) { z-index: 4 }
+#page-actions .control-cluster:has(> #separation-pause) { position:relative }
+
+.rocket-assembly-result {
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 32px));
+  padding:24px 28px;
+  border:1px solid var(--brand-60);
+  border-radius:16px;
+  background:var(--brand-22);
+  color:var(--brand-ink);
+  box-shadow:0 12px 36px #06162666;
+}
+.rocket-assembly-result::backdrop { background:#06162655 }
+.rocket-assembly-result h2 {
+  margin:0 0 6px;
+  font:600 var(--type-section-title, 28px)/1.3 var(--font-ui);
+  color:var(--brand-ink);
+}
+.rocket-assembly-result p { margin:0; font:400 var(--type-body, 20px)/1.5 var(--font-ui) }
+.rocket-assembly-result form {
+  display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;
+  margin-top:18px; padding-top:16px; border-top:1px solid var(--brand-60);
+}
+.rocket-assembly-result button {
+  min-height:44px; padding:8px 16px; border:0;
+  border-radius:999px; font:500 var(--type-body, 18px)/1.4 var(--font-ui);
+}
+.rocket-assembly-result button:not(.primary) { background:var(--brand-40); color:var(--brand-ink) }
+
+.rocket-assembly-result button:is(:hover, :focus-visible) { background:var(--brand-60); color:var(--brand-ink) }
+.rocket-assembly-result button.primary { background:var(--brand-highlight); color:var(--brand-ink) }

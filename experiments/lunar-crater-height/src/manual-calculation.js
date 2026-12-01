@@ -1,109 +1,73 @@
 (() => {
-  'use strict';
   const byId = id => document.getElementById(id);
   const trigger = byId('manualCalculation');
-  const entry = byId('manualEntry');
-  const length = byId('manualLength');
-  const confirm = byId('manualConfirm');
-  const history = byId('manualHistory');
-  const dialog = byId('lunarManualDialog');
-  const list = byId('manualRecords');
-  const scale = byId('manualScaleLength');
-  const sectionView = window.LunarManualSection;
-  byId('manualScaleKm').textContent = sectionView.scaleKm;
-  const previous = byId('manualPreviousPage');
-  const next = byId('manualNextPage');
-  const pageSize = 3;
-  const records = [];
-  const format = value => value.toLocaleString('zh-CN', {maximumSignificantDigits: 6});
-  const positive = value => Number.isFinite(value) && value > 0;
-  let page = 0;
-  let returnFocus = trigger;
+  const form = byId('manualEntry');
+  const cells = byId('manualLength');
+  const angle = byId('manualAngle');
+  const result = byId('manualResult');
+  const calculate = byId('manualConfirm');
 
-  function hideEntry() {
-    entry.hidden = true;
-    entry.reset();
-    confirm.disabled = true;
-    trigger.setAttribute('aria-expanded', 'false');
+  function setOpen(open) {
+    form.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    form.reset();
+    result.value = '';
+    calculate.disabled = true;
+    document.dispatchEvent(new Event('lunar-manual-visibility'));
   }
 
-  function renderRecords() {
-    const start = page * pageSize;
-    const scaleCm = scale.valueAsNumber;
-    const calibrated = positive(scaleCm);
-    scale.setAttribute('aria-invalid', String(!calibrated && (scale.value !== '' || scale.validity.badInput)));
-    list.replaceChildren();
-    for (const record of records.slice(start, start + pageSize)) {
-      const card = document.createElement('article');
-      card.className = 'manual-record';
-      const header = document.createElement('header');
-      const title = document.createElement('h3');
-      title.textContent = '实验 ' + record.number;
-      const result = document.createElement('strong');
-      result.className = 'manual-height';
-      const shadowLength = calibrated ? (record.shadowCm / scaleCm) * sectionView.scaleKm : record.shadowCm;
-      const height = shadowLength * Math.tan(record.angle * Math.PI / 180);
-      const unit = calibrated ? ' km' : ' cm（相对）';
-      result.textContent = 'Δh ' + (positive(height) ? format(height) + unit : '超出范围');
-      header.append(title, result);
-      const image = document.createElement('img');
-      image.src = record.image;
-      image.alt = '实验 ' + record.number + ' 的右侧剖面影长三角形';
-      const details = document.createElement('div');
-      details.className = 'manual-details';
-      const angle = document.createElement('span');
-      angle.textContent = '太阳高度角 ' + format(record.angle) + '°';
-      const shadow = document.createElement('span');
-      shadow.textContent = '水平影长 ' + (positive(shadowLength) ? format(shadowLength) + unit : '超出范围');
-      details.append(angle, shadow);
-      card.append(header, image, details);
-      list.append(card);
+  // Request the native panel during the actual user gesture, including repeat taps.
+  const keyboard = navigator.virtualKeyboard;
+  if (keyboard?.show) {
+    for (const field of document.querySelectorAll('input[inputmode]')) {
+      field.setAttribute('virtualkeyboardpolicy','manual');
     }
-    const pages = Math.ceil(records.length / pageSize);
-    previous.parentElement.hidden = pages <= 1;
-    previous.disabled = page === 0;
-    next.disabled = page >= pages - 1;
-    byId('manualEmpty').hidden = records.length > 0;
-    byId('manualPage').textContent = (page + 1) + ' / ' + pages;
   }
-
-  function showHistory(opener) {
-    returnFocus = opener;
-    renderRecords();
-    dialog.showModal();
+  function requestKeyboard() {
+    const rider=location.origin === 'http://localhost:63342' && /Windows/.test(navigator.userAgent);
+    const preview=document.documentElement.dataset.windowsKeyboard === 'native';
+    if (rider || preview) {
+      const endpoint=rider?'http://localhost:18793/windows-touch-keyboard':'/windows-touch-keyboard';
+      const request=rider?{body:'show'}:{headers:{'X-Numeric-Input':'show'}};
+      fetch(endpoint,{...request,method:'POST',referrerPolicy:'no-referrer'}).then(response => {
+        if (!response.ok) console.warn('Windows touch keyboard unavailable', response.status);
+      }).catch(error => console.warn('Windows touch keyboard unavailable', error));
+    } else if (location.hostname === '127.0.0.1' && new URLSearchParams(location.search).has('windows-keyboard')) {
+      fetch('/lunar-touch-keyboard', {
+        method:'POST', headers:{'X-Lunar-Input':'show'}
+      }).then(response => {
+        if (!response.ok) console.warn('Windows touch keyboard unavailable', response.status);
+      }).catch(error => console.warn('Windows touch keyboard unavailable', error));
+    } else {
+      keyboard?.show?.();
+    }
   }
-
-  trigger.addEventListener('click', () => {
-    if (trigger.hidden || dialog.open) return;
-    entry.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-    length.focus({preventScroll:true});
+  document.addEventListener('lunar-numeric-edit',requestKeyboard);
+  document.addEventListener('click', event => {
+    if (document.documentElement.dataset.windowsKeyboard === 'native') return;
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !['decimal','numeric'].includes(input.inputMode)) return;
+    input.focus({preventScroll:true});
+    requestKeyboard();
   });
-  length.addEventListener('input', () => { confirm.disabled = !positive(length.valueAsNumber); });
-  function cancelEntry() {
-    hideEntry();
+  trigger.addEventListener('click', () => setOpen(form.hidden));
+  form.addEventListener('input', () => {
+    result.value = '';
+    calculate.disabled = !(cells.valueAsNumber > 0 && angle.valueAsNumber > 0 && angle.valueAsNumber < 90);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (form.hidden || calculate.disabled) return;
+    const length = cells.valueAsNumber * Number(byId('manualCellKm').textContent);
+    const height = length * Math.tan(angle.valueAsNumber * Math.PI / 180);
+    result.value = Number.isFinite(height) ? 'Δh ≈ ' + height.toLocaleString('zh-CN',{maximumFractionDigits:3}) + ' km' : '数值超出范围';
+  });
+  function close() {
+    setOpen(false);
     trigger.focus({preventScroll:true});
   }
-  byId('manualCancel').addEventListener('click', cancelEntry);
-  entry.addEventListener('keydown', event => {
-    if (event.key === 'Escape') cancelEntry();
-  });
-  entry.addEventListener('submit', event => {
-    event.preventDefault();
-    if (entry.hidden || trigger.hidden || !positive(length.valueAsNumber)) return;
-    const section = sectionView.capture();
-    if (!section) return;
-    records.push({...section, number: records.length + 1, shadowCm: length.valueAsNumber});
-    page = Math.floor((records.length - 1) / pageSize);
-    hideEntry();
-    showHistory(trigger);
-  });
-  scale.addEventListener('input', renderRecords);
-  history.addEventListener('click', () => { if (!history.hidden && !dialog.open) showHistory(history); });
-  previous.addEventListener('click', () => { page--; renderRecords(); });
-  next.addEventListener('click', () => { page++; renderRecords(); });
-  byId('manualClose').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => (returnFocus.hidden ? history : returnFocus).focus({preventScroll:true}));
-  document.addEventListener('lunar-measurement-reset', hideEntry);
-  byId('height').addEventListener('click', hideEntry);
+  byId('manualCancel').addEventListener('click', close);
+  form.addEventListener('keydown', event => { if(event.key === 'Escape') close(); });
+  document.addEventListener('lunar-measurement-reset', () => setOpen(false));
+  byId('height').addEventListener('click', () => setOpen(false));
 })();

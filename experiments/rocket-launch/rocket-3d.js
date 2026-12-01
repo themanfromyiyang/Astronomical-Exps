@@ -27,7 +27,7 @@ const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return tru
 export class Rocket3D {
  constructor(host,{invalidate,onPick,onStatus,onStagingPart,onPadReady}){
   Object.assign(this,{host,invalidate,onPick,onStatus,onStagingPart,onPadReady,nodes:{},mode:null,ready:false,dirty:true,selected:null,highlights:[],xraySaved:new Map(),scanMeshes:new Map(),effects:[]});
-  this.padLighting={padLightMix:{value:0},padLightA:{value:new T.Vector3()},
+  this.padLighting={flightLightMix:{value:0},padLightMix:{value:0},padLightA:{value:new T.Vector3()},
    padLightB:{value:new T.Vector3()},padAim:{value:new T.Vector3()}};
   this.layer=document.createElement('div');this.layer.className='rocket-3d';this.layer.hidden=true;host.append(this.layer);
   this.status=document.createElement('div');this.status.className='rocket-3d-status';this.status.setAttribute('role','status');this.layer.append(this.status);
@@ -132,6 +132,7 @@ export class Rocket3D {
   mounted.position.copy(original.getCenter(new T.Vector3())).sub(center.multiply(mounted.scale));
   this.tianzhouPaper=loadTianzhouPaper(()=>this.invalidateFrame());
   const animatedNodes=new Set(solarClip.tracks.map(track=>track.name.split(".")[0]));
+  for(const name of ['Solar_L_1','Solar_R_1'])this.nodes[name]=model.getObjectByName(name);
   let meshIndex=0;
   model.traverse(node=>{
    if(!node.isMesh)return;
@@ -150,7 +151,46 @@ export class Rocket3D {
  }
  fail(e){this.ready=false;this.failed=true;this.status.hidden=false;this.status.replaceChildren(document.createTextNode('模型加载失败 / WebGL 不可用：'+e.message));const b=document.createElement('button');b.textContent='重试';b.onclick=()=>{if(this.renderer?.getContext().isContextLost())location.reload();else this.load({retry:true});};this.status.append(b);this.onStatus?.(false);}
  invalidateFrame(){this.dirty=true;this.invalidate();}
+ showSeparationHighlight(...parts){
+  this.clearSeparationHighlight();
+  if(this.mode!=='separation')return;
+  const strength={value:this.reducedMotion.matches?.45:.22};
+  const tinted=new Map(), originals=new Map();
+  function tint(source){
+   if(!source.isMeshStandardMaterial)return source;
+   if(!tinted.has(source)){
+    const material=source.clone();
+    material.onBeforeCompile=(shader,renderer)=>{
+     source.onBeforeCompile(shader,renderer);
+     shader.uniforms.separationTint=strength;
+     shader.fragmentShader='uniform float separationTint;\n'+shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      'outgoingLight=mix(outgoingLight,vec3(1.0,0.82,0.32),separationTint);\n#include <opaque_fragment>');
+    };
+    material.customProgramCacheKey=()=>source.customProgramCacheKey()+'-separation-tint';
+    tinted.set(source,material);
+   }
+   return tinted.get(source);
+  }
+  for(const part of parts)this.nodes[part]?.traverseVisible(mesh=>{
+   if(!mesh.isMesh||mesh.userData.scan)return;
+   const original=mesh.material;
+   originals.set(mesh,original);
+   mesh.material=Array.isArray(original)?original.map(tint):tint(original);
+  });
+  this.separationHighlight={strength,tinted,originals,elapsed:0};
+  this.invalidateFrame();
+ }
+ clearSeparationHighlight(){
+  const highlight=this.separationHighlight;
+  if(!highlight)return;
+  for(const [mesh,original] of highlight.originals)mesh.material=original;
+  for(const material of highlight.tinted.values())material.dispose();
+  this.separationHighlight=null;
+  this.invalidateFrame();
+ }
  reset(){
+  this.clearSeparationHighlight();
   if(!this.model)return;this.clearDissolve();this.assemblyMotion=null;this.mixer.stopAllAction();this.mixer.timeScale=1;this.active=null;this.playbackFamily=null;this.clearSelection();this.setXray(false);
   for(const [n,t] of Object.entries(this.manifest.defaultTransformsGLTF)){apply(this.nodes[n],t);this.nodes[n].visible=true;}
   for(const name of STRUCTURE_NODES.slice(MODULES.length))for(const part of this.assemblyParts?.members(name)||[])this.nodes[part].visible=true;
@@ -315,6 +355,16 @@ export class Rocket3D {
   if(this.separationPad)this.separationPad.visible=visible;
   if(this.liftoffAir&&!visible)this.liftoffAir.visible=false;
   this.padLighting.padLightMix.value=visible&&this.separationPad?1:0;
+  const airborne=this.mode==='separation'&&!visible;
+  this.padLighting.flightLightMix.value=Number(this.mode==='separation');
+  if(this.mode==='separation'&&this.paperLight){
+   // A world-space sun keeps the same bearing in both tracking cameras.
+   this.paperLight.target.position.set(0,0,0);
+   this.paperLight.target.updateMatrixWorld();
+   this.paperLight.position.set(-38,68,52);
+   this.paperLight.intensity=airborne?3.6:1.65;
+   this.fillLight.intensity=airborne?.65:.85;
+  }
  }
  followSeparation(index,local,phase){
   const reduced=this.reducedMotion.matches;
@@ -404,7 +454,7 @@ export class Rocket3D {
   this.solarMixer.setTime(this.solarDuration*progress);
   this.invalidateFrame();
  }
- drawPayloadOrbit(progress,age){
+ drawPayloadOrbit(progress,age,dt=0){
   this.setSolarDeployment(progress);
   const drift=1-Math.exp(-age*.52);
   const framing=this.separationFraming;
@@ -415,7 +465,7 @@ export class Rocket3D {
     this.layer.clientWidth/this.layer.clientHeight);
    this.dirty=true;
   }
-  this.update(0);
+  this.update(dt);
  }
  moveSeparationDebris(index,local,camera){
   this.separationDebris??=new Map();
@@ -618,6 +668,12 @@ export class Rocket3D {
     const fit=Math.max(half,Math.abs(box.min.y)*1.06,Math.abs(box.max.y)*1.06,Math.abs(box.min.x)/aspect*1.06,Math.abs(box.max.x)/aspect*1.06);
     this.camera.left=-fit*aspect;this.camera.right=fit*aspect;this.camera.top=fit;this.camera.bottom=-fit;this.camera.updateProjectionMatrix(); }this.dirty=true;}
   if(!renderFrame)return;
+  const highlight=this.separationHighlight;
+  if(highlight){
+   highlight.elapsed+=dt;
+   highlight.strength.value=this.reducedMotion.matches?.45:.42-.20*Math.cos(highlight.elapsed*Math.PI*2/2.4);
+   this.dirty=true;
+  }
   const padIgnition=this.mode==='separation'&&this.layer.dataset.separationShot==='ignition';
   if(this.mode==='separation'&&flames)this.updateSeparationEffects(effectTime,padIgnition);
   const spool=padIgnition?T.MathUtils.smoothstep(this.padIgnitionTime,.01,.31):0;
@@ -633,5 +689,5 @@ export class Rocket3D {
   if(this.dirty){this.blueprint?.drawShadows();if(this.mode==='separation')this.renderSeparation();else this.renderer.render(this.scene,this.camera);this.selectionOutline.update();this.assemblyGuide?.update();this.info.update();if(this.selected){const p=this.moduleCenter(this.selected);this.label.style.left=Math.max(100,Math.min(this.host.clientWidth-100,p.x))+'px';this.label.style.top=Math.max(16,Math.min(this.host.clientHeight-55,p.y-75))+'px';}this.dirty=false;}
  }
  disposeObject(root){const geometries=new Set(),materials=new Set(),textures=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>{for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();});textures.forEach(t=>t.dispose());}
- destroy(){this.disposed=true;this.ready=false;this.mode=null;this.abort.abort();this.ro.disconnect();this.mixer?.stopAllAction();this.assemblyMotion=null;this.clearDissolve();this.clearSelection();this.stagingRig?.dispose();this.separationVapor?.dispose();this.effects.forEach(e=>{e.group.removeFromParent();e.dispose();});if(this.separationPad){this.scene.remove(this.separationPad);this.disposeObject(this.separationPad);this.separationPad=null;}this.restoreBoosters();this.restoreSeparationDebris();this.solarMixer?.stopAllAction();this.tianzhouPaper?.dispose();if(this.model)this.disposeObject(this.model);for(const mesh of this.retiredPayloadMeshes||[])this.disposeObject(mesh);this.retiredPayloadMeshes=[];this.referenceMaterial?.dispose();this.assemblyParts?.destroy();this.assemblyGuide?.destroy();this.selectionOutline?.destroy();this.info?.destroy();this.blueprint?.destroy();this.paperShadow?.geometry.dispose();this.paperShadow?.material.dispose();this.paperLight?.shadow.dispose();this.renderer?.dispose();this.renderer?.forceContextLoss();this.pivot?.clear();if(this.stagingRig)this.scene.remove(this.stagingRig.root);this.stagingRig=null;this.model=null;this.nodes={};this.scanMeshes.clear();this.reference=null;this.effects=[];this.clips={};this.active=null;this.mixer=null;this.layer.remove();}
+ destroy(){this.clearSeparationHighlight();this.disposed=true;this.ready=false;this.mode=null;this.abort.abort();this.ro.disconnect();this.mixer?.stopAllAction();this.assemblyMotion=null;this.clearDissolve();this.clearSelection();this.stagingRig?.dispose();this.separationVapor?.dispose();this.effects.forEach(e=>{e.group.removeFromParent();e.dispose();});if(this.separationPad){this.scene.remove(this.separationPad);this.disposeObject(this.separationPad);this.separationPad=null;}this.restoreBoosters();this.restoreSeparationDebris();this.solarMixer?.stopAllAction();this.tianzhouPaper?.dispose();if(this.model)this.disposeObject(this.model);for(const mesh of this.retiredPayloadMeshes||[])this.disposeObject(mesh);this.retiredPayloadMeshes=[];this.referenceMaterial?.dispose();this.assemblyParts?.destroy();this.assemblyGuide?.destroy();this.selectionOutline?.destroy();this.info?.destroy();this.blueprint?.destroy();this.paperShadow?.geometry.dispose();this.paperShadow?.material.dispose();this.paperLight?.shadow.dispose();this.renderer?.dispose();this.renderer?.forceContextLoss();this.pivot?.clear();if(this.stagingRig)this.scene.remove(this.stagingRig.root);this.stagingRig=null;this.model=null;this.nodes={};this.scanMeshes.clear();this.reference=null;this.effects=[];this.clips={};this.active=null;this.mixer=null;this.layer.remove();}
 }

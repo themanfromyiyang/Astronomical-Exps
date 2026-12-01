@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 
 async function verify() {
- const browser = await chromium.launch({channel:'chrome'});
+ const browser = await chromium.launch({channel:process.env.ROCKET_BROWSER_CHANNEL||'chrome'});
  try {
   const page = await browser.newPage({viewport:{width:1920,height:1080}});
   const errors = [];
@@ -23,6 +23,12 @@ async function verify() {
   await enter();
   assert.equal(await page.getByRole('button',{name:'重新组装'}).count(),0);
   const part = name => page.locator('[data-blueprint="'+name+'"]');
+  for (const width of [1280,1920]) {
+   await page.setViewportSize({width,height:width*9/16});
+   const [payload,tank,fairing]=await Promise.all(['Payload','Stage1LOXTank','Fairing'].map(node=>part(node).boundingBox()));
+   assert(Math.abs(payload.y+payload.height/2-tank.y-tank.height/2)<5,'payload shares the internal parts row');
+   assert(payload.y>fairing.y+fairing.height,'fairing stays in the upper row');
+  }
   const act = async (node,verb,name) => {
    await part(node).click();
    await page.getByRole('button',{name:verb+name,exact:true}).click();
@@ -136,7 +142,8 @@ async function verify() {
   const measureGaps = () => page.evaluate(() => {
    const a = RocketChapter3.adapter, host = a.host.getBoundingClientRect(), scale = host.width/a.host.clientWidth;
    const modules = Object.keys(a.manifest.modules), bounds = modules.map(n => a.screenBounds(n));
-   const labelBottom = Math.max(...modules.map(n => a.blueprint.notes.get(n).getBoundingClientRect().bottom));
+   const upperRow = ['Boosters','Fairing','Stage2','Stage1'];
+   const labelBottom = Math.max(...upperRow.map(n => a.blueprint.notes.get(n).getBoundingClientRect().bottom));
    const headingTop = a.blueprint.headings[1].getBoundingClientRect().top;
    const modelTop = host.top+scale*Math.min(...bounds.map(b => b.top));
    const modelBottom = host.top+scale*Math.max(...bounds.map(b => b.bottom));
@@ -156,13 +163,28 @@ async function verify() {
    await install(node,name);
   }
   await progress(10);
+  const success=page.getByRole('dialog',{name:'组装成功'});
+  assert.equal(await success.count(),0);
   await install('Stage2Engine01','二级发动机组');
   assert.equal(await page.evaluate(() => RocketChapter3.assembled.length),11);
-  assert.equal(await page.locator('#prompt').innerText(),'组装完成 · 11 / 11');
+  assert.equal(await page.locator('#prompt').innerText(),'组装成功 · 11 / 11');
   assert.deepEqual(await page.evaluate(() => [RocketChapter3.step,RocketChapter3.playing]),[7,false]);
   assert.deepEqual(await state('Stage2Engine01'),Array(4).fill([true,false]));
+  if(process.env.ROCKET_SUCCESS_SCREENSHOT)await success.screenshot({path:process.env.ROCKET_SUCCESS_SCREENSHOT,animations:'disabled'});
+  await success.getByRole('button',{name:'留在组装页'}).click();
+  await success.waitFor({state:'hidden'});
+  await act('Stage2Engine01','退回','二级发动机组');
+  await progress(10);
+  await install('Stage2Engine01','二级发动机组');
+  await success.getByRole('button',{name:'查看完整火箭'}).click();
+  await page.waitForFunction(()=>RocketChapter3.step===6);
+  await assembleTab.click();
+  await page.waitForFunction(()=>RocketChapter3.step===7);
+  assert.equal(await success.count(),0);
+  assert.equal(await page.evaluate(()=>RocketChapter3.assembled.length),11);
   await page.locator('#steps').getByRole('button',{name:'分级分离',exact:true}).click();
-  assert.equal(await page.locator('#separation-stage').innerText(),'准备发射');
+  await page.waitForFunction(()=>RocketChapter3.step===8&&RocketChapter3.separation.phase==='ready'&&!document.querySelector('#separation-start')?.disabled);
+  assert(await page.getByRole('button',{name:'开始发射',exact:true}).isVisible());
   await recognize.click();
   await enter();
   assert.deepEqual(await state('Stage2Engine01'),Array(4).fill([false,true]));

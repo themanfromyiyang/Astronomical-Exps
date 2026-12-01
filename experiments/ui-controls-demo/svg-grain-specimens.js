@@ -54,14 +54,14 @@ const svgSpecimens = [
       steppedBar('演示速度',['1×','2×','3×','4×','5×'],1)+
       steppedBar('光照角度',['10°','20°','30°','40°','50°','60°'],3)],
     ['填充式滑条 · 参数、比例、角度','<div class="slider-bars"><label class="value-slider" data-tone="warm">太阳高度角 <input type="range" min="5" max="85" value="35" data-increments="1 5" data-range data-unit="°"><output>35°</output></label><label class="value-slider" data-tone="cool">灯光亮度 <input type="range" min="0" max="100" value="68" data-increments="1 5" data-range><output>68%</output></label><label class="value-slider">曝光 <input type="range" min="0" max="3" step="0.01" value="1.8" data-increments="0.01 0.10" data-range data-unit="" data-precision="2"><output>1.80</output></label><label class="value-slider">锁定参数 <input type="range" min="0" max="100" value="45" data-increments="1 5" data-range disabled><output>45%</output></label></div>'],
-    ['文本、校验与数值输入','<div class="row"><label>经度 <input class="surface" type="text" value="121" inputmode="numeric" data-longitude></label><label>影长 <input class="surface" type="number" value="110" min="0" step="1"> cm</label></div><p class="tip surface" role="status" data-validation>经度范围 −180° 至 180°</p>'],
-    ['步进器与单位','<div class="row standalone-stepper"><button type="button" class="option surface" data-delta="-1" aria-label="减少 1 度">−1°</button><label class="stepper-field surface"><input type="number" min="-180" max="180" step="1" value="121" data-step-value aria-label="角度（度）"><span aria-hidden="true">°</span></label><button type="button" class="option surface" data-delta="1" aria-label="增加 1 度">+1°</button></div>'],
+    ['文本、校验与数值输入','<div class="row"><label>经度 <input class="surface" type="text" value="121" inputmode="numeric" data-numeric data-longitude></label><label>影长 <input class="surface" type="number" inputmode="numeric" value="110" min="0" step="1"> cm</label></div><p class="tip surface" role="status" data-validation>经度范围 −180° 至 180°</p>'],
+    ['步进器与单位','<div class="row standalone-stepper"><button type="button" class="option surface" data-delta="-1" aria-label="减少 1 度">−1°</button><label class="stepper-field surface"><input type="number" inputmode="numeric" min="-180" max="180" step="1" value="121" data-step-value aria-label="角度（度）"><span aria-hidden="true">°</span></label><button type="button" class="option surface" data-delta="1" aria-label="增加 1 度">+1°</button></div>'],
     ['经度输入 · 双档步进', `
       <div class="longitude-stepper">
         <div class="standalone-stepper longitude-stepper-row" role="group" aria-label="经度步进">
           <button type="button" class="option surface" data-delta="-10" aria-label="减少 10 度">−10°</button>
           <button type="button" class="option surface" data-delta="-1" aria-label="减少 1 度">−1°</button>
-          <label class="stepper-field surface"><input type="number" min="-180" max="180" step="1" value="121" data-step-value aria-label="经度（东正西负，度）"><span aria-hidden="true">°</span></label>
+          <label class="stepper-field surface"><input type="number" inputmode="numeric" min="-180" max="180" step="1" value="121" data-step-value aria-label="经度（东正西负，度）"><span aria-hidden="true">°</span></label>
           <button type="button" class="option surface" data-delta="1" aria-label="增加 1 度">+1°</button>
           <button type="button" class="option surface" data-delta="10" aria-label="增加 10 度">+10°</button>
           <button type="button" class="option surface longitude-confirm" data-longitude-confirm aria-label="确认经度"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -99,7 +99,7 @@ const svgSpecimens = [
     ['局部窗口、记录图与空状态','<details><summary class="surface">局部放大与图片记录</summary><figure class="record-frame surface"><div class="record-image" role="img" aria-label="地面视图示意"></div><figcaption>第 1 组 · 局部截图</figcaption></figure><p class="tip surface">第 2 组待记录</p></details>']
   ]],
   ['开发与编辑',[
-    ['颜色取样与数值微调','<div class="row"><label>标记颜色 <input type="color" value="#ad9bd8"></label><label>位置 <input class="surface" type="number" value="12"></label></div>'],
+    ['颜色取样与数值微调','<div class="row"><label>标记颜色 <input type="color" value="#ad9bd8"></label><label>位置 <input class="surface" type="number" inputmode="numeric" value="12"></label></div>'],
     ['编辑工具与保存状态','<div class="row"><button class="option surface" aria-pressed="false">编辑位置</button><button class="action surface" data-save>保存位置</button><label>导入 <input type="file" accept=".json"></label></div><p class="tip surface" role="status" data-save-status>等待保存</p>'],
     ['对象列表、重置与禁用工具','<details><summary class="surface">对象列表</summary><button class="option surface">恢复默认</button><button class="option surface" disabled>删除选中</button></details>']
   ]]

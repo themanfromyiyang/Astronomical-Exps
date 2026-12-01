@@ -145,7 +145,7 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 /* Choose an observation category before its solar event subtype. */
 #observationModes{
   --mode-accent:#ffe0a3;
-  position:absolute;right:48px;top:27px;z-index:6;display:flex;align-items:center;
+  display:flex;align-items:center;
   padding:6px;background:#101b2aeb;color:#e4ebf5;
   border:solid #72829466;border-width:1px 1px 2px;border-radius:14px;
 }
@@ -296,3 +296,29 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #observer .observer-caption{justify-content:flex-end;color:#243951}
 #observer .observer-caption output{color:#243951}
 #solarPhotoLabel{margin-right:auto}
+
+#whatIfNote{position:absolute;width:306px;margin:0;padding:12px 18px 14px;border-radius:16px;background:var(--brand-22);color:var(--brand-ink);box-shadow:var(--brand-shadow);pointer-events:none;z-index:3;transform:translate(-50%,-100%)}
+#whatIfNote::after{content:"";position:absolute;width:12px;height:12px;bottom:-5px;left:clamp(9px,calc(50% - 6px + var(--tail-offset,0px)),calc(100% - 21px));border-radius:2px;background:inherit;transform:rotate(45deg)}
+#whatIfNote[data-side="right"]{transform:translateY(-50%)}
+#whatIfNote[data-side="right"]::after{left:-5px;top:clamp(9px,calc(50% - 6px + var(--tail-y,0px)),calc(100% - 21px));bottom:auto}
+#whatIfNote strong,#whatIfNote span,#whatIfNote small{display:block}
+#whatIfNote strong{font-size:20px;line-height:1.35}
+#whatIfNote strong::before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;vertical-align:3px;background:var(--brand);border-radius:50%}
+#whatIfNote span{font-size:16px;line-height:1.5}
+#whatIfNote small{margin-top:5px;font-size:15px;line-height:1.4}
+#moonHandle{position:absolute;border:2px dashed #ffe2a3;border-radius:50%;box-sizing:border-box;cursor:grab;touch-action:none;z-index:2}
+#moonHandle:active{cursor:grabbing}
+#moonHandle:focus-visible{outline:3px solid white;outline-offset:4px}
+#distanceSteps:not([hidden]){display:flex}
+#distanceSteps{position:absolute;left:48px;top:108px;z-index:4;align-items:stretch;gap:6px;font-variant-numeric:tabular-nums}
+#distanceSteps button{width:68px;height:46px;padding:0;border:2px solid var(--brand-60);border-radius:999px;background:var(--brand-surface);color:var(--brand-on);font-size:17px}
+#distanceSteps button:is(:hover,:focus-visible):not(:disabled){background:var(--brand-40);color:var(--brand-ink)}
+#distanceSteps button:disabled{opacity:.4}
+#distanceSteps .distance-track{position:relative;display:flex;width:234px;align-items:center;justify-content:space-between;padding:0 12px;overflow:hidden;border-radius:999px;color:var(--brand-ink);background:linear-gradient(to right,var(--brand-40) var(--fill),var(--brand-22) var(--fill));border:2px solid var(--brand-60);font-size:18px}
+#distanceRange{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#distanceSteps .distance-track:focus-within,#distanceSteps button:focus-visible{box-shadow:inset 0 0 0 2px var(--brand-40)}
+#eventControls{position:absolute;right:48px;top:27px;z-index:6;display:flex;align-items:center;gap:16px}
+#whatIfToggle{width:56px;height:56px;padding:0;border-radius:50%;font:bold italic 28px Georgia,serif;color:var(--brand-ink);background:var(--brand-22);border:2px solid var(--brand-60)}
+#whatIfToggle[aria-pressed=true],#whatIfToggle:hover{color:var(--brand-ink);background:var(--brand-40)}
+
+#stage[data-eclipse-category=lunar] #whatIfToggle{display:none}

@@ -15,7 +15,7 @@ export function mountMeridianSelection(scene){
    <button type="button" data-longitude-step="-10" aria-label="减少 10 度">−10°</button>
    <button type="button" data-longitude-step="-1" aria-label="减少 1 度">−1°</button>
    <label class="meridian-stepper-field">
-    <input data-longitude type="text" value="0" aria-label="经度，东正西负" aria-describedby="longitude-error" autocomplete="off" spellcheck="false">
+    <input data-numeric data-longitude type="text" inputmode="numeric" value="0" aria-label="经度，东正西负" aria-describedby="longitude-error" autocomplete="off" spellcheck="false">
     <span aria-hidden="true">°</span>
    </label>
    <button type="button" data-longitude-step="1" aria-label="增加 1 度">+1°</button>

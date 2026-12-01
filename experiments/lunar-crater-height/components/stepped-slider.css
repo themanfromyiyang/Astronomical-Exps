@@ -56,9 +56,13 @@ main{
 .lunar-slider-caption{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;font-weight:600}
 .lunar-slider-caption svg{flex:none;width:20px;height:20px}
 .lunar-stepped-bar output{color:inherit;font-weight:600;font-variant-numeric:tabular-nums}
-.lunar-stepped-bar input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.lunar-stepped-bar input::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
-.lunar-stepped-bar input::-moz-range-thumb{width:1px;height:40px;border:0}
+.lunar-stepped-bar input[type=range]{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.lunar-stepped-bar input[type=range]::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
+.lunar-stepped-bar input[type=range]::-moz-range-thumb{width:1px;height:40px;border:0}
+
+.lunar-stepped-bar:has(.lunar-typed-value:not([hidden])) :is(output,input[type=range],.lunar-stepped-fill){visibility:hidden}
+.lunar-stepped-bar .lunar-typed-value{position:absolute;inset:0 0 0 auto;box-sizing:border-box;width:36%;padding:0 15px;border:0;border-left:1px solid var(--lunar-brand-60);background:var(--lunar-brand-22);color:var(--lunar-control-ink);font:inherit;text-align:right;appearance:textfield}
+.lunar-stepped-bar .lunar-typed-value::-webkit-inner-spin-button{appearance:none;margin:0}
 @media(prefers-reduced-motion:reduce){.lunar-light-prompt:not([hidden]){animation:none}}
 
 #rimPanel .lunar-rim-controls{margin-top:0}
