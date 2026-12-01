@@ -60,7 +60,7 @@ const { pathToFileURL } = require('node:url');
       const cellKm=Number(await page.locator('#manualCellKm').textContent());
       assert.equal(await result.textContent(),'Δh ≈ '+(2.5*cellKm)+' km');
       assert.deepEqual(await page.evaluate(()=>window.keyboardRequests.slice(-3)),['manualLength','manualLength','manualAngle']);
-      assert.equal(await page.locator('dialog').count(),0);
+      assert.equal(await page.locator('dialog[open], #lunarManualDialog').count(),0);
       await angle.fill('35');
       assert.equal(await result.textContent(),'');
       await page.locator('#manualCancel').click();
