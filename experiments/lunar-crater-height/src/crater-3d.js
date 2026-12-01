@@ -465,6 +465,7 @@
     if(!view.lightConfirmed)return;
     rimCandidates=LunarRimMeasurement.candidates(terrain,view.radius,view.angle);
     if(!rimCandidates.length){
+      rimTip.hide();
       rimTip.show('调整辅助圆贴合有投影的坑缘');
       return;
     }
