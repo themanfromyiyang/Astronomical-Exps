@@ -140,6 +140,9 @@ async function main() {
             await page.waitForURL(url => url.pathname !== '/experiments/' + experiment + '/');
           }
           await page.evaluate(async () => { await document.fonts.ready; });
+          if (!preview && stepperHosts[experiment]) {
+            await page.locator(stepperHosts[experiment]).waitFor({ state: 'attached' });
+          }
           await collect(experiment, viewport, '入口');
           if (experiment === 'light-pollution') await inspectLights(experiment, viewport);
           if (experiment === 'foucault-pendulum') {

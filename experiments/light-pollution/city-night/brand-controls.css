@@ -97,7 +97,7 @@
   box-shadow: 0 .7cqw 2.4cqw #02060bb3;
 }
 .layout aside::before { background: var(--brand-22); }
-.layout aside :is(h2, label, output, legend) { color: var(--brand-ink); }
+.layout :is(aside, #global-dimming-panel) :is(h2, label, output, legend) { color: var(--brand-ink); }
 .layout aside .panel-head {
   border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
 }
