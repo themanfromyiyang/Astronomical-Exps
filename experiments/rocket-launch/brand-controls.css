@@ -13,7 +13,10 @@
 }
 #app #page-actions button:is(:hover, :focus-visible):enabled,
 #app #controls button:is(:hover, :focus-visible):enabled,
-#app .launch-altitude-pages button:is(:hover, :focus-visible):enabled,
+#app .launch-altitude-pages button:is(:hover, :focus-visible):enabled {
+  background: var(--brand-40);
+  border-color: var(--brand-60);
+}
 #app #page-actions button.primary,
 #app[data-step="9"] #page-actions .rocket-comparison-play {
   color: var(--brand-ink);
@@ -31,12 +34,6 @@
 }
 #app #rocket-part-tabs:not([hidden]) { background: var(--brand); border-radius: 999px; }
 #app #rocket-part-tabs button { background: transparent; color: var(--brand-ink); border-radius: 999px; }
-#app #rocket-part-tabs button:is(:hover, [aria-selected="true"]),
-#app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
-  color: var(--brand-ink);
-  background: var(--brand-highlight);
-  border-color: var(--brand-60);
-}
 #app[data-step="2"] #controls [data-segmented-control] {
   background: var(--brand);
   border-color: var(--brand-60);
@@ -44,6 +41,16 @@
 #app[data-step="2"] #controls [data-segmented-control] button {
   color: var(--brand-ink);
   background: transparent;
+}
+#app #rocket-part-tabs button:is(:hover, [aria-selected="true"]),
+#app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
+  color: var(--brand-on);
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+}
+#app #rocket-navigation .brand-stepper > li:is([aria-current="step"], [role="button"]:hover) {
+  color: var(--brand-on);
+  background: var(--brand-surface);
 }
 #app #velocity-preset-axis button {
   --tip-bg: var(--brand-60);
@@ -71,9 +78,9 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8a7 7 0 0 1 14 0c0 3.4-1.7 5.2-4 6.8-1.1.8-1.2 1.1-1.2 2.2h-4c0-2.8.7-4 2.9-5.6C14.4 10.2 15 9.3 15 8a3 3 0 0 0-6 0zM9.8 19h4v4h-4z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #app #velocity-preset-axis button:is(:hover, [aria-pressed="true"]) {
-  --tip-bg: var(--brand-22);
+  --tip-bg: var(--brand-40);
   color: var(--brand-ink);
-  background: var(--brand-highlight);
+  background: var(--brand-40);
 }
 
 #app .balloon-reading,
