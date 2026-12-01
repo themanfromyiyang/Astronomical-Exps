@@ -902,7 +902,7 @@ footer #prompt{
   --chapter-gap: calc(40 * var(--brand-unit));
   --chapter-child-gap: calc(24 * var(--brand-unit));
   --chapter-rail-inset: calc(8 * var(--brand-unit));
-  --chapter-rail-width: max(1.875px, calc(2 * var(--brand-unit)));
+  --chapter-rail-width: calc(5 * var(--brand-unit));
 }
 #chapters .brand-stepper > li + li[role="button"]::before,
 #chapters .brand-stepper > .rocket-substeps:not([hidden]):has(+ li[role="button"])::before {
@@ -911,7 +911,8 @@ footer #prompt{
   inset-inline-start: calc(28 * var(--brand-unit) - var(--chapter-rail-width) / 2);
   inline-size: var(--chapter-rail-width);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-40) 50%, transparent);
+  background: radial-gradient(circle closest-side, var(--brand-40) 94%, transparent 100%)
+    center top / 100% calc(8 * var(--brand-unit)) repeat-y;
   mask: none;
   transform: none;
   pointer-events: none;
@@ -950,27 +951,17 @@ footer #prompt{
   isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   box-sizing: border-box;
   /* Reserve seven ideographs plus space for the marker and padding. */
   min-inline-size: calc(7ic + 52px);
   min-height: 55px;
-  padding: 0 22px 0 10px;
+  padding: 0 22px 0 29.17px;
   border: 0;
   border-radius: 0;
   background: none;
   color: var(--brand-40);
   font: 400 var(--type-body) / 1.2 var(--font-ui);
   white-space: nowrap;
-}
-#app #steps button::before {
-  content: "";
-  box-sizing: content-box;
-  flex: none;
-  width: 6.67px;
-  height: 6.67px;
-  border: 1.25px solid var(--brand-40);
-  border-radius: 50%;
 }
 #app #steps button:is([aria-current="step"], :hover, :focus-visible) {
   color: var(--brand-13);
@@ -987,10 +978,6 @@ footer #prompt{
   border-radius: 999px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--brand-40) 32%, transparent), transparent);
   pointer-events: none;
-}
-#app #steps button:is([aria-current="step"], :hover, :focus-visible)::before {
-  background: var(--brand-60);
-  border-color: var(--brand-60);
 }
 .separation-progress-status {
   position: absolute;
