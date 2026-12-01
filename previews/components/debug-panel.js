@@ -61,7 +61,7 @@
           if (typeof initial==='string') {
             const input=document.createElement('input');input.type='color';input.id=labelNode.htmlFor;row.append(input);inputs.push(input);
           } else {
-            const range=document.createElement('input'),number=document.createElement('input');range.type='range';number.type='number';
+            const range=document.createElement('input'),number=document.createElement('input');range.type='range';number.type='number';number.inputMode=Number.isInteger(step) ? 'numeric' : 'decimal';
             range.id=labelNode.htmlFor;number.setAttribute('aria-label',label+'数值'+(unit?' '+unit:''));
             for(const input of [range,number]){input.min=min;input.max=max;input.step=step;inputs.push(input);}
             const value=document.createElement('span');value.className='hint-debug-value';value.append(number,document.createTextNode(unit||''));row.append(range,value);

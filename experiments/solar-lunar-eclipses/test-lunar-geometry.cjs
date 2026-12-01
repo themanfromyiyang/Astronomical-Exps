@@ -9,5 +9,12 @@ global.window=global;require('./js/eclipse-model.js');const M=EclipseModel;
    const radius=(penumbra?g.cone.penumbraRadiusAt(t):g.cone.umbraRadiusAt(t))+delta,p=M.add(M.mul(g.axis,t),M.mul(u,radius)),vis=g.visibility(p);if(penumbra)assert.ok(delta>0?vis>1-1e-8:vis<1-1e-6);else assert.ok(delta<0?vis<1e-8:vis>1e-6);points++;
   }
  }
+ // Hold the sightline and local horizon fixed to isolate phase-driven camera roll.
+ const {lunarScene,lunarLocalView}=await import('./js/lunar-scene.mjs');
+ const scene=lunarScene(M,{phi:0,vector,E:{x:0,y:0,depth:0},er:1});
+ const observer={x:0,y:1,z:0};
+ const directionAt=phi=>lunarLocalView(M,{scene:{...scene,phi},observer,width:400,height:400}).vector(observer);
+ const stages=lunarContacts(scene);
+ for(const {phi} of stages)assert.deepEqual(directionAt(phi),directionAt(stages[0].phi),'phase does not roll lunar terrain');
  assert.equal(M.ORBIT,20);assert.equal(M.RM,.2646);assert.equal(M.SUN_DIST,200);assert.equal(M.SUN_R,2.5);console.log('PASS',roots,'independent contact roots,',points,'finite-Sun tangent visibility samples; original model constants retained.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

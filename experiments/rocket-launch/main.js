@@ -93,6 +93,7 @@ const deploymentDuration=2.4;
 const rocket3D=new Rocket3D(document.querySelector('.stage'),{invalidate:()=>{dirty=true;},onPadReady:syncSeparation,onPick(n,event){if(rocket3D.onAssemblyInspect){rocket3D.onAssemblyInspect(n,event);return;}const i=STRUCTURE_NODES.indexOf(n);if(i>=0)selectStructure(i);},onStagingPart(part){if(false&&step===9&&dvLesson.activeIndex===2&&part.plan===2&&part.stage===dvLesson.waitingStage){dvLesson.act();stagingUI?.sync();}},onStatus(ready){if(isVerticalFlight())return;if(ready&&(step===2||step>=6&&step<=8))render();else if(!ready&&(step===2||step>=6&&step<=8)){playing=false;separation.paused=true;dirty=true;syncSeparation();}}});
 addEventListener('pagehide',e=>{if(!e.persisted){disposeAssembly();rocket3D.destroy();forceArrows.destroy();}});
 const separationLabels=['助推器分离','一级与二级分离','整流罩分离','载荷释放'];
+const separationHints=['助推器可以分离了','一、二级可以分离了','整流罩可以分离了','载荷可以释放了'];
 const separationProgressLabels=['点火与升空',...separationLabels,'卫星绕地'];
 const structureParts=STRUCTURE_PARTS;
 function selectStructure(i){selected=i;xray=step===6&&(i>=PARTS.length||STRUCTURE_NODES[i]==='Payload');if(step===6)rocket3D.setXray(xray);const node=STRUCTURE_NODES[i],label=structureParts[i].name; if(step===6)rocket3D.info.setContent(label,structureParts[i].role);else say('');rocket3D.select(node,label);dirty=true;}
@@ -102,7 +103,15 @@ rocket3D.onDismissInspection=dismissInspection;
 document.addEventListener('click',event=>{if(![6,7].includes(step)||!rocket3D.selected||$('#feedback').contains(event.target))return;if(step===7&&event.target===rocket3D.renderer?.domElement&&performance.now()<(rocket3D.assemblyClickBlockUntil||0))return;if(event.target.closest?.('[data-blueprint]'))return;if(event.target===rocket3D.renderer?.domElement&&(rocket3D.blueprint?.pick(event)||rocket3D.pick(event)))return;dismissInspection();},{signal:rocket3D.abort.signal});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&rocket3D.selected)dismissInspection();},{signal:rocket3D.abort.signal});
 
+let reminderTimer=0, reminderTip=null;
+function clearSeparationReminder(){
+ clearTimeout(reminderTimer);
+ reminderTip?.destroy();
+ reminderTip=null;
+ rocket3D.clearSeparationHighlight();
+}
 function syncSeparation(){
+ clearSeparationReminder();
  const start=$('#separation-start');
  if(!start)return;
  const started=separation.phase!=='ready',complete=separation.phase==='complete';
@@ -110,9 +119,19 @@ function syncSeparation(){
  start.disabled=!rocket3D.ready||!rocket3D.separationPad;
  const pause=$('#separation-pause');
  const held=separation.paused||separation.phase==='waiting';
+ const waitingForWings=complete&&separation.paused&&payloadTime===0;
  pause.hidden=!started;
  pause.toggleAttribute('data-paused',held);
- pause.setAttribute('aria-label',held?'继续播放':'暂停');
+ pause.setAttribute('aria-label',waitingForWings?'展开太阳翼':separation.phase==='waiting'?separationLabels[separation.index]:held?'继续播放':'暂停');
+ if(separation.phase==='waiting'||waitingForWings){
+  reminderTimer=setTimeout(()=>{
+   if(step!==8||!pause.isConnected)return;
+   reminderTip=new ExperimentUI.OperationTip(pause.parentElement,{className:'separation-action-tip'});
+   reminderTip.show(waitingForWings?'太阳翼可以展开了':separationHints[separation.index]);
+   if(waitingForWings)rocket3D.showSeparationHighlight('Solar_L_1','Solar_R_1');
+   else rocket3D.showSeparationHighlight(['Boosters','Stage1','Fairing','Payload'][separation.index]);
+  },5000);
+ }
  $('#separation-replay').hidden=!started;
  const progress=$('#separation-progress');
  $('#app').toggleAttribute('data-separation-started',started);
@@ -166,6 +185,8 @@ function field(label,value,change,parent){
  parent.append(group);
 }
 function renderNavigation(){
+ $('#prompt').classList.remove('assembly-success');
+ clearSeparationReminder();
  orbitHorizon?.hide();
  const steps=$('#steps'),chapters=$('#chapters'),pageStep=step===7?6:step,chapter=chapterSteps.findIndex(items=>items.includes(pageStep));
  $('#separation-progress')?.remove();
@@ -271,13 +292,22 @@ else if(step===4){
 if(step===6){rocket3D.setXray(xray);if(selected!==null)selectStructure(selected);}
 if(step===7){
  $('#prompt').hidden=false;assemblyProgress();
- if(rocket3D.ready)disposeAssembly=createAssembly3D({adapter:rocket3D,assembled,
+ if(rocket3D.ready){
+  const completion=$('.rocket-assembly-result');
+  completion.onclose=()=>{if(completion.returnValue==='inspect')go(6);};
+  const disposeParts=createAssembly3D({adapter:rocket3D,assembled,
   onInspect(n){selectStructure(STRUCTURE_NODES.indexOf(n));},
   onChange(){
    selected=null;dirty=true;assemblyProgress();say('');
+   if(assembled.size===STRUCTURE_NODES.length){
+    completion.returnValue='';
+    completion.showModal();
+   }
   },
   onFeedback:say
  });
+  disposeAssembly=()=>{completion.onclose=null;if(completion.open)completion.close();disposeParts();};
+ }
 }
 
 if(step===8){separation.reset();
@@ -441,7 +471,8 @@ function render(){dirty=true;renderContent();if(step===0||step===1){for(const gr
 function go(n){if(!visibleSteps.includes(n))return;if(n===4){openVelocityMode('horizontal');return;}if(n===6){if(step!==6&&step!==7)assembled.clear();xray=false;selected=null;}step=n;render();}
 function assemblyProgress(){
  const total=STRUCTURE_NODES.length;
- $('#prompt').textContent=(assembled.size===total?'组装完成 · ':'已装配 ')+assembled.size+' / '+total;
+ $('#prompt').classList.toggle('assembly-success',assembled.size===total);
+ $('#prompt').textContent=(assembled.size===total?'组装成功 · ':'已装配 ')+assembled.size+' / '+total;
 }
 function animateDisassembly(){
  $('#controls').inert=true;$('#parts').inert=true;
@@ -605,7 +636,7 @@ if(step===8){
   const orbitalTime=rocket3D.reducedMotion.matches?0:payloadTime;
   orbitHorizon?.draw(enteringOrbit?smooth(Math.min(1,separation.local)):1,orbitalTime);
   if(separation.phase==='complete'){
-   rocket3D.drawPayloadOrbit(Math.min(1,payloadTime/deploymentDuration),orbitalTime);
+   rocket3D.drawPayloadOrbit(Math.min(1,payloadTime/deploymentDuration),orbitalTime,lastDt);
   }
  }
 }

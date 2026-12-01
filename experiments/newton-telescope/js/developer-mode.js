@@ -67,7 +67,7 @@
     const row=document.createElement('label');row.className='developer-number';
     const caption=document.createElement('span');caption.textContent=label;
     const pair=document.createElement('div'),range=document.createElement('input'),number=document.createElement('input');
-    range.type='range';number.type='number';range.id='dev-'+id;number.id='dev-'+id+'-number';
+    range.type='range';number.type='number';number.inputMode=Number.isInteger(step) ? 'numeric' : 'decimal';range.id='dev-'+id;number.id='dev-'+id+'-number';
     for(const input of [range,number]) {input.min=min;input.max=max;input.step=step;input.setAttribute('aria-label',label+(input===number?'数值':''));input.addEventListener('input',()=>{if(input.value.trim()==='')return;const value=Number(input.value);if(!Number.isFinite(value))return;const start=Number(input.min),end=Number(input.max),stride=Number(input.step);onChange(Number(Math.max(start,Math.min(end,start+Math.round((value-start)/stride)*stride)).toFixed(5)));});input.addEventListener('change',()=>{const active=document.activeElement;input.blur();syncValues();if(active===input)input.focus();});}
     pair.append(range,number);row.append(caption,pair);q(container).append(row);numericFields.set(id,{range,number});
   }

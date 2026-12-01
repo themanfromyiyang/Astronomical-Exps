@@ -274,7 +274,7 @@
   const rimTip=new ExperimentUI.OperationTip(document.querySelector('.view.top'),{top:'158px',className:'lunar-light-tip'});
   const readyTip=new ExperimentUI.OperationTip(document.querySelector('.view.side'),{className:'lunar-ready-tip'});
   function bindSteppedSlider(panelId,inputId,outputId,unit=''){
-    const input=$(inputId),output=$(outputId),bar=input.closest('label');
+    const input=$(inputId),output=$(outputId),bar=input.closest('.lunar-stepped-bar');
     const filledLayer=document.createElement('span');
     const filledOutput=output.cloneNode(false);
     filledLayer.className='lunar-stepped-fill';
@@ -285,6 +285,70 @@
     bar.append(filledLayer);
     const low=Number(input.min),high=Number(input.max);
     const buttons=[...$(panelId).querySelectorAll('[data-nudge]')];
+    const numeric=$(inputId+'Number');
+    const applyValue=value=>{
+      if(value!==input.value){
+        input.value=value;
+        input.dispatchEvent(new Event('input'));
+      }
+    };
+    const closeEditor=commit=>{
+      if(numeric.hidden)return;
+      numeric.hidden=true;
+      if(commit&&numeric.value&&numeric.validity.valid)applyValue(numeric.value);
+    };
+    const openEditor=()=>{
+      if(!numeric.hidden)return;
+      numeric.value=input.value;
+      numeric.hidden=false;
+      numeric.focus({preventScroll:true});
+      numeric.select();
+      numeric.dispatchEvent(new Event('lunar-numeric-edit',{bubbles:true}));
+    };
+    let pointerValue,firstClickValue,touchStart,firstTap;
+    input.addEventListener('pointerdown',event=>{
+      pointerValue=input.value;
+      if(event.pointerType==='touch'){
+        touchStart={x:event.clientX,y:event.clientY,value:pointerValue};
+      }
+    });
+    input.addEventListener('pointercancel',()=>{touchStart=firstTap=null;});
+    input.addEventListener('pointerup',event=>{
+      if(event.pointerType!=='touch'||!touchStart)return;
+      const start=touchStart;
+      touchStart=null;
+      if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>10){
+        firstTap=null;
+        return;
+      }
+      if(firstTap&&event.timeStamp-firstTap.time<350&&Math.hypot(start.x-firstTap.x,start.y-firstTap.y)<24){
+        applyValue(firstTap.value);
+        firstTap=null;
+        openEditor();
+      }else{
+        firstTap={...start,time:event.timeStamp};
+      }
+    });
+    input.addEventListener('click',event=>{
+      if(event.detail===1)firstClickValue=pointerValue;
+    });
+    input.addEventListener('dblclick',event=>{
+      if(event.sourceCapabilities?.firesTouchEvents)return;
+      if(firstClickValue!==undefined)applyValue(firstClickValue);
+      openEditor();
+    });
+    input.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!=='F2')return;
+      event.preventDefault();
+      openEditor();
+    });
+    numeric.addEventListener('blur',()=>closeEditor(true));
+    numeric.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!=='Escape')return;
+      event.preventDefault();
+      closeEditor(event.key==='Enter');
+      input.focus({preventScroll:true});
+    });
     for(const button of buttons){
       button.addEventListener('click',()=>{
         input.value=Number(input.value)+Number(button.dataset.nudge);
@@ -364,7 +428,6 @@
     }
     $('start').hidden=!view.lightConfirmed||view.outlined;
     $('previousStep').hidden=!view.lightConfirmed;
-    $('manualHistory').hidden=id!=='measure'&&id!=='height';
     $('manualCalculation').hidden=id!=='height'||view.points.length!==2;
     const heightAction=$('height'),complete=view.height!==null;
     heightAction.hidden=!view.outlined;
@@ -500,11 +563,7 @@
   const boundaryLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');
   boundaryLayer.id='lunarBoundaryPicker';
   boundaryLayer.style.cssText='position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;touch-action:none;clip-path:circle(320px at 50% 50%)';
-  const shadowScaleLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  shadowScaleLayer.id='lunarShadowScale';
-  shadowScaleLayer.classList.add('experiment-scale-mark');
-  shadowScaleLayer.style.cssText='position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none';
-  topCanvas.after(boundaryLayer,shadowScaleLayer);
+  topCanvas.after(boundaryLayer);
   let boundaryFrame=0;
   function requestBoundaryRender(){
     if(!boundaryFrame)boundaryFrame=requestAnimationFrame(()=>{boundaryFrame=0;drawBoundaries();updateMeasurementInk();});
@@ -532,24 +591,45 @@
     return `<text data-measure-label="${kind}" x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" fill="${color}" stroke="#102330" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font-size:var(--type-data-label);font-variant-numeric:tabular-nums" font-weight="500" opacity="${height?measurementAnimation.vertical:1}">${text}=${formatModelDistance(value)}</text>`;
   }
 
-  const scaleKm=20;
-  const calculatorScale=$('manualScaleBar');
-  const calculatorScalePath=calculatorScale.querySelector('path');
+  const raySpacing=32;
+  const grid=$('lunarManualGrid');
+  const overviewZoom=.66;
+  let cellKm=1;
+  let fractionalGrid=false;
+
+  function frameTopView(){
+    const pixelsPerUnit=topCanvas.clientWidth*overviewZoom/(topCamera.right-topCamera.left);
+    cellKm=Math.max(1,Math.round(raySpacing*kilometresPerModelUnit/pixelsPerUnit));
+    const [a,b]=view.points;
+    const length=Math.abs(b-a);
+    const count=length*kilometresPerModelUnit/cellKm;
+    fractionalGrid=!$('manualEntry').hidden && view.points.length===2 && Math.abs(count-Math.round(count))>1e-6;
+    const zoom=fractionalGrid?Math.min(3,400/(length*pixelsPerUnit)):1;
+    const x=fractionalGrid?(a+b)/2:0, z=fractionalGrid?view.cut:0;
+    topCamera.zoom=overviewZoom*zoom;
+    topCamera.position.set(x,260,z);
+    topCamera.lookAt(x,0,z);
+    topCamera.updateProjectionMatrix();
+    topCamera.updateMatrixWorld();
+    topCanvas.dataset.measureZoom=topCamera.zoom.toFixed(2);
+    $('manualGridHint').hidden=!fractionalGrid;
+  }
+
+  function fractionalDivisions(a,b,y,cell){
+    const step=Math.sign(b-a)*cell;
+    const start=a+Math.floor(Math.abs((b-a)/cell))*step;
+    let lines='';
+    for(let i=1;i<10;i++){
+      const x=start+step*i/10;
+      lines+=`<line x1="${x}" x2="${x}" y1="${y-cell/2}" y2="${y+cell/2}"/>`;
+    }
+    return `<g data-fractional-grid stroke="#d69b00" stroke-width="1.5" stroke-dasharray="5 4">${lines}</g>`;
+  }
   function drawBoundaries(){
     const w=topCanvas.clientWidth,h=topCanvas.clientHeight;
-    shadowScaleLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    // Match the nominal rim diameter to Tycho for the plan-view reference scale.
-    const scaleUnits=scaleKm/kilometresPerModelUnit;
-    const scaleStart=new THREE.Vector3(0,0,0).project(topCamera);
-    const scaleEnd=new THREE.Vector3(scaleUnits,0,0).project(topCamera);
-    const scaleCenter=w/2,scaleHalfWidth=Math.abs(scaleEnd.x-scaleStart.x)*w/4,scaleY=h/2+270;
-    const scaleLeft=scaleCenter-scaleHalfWidth,scaleRight=scaleCenter+scaleHalfWidth;
-    const scaleWidth=scaleRight-scaleLeft;
-    calculatorScale.setAttribute('width',String(scaleWidth+4));
-    calculatorScalePath.setAttribute('d',`M 2 4 v 8 h ${scaleWidth} v -8`);
-    shadowScaleLayer.innerHTML=`<path data-model-scale d="M ${scaleLeft} ${scaleY-6} v 6 H ${scaleRight} v -6" fill="none" stroke-width="2.5"/>
-      <text x="${scaleCenter}" y="${scaleY-16}" text-anchor="middle" style="font-size:var(--type-body)">${scaleKm} km</text>`;
-
+    const cell=w*topCamera.zoom/(topCamera.right-topCamera.left)*cellKm/kilometresPerModelUnit;
+    $('manualCellKm').textContent=String(cellKm);
+    grid.hidden=$('manualEntry').hidden || view.points.length!==2;
     boundaryLayer.hidden=!view.lightConfirmed;
     if(!view.lightConfirmed){boundaryLayer.innerHTML='';return;}
     boundaryLayer.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -559,12 +639,15 @@
       const p=new THREE.Vector3(x,0,z).project(topCamera);
       return {x:(p.x+1)*w/2,y:(1-p.y)*h/2};
     };
-    const center=project(0,0),radius=Math.abs(project(view.radius,0).x-center.x);
-    const circle=`cx="${center.x}" cy="${center.y}" r="${radius}"`;
-    let rim=`<circle data-rim-circle ${circle} fill="none" stroke="#182c39" stroke-width="5" opacity=".55"/><circle ${circle} fill="none" stroke="#f3d79b" stroke-width="2.5" stroke-dasharray="8 6"/>`;
-    if(view.outlined) for(const pair of rimCandidates){
-      const p=project(pair.a.x,pair.a.z),selected=view.points.length===2&&view.points[0]===pair.a.x&&view.cut===pair.a.z;
-      rim+=`<g class="rim-candidate" data-rim-candidate="${pair.id}" data-side="${pair.side}" data-selected="${selected}" role="button" tabindex="0" aria-label="选择右侧山峰 A" transform="translate(${p.x},${p.y})" style="pointer-events:all;cursor:pointer"><circle r="${selected?7:12}" fill="#142b38" stroke="#f3d79b" stroke-width="1.5"/><circle class="rim-dot" r="5" fill="#f3d79b"/></g>`;
+    let rim='';
+    if(grid.hidden){
+      const center=project(0,0),radius=Math.abs(project(view.radius,0).x-center.x);
+      const circle=`cx="${center.x}" cy="${center.y}" r="${radius}"`;
+      rim=`<circle data-rim-circle ${circle} fill="none" stroke="#182c39" stroke-width="5" opacity=".55"/><circle ${circle} fill="none" stroke="#f3d79b" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+      if(view.outlined) for(const pair of rimCandidates){
+        const p=project(pair.a.x,pair.a.z),selected=view.points.length===2&&view.points[0]===pair.a.x&&view.cut===pair.a.z;
+        rim+=`<g class="rim-candidate" data-rim-candidate="${pair.id}" data-side="${pair.side}" data-selected="${selected}" role="button" tabindex="0" aria-label="选择右侧山峰 A" transform="translate(${p.x},${p.y})" style="pointer-events:all;cursor:pointer"><circle r="${selected?7:12}" fill="#142b38" stroke="#f3d79b" stroke-width="1.5"/><circle class="rim-dot" r="5" fill="#f3d79b"/></g>`;
+      }
     }
     const cutGuide=`<line data-cut-guide x1="0" x2="${w}" y1="${cutY}" y2="${cutY}" stroke="#d6e9ef" stroke-width="3.5" stroke-dasharray="9 7" opacity=".85"/>`;
     let shadowLine='';
@@ -572,7 +655,14 @@
       const [a,b]=view.points.map(x=>project(x,view.cut));
       shadowLine=animatedLeg(a.x,cutY,b.x,cutY,'horizontal','#f2d59a');
     }
-    boundaryLayer.innerHTML=rim+(view.points.length===2?cutGuide:'')+shadowLine+(view.measuring?view.points.map((x,i)=>{
+    let subdivisions='';
+    if(!grid.hidden){
+      const origin=project(view.points[0],view.cut);
+      grid.style.backgroundSize=`${cell}px ${cell}px`;
+      grid.style.backgroundPosition=`${origin.x}px ${origin.y}px`;
+      if(fractionalGrid)subdivisions=fractionalDivisions(origin.x,project(view.points[1],view.cut).x,cutY,cell);
+    }
+    boundaryLayer.innerHTML=subdivisions+rim+(view.points.length===2?cutGuide:'')+shadowLine+(view.measuring?view.points.map((x,i)=>{
       const p=new THREE.Vector3(x,heightAt(x,view.cut),view.cut).project(topCamera);
       const cx=(p.x+1)*w/2,cy=(1-p.y)*h/2;
       return `<g class="lunar-picked-point" data-point="${i}" data-model-x="${x}" data-model-y="${heightAt(x,view.cut)}" data-model-z="${view.cut}">${measurementPoint(cx,cy,i)}</g>`;    }).join(''):'');
@@ -603,7 +693,7 @@
     const offsets=[0,w*nx,h*ny,w*nx+h*ny].map(offset=>offset-centerOffset);
     let rays='',gradients='';
     // 以屏幕法向等距排列，逐条裁到视口边界，覆盖不同太阳角度下的整个视图。
-    for(let offset=Math.ceil(Math.min(...offsets)/32)*32,index=0;offset<Math.max(...offsets);offset+=32,index++){
+    for(let offset=Math.ceil(Math.min(...offsets)/raySpacing)*raySpacing,index=0;offset<Math.max(...offsets);offset+=raySpacing,index++){
       const px=w/2+nx*offset,py=h/2+ny*offset;
       let entry=-Infinity,exit=Infinity;
       for(const [position,direction,limit] of [[px,dx,w],[py,dy,h]]){
@@ -707,12 +797,7 @@
     fit(topRenderer,topCanvas,topCamera,160);
     fit(sideRenderer,sideCanvas,sideCamera,165);
     const focused=view.points.length===2&&measurementAnimation.phase!=='idle';
-    // 拉远左侧取景，为圆形观察窗中的坑缘及左侧投影留白；测量聚焦只作用于右侧剖面。
-    topCamera.zoom=.66;
-    topCamera.position.set(0,260,0);
-    topCamera.lookAt(0,0,0);
-    topCamera.updateProjectionMatrix();topCamera.updateMatrixWorld();
-    topCanvas.dataset.measureZoom=topCamera.zoom.toFixed(2);
+    frameTopView();
     let centerX=0,centerY=-7;
     sideCamera.zoom=1;
     if(focused){
@@ -740,44 +825,7 @@
     updateMeasurementInk();
 
   }
-  // Capture only on confirmation, while the WebGL drawing buffer is still available.
-  window.LunarManualSection = {
-    scaleKm,
-    capture() {
-      if (view.points.length !== 2) return null;
-      const w=sideCanvas.clientWidth,h=sideCanvas.clientHeight;
-      if (!w || !h) return null;
-      const [a,b]=view.points.map(x=>{
-        const vec=new THREE.Vector3(x,heightAt(x,view.cut),view.cut).project(sideCamera);
-        return {x:(vec.x+1)*w/2,y:(1-vec.y)*h/2};
-      });
-      const left=Math.max(0,Math.min(a.x,b.x)-44),right=Math.min(w,Math.max(a.x,b.x)+44);
-      const top=Math.max(0,Math.min(a.y,b.y)-48),bottom=Math.min(h,Math.max(a.y,b.y)+38);
-      const width=right-left,height=bottom-top;
-      if (width<=0 || height<=0) return null;
-      const image=document.createElement('canvas');
-      const scale=Math.min(512/width,400/height,1.5);
-      image.width=Math.ceil(width*scale);image.height=Math.ceil(height*scale);
-      const ctx=image.getContext('2d');
-      ctx.scale(scale,scale);
-      ctx.fillStyle='#102334';ctx.fillRect(0,0,width,height);
-      sideRenderer.render(sideScene,sideCamera);
-      const sx=sideCanvas.width/w,sy=sideCanvas.height/h;
-      ctx.drawImage(sideCanvas,left*sx,top*sy,width*sx,height*sy,0,0,width,height);
-      ctx.translate(-left,-top);
-      ctx.strokeStyle='#f2d59a';ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x,b.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-      ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font='600 18px sans-serif';ctx.textAlign='center';
-      for (const [point,label] of [[a,'A'],[b,'B']]) {
-        ctx.fillStyle='#f2d59a';ctx.beginPath();ctx.arc(point.x,point.y,5,0,2*Math.PI);ctx.fill();
-        ctx.strokeStyle='#102334';ctx.lineWidth=4;ctx.strokeText(label,point.x,point.y-12);
-        ctx.fillText(label,point.x,point.y-12);
-      }
-      return {angle:view.angle, image:image.toDataURL('image/webp',0.85)};
-    }
-  };
+  document.addEventListener('lunar-manual-visibility',requestRender);
   new ResizeObserver(requestRender).observe(topCanvas.parentElement);
   new ResizeObserver(requestRender).observe(sideCanvas.parentElement);
   function fitStage(){

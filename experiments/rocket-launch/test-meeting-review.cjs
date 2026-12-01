@@ -127,7 +127,7 @@ const path = require('node:path');
     await page.waitForTimeout(3100);
     assert.equal(await page.evaluate(() => RocketChapter3.step),7);
     assert.equal(await page.evaluate(() => RocketChapter3.assembled.length),5);
-    assert.match(await page.locator('#prompt').textContent(),/组装完成/);
+    assert.match(await page.locator('#prompt').textContent(),/组装成功/);
 
     assert.deepEqual(errors,[]);
     assert.deepEqual(remote,[]);

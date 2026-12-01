@@ -60,8 +60,8 @@ export function applyRocketPaint(material,padLighting) {
    float paper=(rocketNoise(gp)-.5)*detail;
    float wash=smoothstep(.02,.92,NoL);
    vec3 shade=mix(vec3(.29,.35,.46),vec3(1.04,1.00,.90),wash);
-   vec3 painted=diffuseColor.rgb*shade*(.79+.36*brush+.38*paper);
-   float roughness=.48+.20*pigment;
+   vec3 painted=diffuseColor.rgb*shade*(.86+.24*brush+.23*paper);
+   float roughness=.56+.18*pigment;
    vec3 H=normalize(paperSun+vec3(0.,0.,1.));
    float NoH=max(dot(paperN,H),0.);
    float a2=pow(roughness,4.);
@@ -79,6 +79,7 @@ export function applyRocketPaint(material,padLighting) {
   if(padLighting){
    shader.fragmentShader=`
     varying vec3 vPadWorld;
+    uniform float flightLightMix;
     uniform float padLightMix;
     uniform vec3 padLightA;
     uniform vec3 padLightB;
@@ -91,7 +92,10 @@ export function applyRocketPaint(material,padLighting) {
      vec3 lightView=mat3(viewMatrix)*(-direction);
      return cone*max(dot(normalView,lightView),0.)*min(1.45,5000./(distanceToLamp*distanceToLamp));
     }
-   `+shader.fragmentShader.replace('outgoingLight=painted+totalEmissiveRadiance;',`
+   `+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=mix(roughnessFactor,.42,flightLightMix);
+   `).replace('outgoingLight=painted+totalEmissiveRadiance;',`
     if(padLightMix>0.) {
      float key=padBeam(padLightA,paperN);
      float fill=padBeam(padLightB,paperN);
@@ -102,11 +106,25 @@ export function applyRocketPaint(material,padLighting) {
      vec3 shoulder=max(lit-vec3(.42),vec3(0.));
      painted=mix(painted,min(lit,vec3(.42))+shoulder/(1.+1.5*shoulder),padLightMix);
     }
+    #if NUM_DIR_LIGHTS > 0
+    if(flightLightMix>0.) {
+     vec3 keyDir=directionalLights[0].direction;
+     float facing=dot(paperN,keyDir);
+     float litSide=smoothstep(-.16,.67,facing);
+     vec3 halfDir=normalize(keyDir+normalize(vViewPosition));
+     float sheen=pow(max(dot(paperN,halfDir),0.),14.)*smoothstep(0.,.45,facing);
+     // Model the roll into shadow first so the white paint has room for a broad highlight.
+     vec3 shaded=painted*mix(vec3(.39,.44,.52),vec3(.95),litSide);
+     vec3 reflection=vec3(1.,.94,.80)*sheen*(.47+.10*brush)
+                    +min(reflectedLight.directSpecular,vec3(.12));
+     painted=shaded+reflection*(1.-.65*clamp(shaded,0.,1.));
+    }
+    #endif
     outgoingLight=painted+totalEmissiveRadiance;
    `);
   }
  };
- material.customProgramCacheKey=()=>previousKey+(padLighting?'-rocket-pad-lit-v1':'-rocket-globe-pigment-v2');
+ material.customProgramCacheKey=()=>previousKey+(padLighting?'-rocket-painted-glint-v4':'-rocket-globe-pigment-v2');
  material.needsUpdate=true;
  return material;
 }

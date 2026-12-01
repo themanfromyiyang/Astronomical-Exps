@@ -9,7 +9,7 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
     { key: 'size', title: '陨石大小', choices: [['small', '小 20 m'], ['medium', '中 50 m'], ['large', '大 300 m']] },
     { key: 'speed', title: '进入速度', choices: [['low', '10 km/s'], ['medium', '20 km/s'], ['high', '40 km/s']] },
     { key: 'angle', title: '陨石入射角', choices: [['90', '90°'], ['45', '45°'], ['20', '20°']] },
-    { key: 'ground', title: '地面类型', choices: [['loose', '疏松地面'], ['compact', '紧致地面']] },
+    { key: 'ground', title: '地面类型', choices: [['loose', '疏松泥土地面'], ['compact', '坚硬岩石地面']] },
     { key: 'scene', title: '撞击目标类型', choices: [['earth', '地球'], ['moon', '月球']] }
   ];
   const fixed = { size: 'medium', speed: 'medium', angle: '90', ground: 'loose', scene: 'moon' };
@@ -398,7 +398,7 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
           if (++completed !== 2) return;
           if (results) {
             $('#observation').textContent = '正在整理坑体和立体剖面…';
-            const mode = factor.key === 'scene' ? 'world' : 'factor';
+            const mode = factor.key === 'scene' ? 'world' : factor.key;
             try {
               const result = await results.capture(combos, mode, () => id === runId);
               if (id !== runId) return;

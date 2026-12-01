@@ -1,5 +1,5 @@
 // Fit one fixed camera to every candidate over the whole event, never to the selected site.
-export function fitObserverCamera(points,moons,moonRadius,north) {
+export function fitObserverCamera(points,moons,moonRadius,north,preferredFront) {
  const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
  const unit=p=>{const n=Math.hypot(p.x,p.y,p.z);return {x:p.x/n,y:p.y/n,z:p.z/n};};
  const score=p=>{
@@ -16,6 +16,10 @@ export function fitObserverCamera(points,moons,moonRadius,north) {
   }
   return margin;
  };
+ if(preferredFront){
+  const margin=score(preferredFront);
+  if(margin>=.1)return {front:preferredFront,margin};
+ }
  let front=unit(points.reduce((a,p)=>({x:a.x+p.x,y:a.y+p.y,z:a.z+p.z}),{x:0,y:0,z:0})),margin=score(front);
  for(let i=0;i<1536;i++){
   const z=1-2*(i+.5)/1536,r=Math.sqrt(1-z*z),a=i*Math.PI*(3-Math.sqrt(5)),p={x:r*Math.cos(a),y:r*Math.sin(a),z},s=score(p);

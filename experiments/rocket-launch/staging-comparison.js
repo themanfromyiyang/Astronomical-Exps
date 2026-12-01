@@ -44,6 +44,29 @@ function drawPreview(c,panel,height,launched,color){
  c.restore();
 }
 
+function drawSpeedReadout(c,panel,speed,accent){
+ const {x,y,width}=panel;
+ const baseline=y+31;
+ c.save();
+ c.beginPath();
+ c.roundRect(x,y,width,44,[12,12,0,0]);
+ c.fillStyle='#142533';
+ c.fill();
+ c.textBaseline='alphabetic';
+ c.textAlign='left';
+ c.font='500 20px "Alibaba PuHuiTi 3",sans-serif';
+ c.fillStyle='#d6e1e9';
+ c.fillText('理想速度',x+14,baseline);
+ c.textAlign='right';
+ c.font='600 30px "Alibaba PuHuiTi 3",sans-serif';
+ c.fillStyle=accent;
+ c.fillText(speed.toFixed(2),x+width-66,baseline);
+ c.font='500 18px "Alibaba PuHuiTi 3",sans-serif';
+ c.fillStyle='#d6e1e9';
+ c.fillText('km/s',x+width-14,baseline);
+ c.restore();
+}
+
 function drawResult(c,x,y,height,color){
  c.beginPath();
  c.roundRect(x-34,y-53,68,37,10);
@@ -77,7 +100,8 @@ export function drawStagingComparison(c,lesson){
   });
  }
  const triple=lesson.lessons[2];
- const detached=lesson.samples()[2].detached;
+ const samples=lesson.samples();
+ const detached=samples[2].detached;
  for(const [index,plan] of PLANS.entries()){
   const height=heights[index];
   const {x,panel}=comparisonFrame(index);
@@ -112,6 +136,7 @@ export function drawStagingComparison(c,lesson){
   c.fillText(plan.name,labelX,COMPARISON_BOTTOM+29);
   c.font='21px "Alibaba PuHuiTi 3",sans-serif';
   c.fillText(conditions[index],labelX,COMPARISON_BOTTOM+54);
+  drawSpeedReadout(c,panel,samples[index].dv,plan.color);
  }
  c.restore();
 }
@@ -129,4 +154,4 @@ export function mountStagingComparison({lesson,controls,parts,feedback,invalidat
   else{play.textContent='▶';play.setAttribute('aria-label','发射');play.title='发射';}
   wasLaunched=launched;
  }
- play.disabled=!isReady();onRunning(lesson.running);const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)).join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}
+ play.disabled=!isReady();onRunning(lesson.running);const speeds=lesson.samples();const text=comparisonFlight(lesson).heights.map((h,i)=>PLANS[i].name+'，'+conditions[i]+'，'+heightText(h,lesson.complete)+'，理想速度 '+speeds[i].dv.toFixed(2)+' km/s').join('；');if(text!==last){output.textContent=text;last=text;}feedback.textContent='';invalidate();}sync();return{sync,destroy(){lesson.pause();output.remove();}};}

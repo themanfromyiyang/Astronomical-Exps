@@ -1,26 +1,18 @@
-.lunar-manual-tools{position:absolute;left:44px;bottom:44px;z-index:8}
-#manualEntry{position:absolute;left:calc(100% + 12px);bottom:0;width:max-content;display:flex;align-items:center;gap:8px}
-#manualEntry input,.manual-scale-length input{width:115px;min-height:32px;padding:4px 10px;border:1px solid var(--compact-edge);border-radius:999px;background:#0b1b27;color:var(--compact-text);font:inherit;font-variant-numeric:tabular-nums}
-.lunar-manual button{min-width:48px;min-height:48px;border-radius:999px;border-color:var(--compact-edge);color:var(--compact-text)}
-#manualEntry button:disabled,.lunar-manual button:disabled{opacity:.42}
-.lunar-manual{position:fixed;inset:auto;margin:0;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--stage-scale,1));width:1460px;max-width:none;max-height:none;padding:26px 32px;border:1px solid #78909a;border-radius:18px;background:#142733;color:#e8eef0;font:var(--type-body)/1.5 var(--font-ui);box-shadow:0 24px 90px #0009}
-.lunar-manual::backdrop{background:#020913d9}
-.manual-heading,.manual-record header,.manual-details{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lunar-manual header{position:static;pointer-events:auto}
-.manual-heading{margin-bottom:22px}
-.manual-heading h2,.manual-record h3,.manual-footer p{margin:0}
-.manual-heading h2{color:var(--compact-text);font-size:var(--type-section-title,32px)}
-.manual-records{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.manual-record{display:grid;gap:14px;padding:16px;background:#21435f;border-radius:14px}
-.manual-record img{display:block;width:100%;height:390px;object-fit:contain;background:#102334;border-radius:10px}
-.manual-height{color:var(--compact-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.manual-details{font-variant-numeric:tabular-nums;align-items:flex-start;flex-wrap:wrap}
-.manual-pages{display:flex;align-items:center;justify-content:center;gap:18px;grid-column:2}
-.manual-footer{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 20px;align-items:center;border-top:1px solid #537080;margin-top:18px;padding-top:14px}
-#manualEmpty{color:#c3d3db;min-height:80px;margin:0}
-
-.manual-scale-length{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:10px;white-space:nowrap}
-.manual-scale-length input{box-sizing:border-box;width:110px}
-.manual-scale-length input[aria-invalid="true"]{border-color:#f5a78d}
-#manualScaleBar{display:block;flex:none}
-#manualFormula{white-space:nowrap}
+.lunar-manual-tools{position:absolute;left:50%;bottom:36px;translate:-50% 0;z-index:8}
+#manualEntry{width:max-content;display:grid;gap:10px;padding:12px 16px;background:var(--lunar-control-surface);border:1px solid var(--lunar-brand-60);border-radius:12px;color:var(--lunar-control-pale)}
+#manualEntry[hidden],#lunarManualGrid[hidden]{display:none}
+.manual-equation,.manual-actions{display:flex;align-items:center;gap:8px}
+#manualGridHint{margin-right:auto;color:var(--lunar-control-pale)}
+#manualResult:not(:empty) + #manualGridHint{display:none}
+.manual-actions output:empty{margin-right:0}
+.manual-actions output{margin-right:auto;color:var(--lunar-control-pale);font-variant-numeric:tabular-nums}
+#manualEntry button{min-width:48px;min-height:46px}
+#manualConfirm:not(:disabled){background:var(--lunar-control-highlight);color:var(--lunar-control-ink)}
+#manualEntry input{box-sizing:border-box;width:98px;min-height:46px;padding:4px 8px;border:1px solid var(--lunar-brand-60);border-radius:999px;background:var(--lunar-brand-22);color:var(--lunar-control-ink);font:inherit}
+#lunarManualGrid{position:absolute;inset:0;z-index:3;pointer-events:none;
+  --grid-line:#f2b900e6;
+  background-image:linear-gradient(to right,var(--grid-line) 1.5px,transparent 1.5px),linear-gradient(to bottom,var(--grid-line) 1.5px,transparent 1.5px);
+  mask-image:radial-gradient(circle at center,black calc(var(--scope-radius) * .76),transparent var(--scope-radius));
+  animation:lunar-grid-scan .85s ease-out both}
+@keyframes lunar-grid-scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#lunarManualGrid{animation:none}}

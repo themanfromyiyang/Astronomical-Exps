@@ -28,4 +28,10 @@ export function groundPath(m,height){
 }
 export const projectGroundDistance=km=>1050*km/(7.9*Math.sqrt(2*100000/GROUND_GRAVITY));
 export function solarPath(v,far=3,height=null){const escape=height===null?MODEL.V_ESC:MODEL.KM_PER_UNIT*Math.sqrt(2/(1+height/6371000));if(v<escape)return null;const excess=Math.sqrt(v*v-escape**2),heliocentric=MODEL.EARTH_ORBIT_KM+excess,m=conic(heliocentric,1,MODEL.EARTH_ORBIT_KM,0);return{...sampleConic(m,far),excess,heliocentric};}
+// The 16.7 preset represents the rounded critical speed. In the solar frame
+// its limiting trajectory is a parabola with perihelion at Earth's orbit.
+export function criticalSolarPath(far){
+ const model=conic(Math.SQRT2*MODEL.EARTH_ORBIT_KM,1,MODEL.EARTH_ORBIT_KM,0);
+ return sampleConic({...model,kind:'open',eps:0,e:1,p:2,h:Math.SQRT2,a:Infinity},far);
+}
 export function positionAt(path,fraction){const target=Math.max(0,Math.min(1,fraction))*path.duration,pts=path.pts;let lo=0,hi=pts.length-1;while(lo+1<hi){const mid=(lo+hi)>>1;if(pts[mid].time<target)lo=mid;else hi=mid;}const a=pts[lo],b=pts[hi],u=(target-a.time)/(b.time-a.time||1);return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,r:a.r+(b.r-a.r)*u,index:hi};}

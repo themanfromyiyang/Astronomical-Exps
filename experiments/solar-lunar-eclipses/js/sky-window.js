@@ -57,10 +57,69 @@
     var ctx = this.ctx;
     var side = Math.min(this.w, this.h);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.save();
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, this.w, this.h);
+    if (frame.source === 'partial') {
+      var radius = side * 70 / frame.size;
+      ctx.beginPath();
+      ctx.arc(this.w / 2, this.h / 2, radius, 0, TAU);
+      ctx.clip();
+      var drawPartial = (index, opacity, excludeShadow) => {
+        var [cx, cy, sourceRadius, exposure] = frame.registration[index];
+        var scale = radius / sourceRadius;
+        var [moonX, moonY] = frame.moonCenters[index];
+        var limb = { x: this.w / 2 + (moonX - cx) * scale,
+          y: this.h / 2 + (moonY - cy) * scale, r: 74 * scale };
+        ctx.save();
+        if (excludeShadow) {
+          ctx.beginPath();
+          ctx.rect(0, 0, this.w, this.h);
+          ctx.moveTo(limb.x + limb.r + 2 * scale, limb.y);
+          ctx.arc(limb.x, limb.y, limb.r + 2 * scale, 0, TAU);
+          ctx.clip('evenodd');
+        }
+        ctx.globalAlpha = opacity;
+        ctx.filter = 'contrast(1.16) brightness(' + (232 / (1.16 * exposure - 20.4)) + ')';
+        ctx.drawImage(frame.image, (index % 13) * frame.size, Math.floor(index / 13) * frame.size,
+          frame.size, frame.size, this.w / 2 - cx * scale, this.h / 2 - cy * scale,
+          frame.size * scale, frame.size * scale);
+        ctx.restore();
+        return limb;
+      };
+      // Blend the registered photospheres, then draw one moving lunar limb.
+      // The clear-Sun exposure supplies the narrow strip uncovered between exposures.
+      drawPartial(0, 1, false);
+      var from = drawPartial(frame.lower, 1, true);
+      var to = frame.blend > 0 ? drawPartial(frame.lower + 1, frame.blend, true) : from;
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(from.x + (to.x - from.x) * frame.blend, from.y + (to.y - from.y) * frame.blend,
+        from.r + (to.r - from.r) * frame.blend, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+      this.canvas.dataset.solarPhotoFrame = String(frame.index);
+      return;
+    }
+    // The central-event composites contain near-black strips from adjacent exposures.
+    var central = frame.source === 'total' || frame.source === 'annular';
+    var corona = frame.source === 'total' && frame.index === 5;
+    if (central && !corona) ctx.filter = 'brightness(.88) contrast(1.30)';
     ctx.drawImage(frame.image, frame.column * frame.size, frame.row * frame.size, frame.size, frame.size,
-      (this.w - side) / 2, (this.h - side) / 2, side, side);
+      this.w / 2 - frame.centerX * side / frame.size,
+      this.h / 2 - frame.centerY * side / frame.size, side, side);
+    if (corona) {
+      // Fade the outer corona before reaching the rectangular edge of its original exposure.
+      var x = this.w / 2, y = this.h / 2;
+      var edge = ctx.createRadialGradient(x, y, side * .26, x, y, side * .40);
+      edge.addColorStop(0, 'transparent');
+      edge.addColorStop(1, '#000');
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, this.w, this.h);
+    }
+    ctx.restore();
     this.canvas.dataset.solarPhotoFrame = String(frame.index);
   };
 
@@ -68,27 +127,59 @@
     this.setup();var ctx=this.ctx;ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,this.w,this.h);this.drawSolar(ctx,sky);
   };
 
-  SkyWindow.prototype.drawSolar = function (ctx, sky) {
+  SkyWindow.prototype.renderSolarComparison = function (sky, frame, photoOpacity) {
+    if (frame && photoOpacity > 0) {
+      this.renderSolarPhoto(frame);
+      var layer = this.photoLayer || (this.photoLayer = document.createElement('canvas'));
+      if (layer.width !== this.canvas.width) layer.width = this.canvas.width;
+      if (layer.height !== this.canvas.height) layer.height = this.canvas.height;
+      const photoContext=layer.getContext('2d');
+      photoContext.drawImage(this.canvas,0,0);
+      if(frame.moonCenter && Math.hypot(...frame.moonCenter)>72){
+        // In a shallow partial eclipse the opposite solar limb is still lit.
+        // Use it for the small area that the moving Moon can uncover.
+        const cx=layer.width/2,cy=layer.height/2,scale=Math.min(layer.width,layer.height)/frame.size;
+        photoContext.save();
+        photoContext.beginPath();
+        photoContext.arc(cx+frame.moonCenter[0]*scale,cy+frame.moonCenter[1]*scale,74*scale,0,TAU);
+        photoContext.clip();
+        photoContext.translate(layer.width,layer.height);
+        photoContext.rotate(Math.PI);
+        photoContext.drawImage(this.canvas,0,0);
+        photoContext.restore();
+      }
+    }
+    if (frame?.moonCenter && photoOpacity > 0) {
+      this.drawSolar(this.ctx, sky, {layer, frame, opacity:photoOpacity});
+      delete this.canvas.dataset.solarPhotoFrame;
+      return;
+    }
+    this.renderReference(sky);
+    if (frame && photoOpacity > 0) {
+      this.ctx.save();
+      this.ctx.globalAlpha = photoOpacity;
+      this.ctx.drawImage(layer, 0, 0, this.w, this.h);
+      this.ctx.restore();
+      delete this.canvas.dataset.solarPhotoFrame;
+    }
+  };
+
+  SkyWindow.prototype.drawSolar = function (ctx, sky, photo) {
     var w = this.w, h = this.h;
     var altitude=sky.altitude===undefined?M.dot(M.unit(sky.P),M.unit(M.sub(M.SUN,sky.P))):sky.altitude;
     if(altitude<=0){ctx.fillStyle='#080e1b';ctx.fillRect(0,0,w,h);ctx.fillStyle='#d8e2ef';ctx.font='16px "Alibaba PuHuiTi 3",sans-serif';ctx.textAlign='center';ctx.fillText('观察点 A：太阳在地平线下',w/2,h/2);ctx.textAlign='left';return;}
     var cx = w / 2, cy = h / 2;
-    var extent = Math.max(sky.moonR * 1.5, Math.min(0.7, sky.sep) + sky.moonR * 0.75);
-    if(sky.visibility!==undefined)extent=Math.max(sky.sunR*1.3,Math.min(.7,sky.sep)+sky.moonR)*1.1;
-    var K = (h * 0.46) / extent;
-    var Rs = sky.sunR * K;
+    // Match the 140-pixel solar diameter in the 352-pixel reference frames.
+    var Rs = Math.min(w,h) * (70 / 352);
+    var K = Rs / sky.sunR;
     var Rm = sky.moonR * K;
     var side = sky.cross >= 0 ? 1 : -1;
     var sep = sky.sep * K;
     var mx = sky.offsetX===undefined?cx:cx+sky.offsetX*K, my = sky.offsetY===undefined?cy-side*sep:cy-sky.offsetY*K;
 
-    var vis = sky.visibility===undefined?M.sunVisible(sky.P, sky.M, M.RM):sky.visibility;
-    var light = 0.09 + 0.91 * Math.pow(vis, 0.55);
-
     ctx.fillStyle='#07090f';ctx.fillRect(0,0,w,h);
     var total = sky.moonR >= sky.sunR && sky.sep <= sky.moonR - sky.sunR;
-    var ring = total ? M.clamp(1 - sky.sep / Math.max(1e-6, sky.moonR - sky.sunR), 0, 1) : 0;
-
+    var ring = total ? M.clamp((sky.moonR - sky.sunR - sky.sep) / (.015 * sky.sunR), 0, 1) : 0;
     if (ring > 0.001) {
       if(!this.coronaTexture){
         var corona=document.createElement('canvas');corona.width=corona.height=512;
@@ -102,7 +193,7 @@
         }
         cc.putImageData(ci,0,0);this.coronaTexture=corona;
       }
-      ctx.save();ctx.globalAlpha=ring;ctx.drawImage(this.coronaTexture,mx-Rm*2.245,my-Rm*2.245,Rm*4.49,Rm*4.49);ctx.restore();
+      ctx.save();ctx.globalAlpha=ring;ctx.drawImage(this.coronaTexture,cx-Rs*2.245,cy-Rs*2.245,Rs*4.49,Rs*4.49);ctx.restore();
     }
 
     // A cached filtered-light photosphere. Appearance only; disc geometry stays exact.
@@ -121,6 +212,28 @@
       tc.putImageData(image,0,0);this.solarTexture=texture;
     }
     ctx.drawImage(this.solarTexture,cx-Rs,cy-Rs,Rs*2,Rs*2);
+    if(photo){
+      // Blend the lit texture, then draw a single moving lunar silhouette.
+      // Clipping out the photographed Moon keeps its old limb out of the blend.
+      const scale=Math.min(w,h)/photo.frame.size;
+      const photoX=cx+photo.frame.moonCenter[0]*scale;
+      const photoY=cy+photo.frame.moonCenter[1]*scale;
+      const photoR=72*scale;
+      ctx.save();
+      ctx.beginPath();ctx.arc(cx,cy,Rs,0,TAU);ctx.clip();
+      if(Math.hypot(...photo.frame.moonCenter)<=72){
+        ctx.beginPath();ctx.rect(0,0,w,h);
+        ctx.moveTo(photoX+photoR+2*scale,photoY);
+        ctx.arc(photoX,photoY,photoR+2*scale,0,TAU);
+        ctx.clip('evenodd');
+      }
+      ctx.globalAlpha=photo.opacity;
+      ctx.drawImage(photo.layer,0,0,w,h);
+      ctx.restore();
+      mx+=(photoX-mx)*photo.opacity;
+      my+=(photoY-my)*photo.opacity;
+      Rm+=(photoR-Rm)*photo.opacity;
+    }
     ctx.fillStyle = '#07090f';
     ctx.beginPath();
     ctx.arc(mx, my, Rm, 0, TAU);
