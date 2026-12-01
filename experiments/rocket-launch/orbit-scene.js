@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three/three.module.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 
-import { createOrbitGlobe } from './orbit-globe.js';
+import { createOrbitGlobe, orbitGlobeView, ORBIT_GLOBE_LIGHT } from './orbit-globe.js';
 import { applyRocketPaint } from './rocket-paint-material.js';
 
 const aspect = 16 / 9;
@@ -12,7 +12,6 @@ const globeRadius = 286;
 const globeSize = 800;
 const globeCenter = { x: globeSize / 2, y: globeSize / 2 };
 const globeReadyEvent = 'orbit-preview-globe-ready';
-const sunDirection = [.94, .30, .16];
 
 export async function mountOrbitScene(host, signal) {
   const gltf = await new GLTFLoader().loadAsync('assets/tianzhou-solar/tianzhou-solar.glb');
@@ -52,7 +51,7 @@ export async function mountOrbitScene(host, signal) {
   camera.position.z = 8;
   scene.add(new THREE.HemisphereLight(0xc6dcf8, 0x3b4b64, 1.4));
   const sun = new THREE.DirectionalLight(0xffe7c9, 2.6);
-  sun.position.set(...sunDirection);
+  sun.position.set(...ORBIT_GLOBE_LIGHT);
   scene.add(sun);
 
   const globe = createOrbitGlobe(globeReadyEvent);
@@ -140,13 +139,8 @@ export async function mountOrbitScene(host, signal) {
   const normal = new THREE.Vector3(0, 0, 1);
   const attitude = new THREE.Matrix4();
   let angle = startAngle;
-  const tilt = THREE.MathUtils.degToRad(23.5);
-  const cosTilt = Math.cos(tilt);
-  const sinTilt = Math.sin(tilt);
   function drawGlobe() {
     const spin = -.72 + (angle - startAngle) * .13;
-    const c = Math.cos(spin);
-    const s = Math.sin(spin);
     globe.draw({
       sizePx: globeSize,
       pxPerLogical: 1,
@@ -154,14 +148,7 @@ export async function mountOrbitScene(host, signal) {
       focus: globeCenter,
       center: globeCenter,
       radius: globeRadius,
-      basis: {
-        axis: [-sinTilt, cosTilt, 0],
-        e2: [-cosTilt * c, -sinTilt * c, s],
-        e3: [cosTilt * s, sinTilt * s, c],
-      },
-      sun: sunDirection,
-      atmosphere: true,
-      dayNight: true,
+      ...orbitGlobeView(spin),
     });
   }
   window.addEventListener(globeReadyEvent, drawGlobe, { signal });

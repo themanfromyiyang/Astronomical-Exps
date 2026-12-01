@@ -1,5 +1,23 @@
 import { createGlobeShaderRenderer } from '../../shared/components/globe-shader-renderer/index.js';
 
+export const ORBIT_GLOBE_LIGHT=[.94,.30,.16];
+
+export function orbitGlobeView(spin=-.72) {
+  const tilt=23.5*Math.PI/180;
+  const cosTilt=Math.cos(tilt),sinTilt=Math.sin(tilt);
+  const c=Math.cos(spin),s=Math.sin(spin);
+  return {
+    basis: {
+      axis: [-sinTilt, cosTilt, 0],
+      e2: [-cosTilt*c, -sinTilt*c, s],
+      e3: [cosTilt*s, sinTilt*s, c],
+    },
+    sun: ORBIT_GLOBE_LIGHT,
+    atmosphere: true,
+    dayNight: true,
+  };
+}
+
 export function createOrbitGlobe(textureReadyEvent) {
   return createGlobeShaderRenderer({
     textureUrl: 'assets/orbit-globe/earth-eq-redraw-1152x576.png',

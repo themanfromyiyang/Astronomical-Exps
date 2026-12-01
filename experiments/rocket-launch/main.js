@@ -1,7 +1,7 @@
 import {COMPARISON_WIDTH,COMPARISON_HEIGHT} from './comparison-flight.js?v=taller-comparison';
 import {drawRocketSilhouette} from './rocket-silhouette.js';
 import { mountOrbitScene } from './orbit-scene.js';
-import { createOrbitHorizon } from './orbit-globe.js';
+import { createOrbitGlobe, createOrbitHorizon, orbitGlobeView } from './orbit-globe.js';
 import {decorateReplayButton} from './replay-icon.js';
 import {LaunchAltitudeRuler,MAX_HEIGHT} from './launch-altitude-ruler.js?v=taller-comparison';
 import {LaunchForceDiagram,LAUNCH_PREVIEW_X} from './launch-force-diagram.js?v=launch-ascent-20261118';
@@ -16,15 +16,24 @@ import {createAssembly3D} from './assembly-3d.js?v=assembly-original-position';
 import {SeparationLesson} from './separation-state.js';
 import {AutoStagingComparison,sampleStaging,STAGING_PLANS} from './staging-model.js';
 import {mountStagingComparison,drawStagingComparison} from './staging-comparison.js?v=taller-comparison';
-import { createGlobeShaderRenderer } from '../../shared/components/globe-shader-renderer/index.js';
-import { createVelocityScene, DIRECTION_CONDITIONS, model, pathOf, solarPath, MODEL } from './velocity.js?v=cannon-projectile';
+import { createVelocityScene, DIRECTION_CONDITIONS, model, pathOf, solarPath, MODEL } from './velocity.js?v=cannon-orbit-integration';
 const $=s=>document.querySelector(s), c=$('#scene'),ctx=c.getContext('2d');
 let dirty=true;
 const forceArrows=new ThrustArrow(()=>{dirty=true;});
 const velocityBackdrop=document.createElement('canvas');velocityBackdrop.id='velocity-backdrop';velocityBackdrop.width=1600;velocityBackdrop.height=900;velocityBackdrop.hidden=true;velocityBackdrop.setAttribute('aria-hidden','true');$('#app').prepend(velocityBackdrop);const backdropContext=velocityBackdrop.getContext('2d');
 const sky=new RocketFlightSky(document.querySelector('#app'),()=>{dirty=true;});
 
-const globeCanvas=document.createElement('canvas');globeCanvas.width=400;globeCanvas.height=400;const globe=createGlobeShaderRenderer({textureUrl:'assets/earth-eq-muted-1152x576.png',reliefUrl:'assets/land-relief-1024x512.png',grid:{latitude:false,longitude:false,alpha:0},lighting:{highlightColor:[1,.94,.82],highlightStrength:.8,highlightRange:1,highlightGrain:0,highlightGrainScale:3,rimColor:[.72,.66,.58],rimStrength:.12,ambientColor:[1,1,1],ambientStrength:.34}});const globeOK=globe.init(globeCanvas);if(globeOK)globe.resize(400,400);
+const previewGlobeSize=800,previewGlobeRadius=286;
+const previewGlobeCenter={x:previewGlobeSize/2,y:previewGlobeSize/2};
+const globeCanvas=document.createElement('canvas');
+globeCanvas.width=globeCanvas.height=previewGlobeSize;
+const previewGlobeEvent='rocket-preview-globe-ready';
+const globe=createOrbitGlobe(previewGlobeEvent);
+const globeOK=globe.init(globeCanvas);
+if(globeOK){
+ globe.resize(previewGlobeSize,previewGlobeSize);
+ globe.grainMode=1;
+}
 let lastDt=0.016;
 const velocityNodes=new Map([[7.9,'环绕速度'],[11.2,'逃离地球'],[16.7,'逃离太阳系']]);
 const revealedVelocityNodes=new Set();
@@ -40,14 +49,17 @@ const grainTile=document.createElement('canvas');grainTile.width=grainTile.heigh
 const grainCtx=grainTile.getContext('2d');const grainImg=new Image();
 grainImg.onload=()=>{grainCtx.drawImage(grainImg,0,0);velScene.setGrain(ctx.createPattern(grainTile,'repeat'));dirty=true;};
 grainImg.src='assets/grain-256.png';
-const globePreview=document.createElement('canvas');globePreview.width=globePreview.height=400;
+const globePreview=document.createElement('canvas');globePreview.width=globePreview.height=previewGlobeSize;
 const globePreviewContext=globePreview.getContext('2d');
 let globePreviewDirty=true,directionGlobePreview=null;
-addEventListener('globe-texture-ready',()=>{globePreviewDirty=true;});
+addEventListener(previewGlobeEvent,()=>{globePreviewDirty=true;dirty=true;});
 function drawPreviewGlobe(c2,cx,cy,r,muted=false){
  if(globePreviewDirty){
-  globe.draw({sizePx:400,pxPerLogical:1,basis:{axis:[0,1,0],e2:[1,0,0],e3:[0,0,1]},sun:[-1,0,1],center:{x:525,y:330},radius:140,focus:{x:525,y:330},zoom:1});
-  globePreviewContext.clearRect(0,0,400,400);
+  globe.draw({
+   sizePx:previewGlobeSize,pxPerLogical:1,zoom:1,radius:previewGlobeRadius,
+   center:previewGlobeCenter,focus:previewGlobeCenter,...orbitGlobeView()
+  });
+  globePreviewContext.clearRect(0,0,previewGlobeSize,previewGlobeSize);
   globePreviewContext.drawImage(globeCanvas,0,0);
   globePreviewDirty=false;
   directionGlobePreview=null;
@@ -62,8 +74,8 @@ function drawPreviewGlobe(c2,cx,cy,r,muted=false){
   mutedContext.fillStyle='rgba(4,10,19,.36)';
   mutedContext.fillRect(0,0,directionGlobePreview.width,directionGlobePreview.height);
  }
- const k=r/140;
- c2.drawImage(muted?directionGlobePreview:globePreview,cx-200*k,cy-200*k,400*k,400*k);
+ const size=previewGlobeSize*r/previewGlobeRadius;
+ c2.drawImage(muted?directionGlobePreview:globePreview,cx-size/2,cy-size/2,size,size);
 }
 if(globeOK)velScene.setGlobe(drawPreviewGlobe);
 window.RocketModel={mu:MODEL.MU,r0:MODEL.R0,kmPerUnit:MODEL.KM_PER_UNIT,vCircKm:MODEL.V_CIRC_KM,vEscKm:MODEL.V_ESC,model,pathOf,solarPath,scene:velScene,get directionOpening(){const {phase,index,local}=directionOpening;return {phase,index,local};},gears:velScene.gears,cam:velScene.cam,toPixel:velScene.toPixel};
@@ -502,19 +514,35 @@ function syncVelocityControls(){
  if(isVerticalFlight()){syncDirectionControls();return;}
  const {age,started}=velScene.state;
  if(started&&age>=velScene.duration&&velocityNodes.has(velScene.value))revealedVelocityNodes.add(velScene.value);
- const viewing=started&&age<velScene.duration;
- const app=$('#app'),hadFocus=app.classList.contains('orbit-playing');
+ const complete=started&&age>=velScene.duration;
+ const viewing=started&&!complete;
+ const app=$('#app');
+ const focused=document.activeElement;
  app.classList.toggle('orbit-playing',viewing);
- const slider=$('#velocity-speed');if(slider){slider.value=velScene.value;slider.hidden=velScene.state.mode==='vertical'||started;slider.setAttribute('aria-valuetext',String(velScene.value)+' km/s');}const presets=$('#velocity-preset-axis');if(presets)presets.hidden=started;const adjust=$('#velocity-adjust');if(adjust)adjust.hidden=velScene.state.age===0&&velScene.state.paused;for(const tip of presets?.querySelectorAll('button')??[]){
+ const slider=$('#velocity-speed');if(slider){slider.value=velScene.value;slider.hidden=velScene.state.mode==='vertical'||started;slider.setAttribute('aria-valuetext',String(velScene.value)+' km/s');}const presets=$('#velocity-preset-axis');if(presets)presets.hidden=started;for(const tip of presets?.querySelectorAll('button')??[]){
   const speed=Number(tip.dataset.velocity);
   const revealed=revealedVelocityNodes.has(speed);
   tip.textContent=revealed?velocityNodes.get(speed):'?';
   tip.classList.toggle('is-revealed',revealed);
   tip.setAttribute('aria-label',revealed?`${speed} km/s，${velocityNodes.get(speed)}`:`选择 ${speed} km/s，结果待实验揭示`);
   tip.setAttribute('aria-pressed',String(speed===velScene.value));
- }const pause=$('#velocity-pause');if(pause){pause.disabled=!started||age>=velScene.duration;pause.classList.toggle('primary',viewing);pause.textContent=velScene.state.paused&&!pause.disabled?'继续':'暂停';}const fire=$('#velocity-fire');if(fire){if(velScene.state.age>0||!velScene.state.paused){decorateReplayButton(fire);fire.classList.remove('primary');}else{fire.className='primary';fire.textContent='开始';fire.removeAttribute('aria-label');fire.removeAttribute('title');}}
- if(viewing&&!hadFocus&&document.activeElement===fire)pause?.focus();
- if(!viewing&&hadFocus&&document.activeElement===pause)fire?.focus();
+ }
+ const fire=$('#velocity-fire');
+ const pause=$('#velocity-pause');
+ const adjust=$('#velocity-adjust');
+ if(fire)fire.hidden=started;
+ if(pause){
+  pause.disabled=!viewing;
+  pause.classList.add('primary');
+  pause.textContent=viewing&&velScene.state.paused?'继续':'暂停';
+ }
+ if(adjust){
+  adjust.hidden=!complete;
+  adjust.classList.add('primary');
+ }
+ if(viewing&&focused===fire)pause?.focus();
+ if(complete&&focused===pause)adjust?.focus();
+ if(!started&&focused===adjust)fire?.focus();
  dirty=true;
 }
 function render(){dirty=true;renderContent();if(step===0||step===1){for(const group of [...$('#controls').children])if(group.dataset.controlKind!=='choice')$('#scene-controls').append(group);}}
@@ -593,7 +621,7 @@ function setLaunchCondition(key,value){
 function distance(){return Math.round(Math.max(0,thrust*2-mass-load)*35);}
 function line(points,color='#c9d2e8',width=4){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}function text(t,x,y,size=24,color='#e2e6f2'){ctx.fillStyle=color;ctx.font=`${size}px "Alibaba PuHuiTi 3", sans-serif`;ctx.fillText(t,x,y);}function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
 function rocket(x,y,scale=1){drawRocket(ctx,kit,{x,y:y-150*scale,height:300*scale,ignited:playing});}
-function earth(){if(globeOK){globe.draw({sizePx:400,pxPerLogical:1,basis:{axis:[0,1,0],e2:[1,0,0],e3:[0,0,1]},sun:[-1,0,1],center:{x:525,y:330},radius:140,focus:{x:525,y:330},zoom:1});ctx.drawImage(globeCanvas,325,130);return;}circle(525,330,140,'#5d7fa0');ctx.save();ctx.beginPath();ctx.arc(525,330,140,0,7);ctx.clip();ctx.fillStyle='#7f9184';ctx.beginPath();[[420,260],[480,220],[510,270],[560,280],[550,330],[500,350],[470,420],[445,340]].forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.fill();ctx.restore();}
+function earth(){if(globeOK){drawPreviewGlobe(ctx,525,330,140);return;}circle(525,330,140,'#5d7fa0');ctx.save();ctx.beginPath();ctx.arc(525,330,140,0,7);ctx.clip();ctx.fillStyle='#7f9184';ctx.beginPath();[[420,260],[480,220],[510,270],[560,280],[550,330],[500,350],[470,420],[445,340]].forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.fill();ctx.restore();}
 function draw(){forceArrows.beginFrame();if(step!==8)ctx.clearRect(0,0,c.width,c.height);if(step===8||step===9)sky.draw(step===9?dvLesson.progress*1000:ascentOffset(step,separation.elapsed),step===8?140+separation.elapsed*22:dvLesson.running?60:0);else if(step===1||step===3||step===4||step===5)sky.draw();let t=Math.min(time/5,1);$('#readout').textContent='';if(step===9){stagingUI?.sync();drawStagingComparison(ctx,dvLesson);rocket3D.setComparison(dvLesson);rocket3D.update(0);return;}if(step===0){
 if(holding)advancePump(lastDt);
 const motion=balloonMotion(charge,time),flightProgress=motion.progress,remaining=motion.remaining,x=motion.carriageX;
