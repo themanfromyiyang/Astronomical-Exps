@@ -38,11 +38,13 @@
 #focus-marker.newton-focus-control{position:absolute;z-index:40;width:0;height:0;padding:0;border:0;background:none;transform:none;pointer-events:auto;}
 .newton-focus-dot{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border:2px solid #f9d88b;border-radius:50%;background:#f9d88b22;cursor:ew-resize;touch-action:none;box-shadow:0 0 0 5px #10284155;}
 .newton-focus-dot::after{content:'';position:absolute;width:12px;height:12px;left:18px;top:18px;border-radius:50%;background:#ffe3a1;box-shadow:0 0 12px #ffe3a1;}
-.newton-focus-tip{position:absolute;left:var(--focus-tip-offset,0px);top:var(--focus-tip-top,34px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px;border:1px solid #e3c58a;border-radius:18px;background:#fff3d8;color:#3e382a;box-shadow:0 4px 12px #07183166;font:600 22px/1.4 var(--font-ui,system-ui);white-space:nowrap;}
-.newton-focus-tip button{width:48px;height:48px;min-width:48px;border:1px solid #c7a76b;border-radius:12px;background:#f2d18d;color:#283b4a;font-size:32px;cursor:pointer;touch-action:manipulation;}
-.newton-focus-tip output{display:grid;gap:2px;min-width:150px;text-align:center;font-variant-numeric:tabular-nums;}
+.newton-focus-tip{position:absolute;left:var(--focus-tip-offset,0px);top:var(--focus-tip-top,34px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;font:600 22px/1.4 var(--font-ui,system-ui);white-space:nowrap;}
+.newton-focus-tip button{width:48px;height:48px;min-width:48px;display:grid;place-items:center;padding:0;border:calc(2 * var(--type-unit)) solid var(--brand-60);border-radius:50%;background:var(--brand-surface);color:var(--brand-on);font-size:32px;cursor:pointer;touch-action:manipulation;}
+.newton-focus-tip button:is(:hover,:focus-visible){background:var(--brand-40);color:var(--brand-ink);}
+.newton-focus-tip output{display:grid;gap:2px;min-width:calc(180 * var(--type-unit));padding:calc(8 * var(--type-unit)) calc(22 * var(--type-unit));border:calc(2 * var(--type-unit)) solid var(--brand-60);border-radius:999px;background:var(--brand-22);color:var(--brand-ink);text-align:center;font-variant-numeric:tabular-nums;}
 .newton-focus-name{font-size:calc(24 * var(--type-unit));line-height:1.2;font-weight:600;}
 .newton-focus-value{font-size:calc(20 * var(--type-unit));line-height:1.25;font-weight:400;color:color-mix(in srgb,var(--brand-ink) 82%,var(--brand-22));}
+.newton-focus-note{margin-left:calc(4 * var(--type-unit));font-size:calc(16 * var(--type-unit));color:color-mix(in srgb,var(--brand-ink) 58%,var(--brand-22));}
 .newton-focus-control button:focus-visible{outline:3px solid #a4d8ef;outline-offset:4px;}
 
 /* Stage ownership also hides explicitly visible descendants of the legacy viewport. */
