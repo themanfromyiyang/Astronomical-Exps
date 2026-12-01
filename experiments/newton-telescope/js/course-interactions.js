@@ -34,7 +34,10 @@
    root.classList.add('newton-install-gesture');
    const specimen=$('[data-mirror="'+(course.get().mirrorSelection||'concave')+'"]');
    gesture.show({target:specimen,destination:anchor,mode:'drag',iconId:'grab',root,showLabel:false});
-   return ()=>gesture.hide();
+   return ()=>{
+    gesture.hide();
+    root.classList.remove('newton-install-gesture');
+   };
   },
   onAcknowledge(){acknowledged=true;stopGuide();},
  });
