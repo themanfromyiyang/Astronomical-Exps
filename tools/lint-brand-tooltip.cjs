@@ -4,6 +4,11 @@ async function inspectTooltips(page) {
     const operation = '.experiment-operation-tip[data-tooltip="operation"]';
     const visible = node => Boolean(node?.getClientRects().length) &&
       getComputedStyle(node).visibility === 'visible';
+    const cornerRadii = node => {
+      const style = getComputedStyle(node);
+      return [style.borderTopLeftRadius, style.borderTopRightRadius,
+        style.borderBottomRightRadius, style.borderBottomLeftRadius];
+    };
     const tokens = (node, attr) => (node.getAttribute(attr) || '').split(/\s+/).filter(Boolean);
     const targets = [...document.querySelectorAll('[data-operation-target],[aria-describedby]')];
     const rows = [];
@@ -18,6 +23,10 @@ async function inspectTooltips(page) {
       if (!row.visible || !dialog.matches(':modal')) row.problems.push('spotlight must be visible and modal');
       if (spotlights.filter(node => node.dataset.operationSpotlight === id).length !== 1) {
         row.problems.push('expected one open spotlight per tip');
+      }
+      const card = dialog.querySelector('.operation-spotlight__card');
+      if (!visible(card) || !cornerRadii(card).every(radius => radius === '999px')) {
+        row.problems.push('spotlight card must have 999px corner radii');
       }
       const linkedTargets = spotlightTargets.filter(target => target.dataset.operationSpotlightTarget === id);
       const apertures = [...dialog.querySelectorAll('.operation-spotlight__aperture')];
@@ -89,12 +98,18 @@ async function inspectTooltips(page) {
         }
       };
       if (kind === 'info') {
+        if (cornerRadii(tip).some(radius => radius.split(' ').includes('999px'))) {
+          report('info card must not have a 999px corner radius');
+        }
         requireText('.experiment-info-tooltip__title', 'title');
         requireText('.experiment-info-tooltip__description', 'description');
         if (tip.getAttribute('aria-modal') === 'true' || tip.matches(':modal')) report('info must be nonmodal');
         const close = tip.querySelectorAll('.brand-popup-close');
         if (close.length !== 1 || !visible(close[0])) report('expected one visible shared close button');
       } else {
+        if (!cornerRadii(tip).every(radius => radius === '999px')) {
+          report('operation tip must have 999px corner radii');
+        }
         requireText('.experiment-operation-tip__message', 'message');
         const icons = tip.querySelectorAll('.experiment-operation-tip__icon');
         if (icons.length !== 1 || !visible(icons[0]) || icons[0].getAttribute('aria-hidden') !== 'true' ||

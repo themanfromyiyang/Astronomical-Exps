@@ -8,6 +8,8 @@ async function main() {
     const page = await browser.newPage();
     await page.setContent(`
       <style>
+        .experiment-info-tooltip { border-radius: 16px }
+        .experiment-operation-tip, .operation-spotlight__card, #target { border-radius: 999px }
         #target { box-shadow: 0 2px 4px black }
         #target[data-operation-target] { box-shadow: 0 0 0 3px blue }
         #target[data-operation-target].ordinary-shadow { box-shadow: 0 2px 4px black }
@@ -25,6 +27,14 @@ async function main() {
       <button id="target" aria-describedby="tip" data-operation-target="tip">高度角</button>`);
     const problems = async () => (await inspectTooltips(page)).flatMap(row => row.problems);
     assert.deepEqual(await problems(), []);
+    const info = page.locator('.experiment-info-tooltip');
+    await info.evaluate(node => { node.style.borderRadius = '999px'; });
+    assert((await problems()).includes('info card must not have a 999px corner radius'));
+    await info.evaluate(node => { node.style.borderRadius = ''; });
+    const tip = page.locator('#tip');
+    await tip.evaluate(node => { node.style.borderBottomRightRadius = '10px'; });
+    assert((await problems()).includes('operation tip must have 999px corner radii'));
+    await tip.evaluate(node => { node.style.borderBottomRightRadius = ''; });
     await page.locator('#target').evaluate(node => node.classList.add('ordinary-shadow'));
     assert((await problems()).includes('target highlight is missing'));
     await page.locator('#target').evaluate(node => node.classList.remove('ordinary-shadow'));
@@ -45,7 +55,7 @@ async function main() {
       dialog.className = 'operation-spotlight';
       dialog.dataset.operationSpotlight = 'tip';
       dialog.setAttribute('aria-label', 'Adjust altitude');
-      dialog.innerHTML = '<div class="operation-spotlight__aperture"></div><button>Confirm</button>';
+      dialog.innerHTML = '<div class="operation-spotlight__aperture"></div><div class="operation-spotlight__card"><button style="border-radius: 999px">Confirm</button></div>';
       Object.assign(dialog.firstElementChild.style, {
         position: 'fixed', left: left + 'px', top: top + 'px',
         width: width + 'px', height: height + 'px',
@@ -55,6 +65,10 @@ async function main() {
       dialog.showModal();
     });
     assert.deepEqual(await problems(), []);
+    const card = page.locator('.operation-spotlight__card');
+    await card.evaluate(node => { node.style.borderRadius = '10px'; });
+    assert((await problems()).includes('spotlight card must have 999px corner radii'));
+    await card.evaluate(node => { node.style.borderRadius = ''; });
     const aperture = page.locator('.operation-spotlight__aperture');
     await aperture.evaluate(node => { node.style.translate = '30px'; });
     assert((await problems()).includes('spotlight aperture does not isolate its target rectangle'));
@@ -69,6 +83,7 @@ async function main() {
     assert((await problems()).includes('orphaned spotlight target marker'));
     await page.locator('#target').evaluate(node => node.removeAttribute('data-operation-spotlight-target'));
     assert.deepEqual(await problems(), []);
+    console.log('PASS tooltip card radii; wrong corners rejected, capsule controls and round confirmation accepted.');
     console.log('PASS valid spotlight; shifted or hidden aperture, missing confirmation and stale target rejected.');
     console.log('PASS valid info and operation; missing title, missing target, ordinary shadow and stale hidden association rejected.');
   } finally {
