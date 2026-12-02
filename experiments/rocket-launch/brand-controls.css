@@ -42,19 +42,35 @@
 }
 #app #rocket-part-tabs:not([hidden]) { background: var(--brand); border-radius: 999px; }
 #app #rocket-part-tabs button { background: transparent; color: var(--brand-ink); border-radius: 999px; }
-#app[data-step="2"] #controls [data-segmented-control] {
-  background: var(--brand);
-  border-color: var(--brand-60);
-}
-#app[data-step="2"] #controls [data-segmented-control] button {
-  color: var(--brand-ink);
-  background: transparent;
-}
-#app #rocket-part-tabs button:is(:hover, [aria-selected="true"]),
-#app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
+#app #rocket-part-tabs button:is(:hover, [aria-selected="true"]) {
   color: var(--brand-ink);
   background: var(--brand-60);
   border-color: var(--brand-60);
+}
+#app[data-step="2"] #controls legend { color: var(--brand-22); }
+#app[data-step="2"] #controls [data-segmented-control] {
+  background: transparent;
+  border-color: var(--brand-60);
+}
+#app[data-step="2"] #controls [data-segmented-control] button {
+  color: var(--brand-40);
+  background: transparent;
+  border-color: transparent;
+}
+#app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
+  color: var(--brand-ink);
+  background: var(--brand-60);
+  border-color: transparent;
+}
+#app[data-step="2"] #controls [data-segmented-control] button:disabled {
+  opacity: var(--brand-disabled-opacity);
+}
+@media (forced-colors:active) {
+  #app[data-step="2"] #controls [data-segmented-control] button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
 }
 #app #rocket-navigation .brand-stepper > li:is([aria-current="step"], [role="button"]:hover) {
   color: var(--brand-ink);

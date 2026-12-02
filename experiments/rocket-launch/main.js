@@ -4,7 +4,7 @@ import { mountOrbitScene } from './orbit-scene.js';
 import { createOrbitGlobe, createOrbitHorizon, orbitGlobeView } from './orbit-globe.js';
 import {decorateReplayButton,replayIcon} from './replay-icon.js?v=direction-ui';
 import {LaunchAltitudeRuler,MAX_HEIGHT} from './launch-altitude-ruler.js?v=taller-comparison';
-import {LaunchForceDiagram,LAUNCH_PREVIEW_X} from './launch-force-diagram.js?v=launch-ascent-20261118';
+import {LaunchForceDiagram,LAUNCH_PREVIEW_X} from './launch-force-diagram.js?v=readable-force-colors';
 import {ThrustArrow} from './components/thrust-arrow/index.js?v=aligned-20261113';
 import {BALLOON_LAYOUT,balloonMotion} from './balloon-motion.js?v=balloon-controls-20261118';
 import {createControlGroup, markChoice} from './interaction-contract.js?v=controls-20261112-r2';
