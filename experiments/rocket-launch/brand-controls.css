@@ -18,6 +18,13 @@
 #app #page-actions button:where(:not(.primary, .rocket-comparison-play)):is(:hover, :focus-visible):enabled {
   background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 53%, var(--brand-surface)), var(--brand-surface));
 }
+#app #page-actions button.balloon-reset:enabled {
+  background: var(--brand-grain) var(--brand-surface);
+}
+#app #page-actions button.balloon-reset:is(:hover, :focus-visible):enabled {
+  color: var(--brand-ink);
+  background: var(--brand-grain) var(--brand-60);
+}
 #app #controls button:is(:hover, :focus-visible):enabled,
 #app .launch-altitude-pages button:is(:hover, :focus-visible):enabled {
   background: var(--brand-40);
