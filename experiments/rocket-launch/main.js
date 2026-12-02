@@ -485,7 +485,12 @@ function setDirectionAction(button,label,icon=''){
  button.innerHTML=icon;
  button.append(label);
 }
+let syncDirectionConclusion=()=>{};
 function mountDirectionControls(){
+ const conclusion=document.createElement('div');
+ conclusion.id='direction-conclusion';
+ conclusion.dataset.tipSide='below';
+ conclusion.hidden=true;
  const panels=document.createElement('div');
  panels.className='direction-panels';
  for(const condition of DIRECTION_CONDITIONS){
@@ -495,6 +500,7 @@ function mountDirectionControls(){
   heading.textContent=directionNames[condition];
   panel.setAttribute('aria-labelledby',heading.id);
   panel.append(heading);
+  if(condition==='turn')panel.append(conclusion);
   panels.append(panel);
  }
  $('#parts').append(panels);
@@ -508,19 +514,35 @@ function mountDirectionControls(){
  const pause=button('暂停',()=>{velScene.togglePause();syncDirectionControls();},playback);
  pause.id='direction-pause';
  playback.append(pause,fire);
- const conclusion=document.createElement('div');
- conclusion.id='direction-conclusion';
- conclusion.className='experiment-info-tooltip';
- conclusion.dataset.tooltip='info-inline';
- conclusion.setAttribute('role','status');
+ const question=document.createElement('div');
+ question.id='direction-question';
+ question.className='experiment-info-tooltip';
+ question.dataset.tooltip='info-inline';
+ question.setAttribute('role','status');
  const description=document.createElement('p');
  description.className='experiment-info-tooltip__description';
- conclusion.append(description);
-
- $('#controls').before(conclusion);
+ description.textContent='哪一种发射方式能让卫星进入轨道？';
+ question.append(description);
+ $('#controls').before(question);
+ const info=new ExperimentUI.InfoTooltip(conclusion,{
+  onClose:()=>{info.hide();fire.focus();}
+ });
+ let resultShown=false;
+ syncDirectionConclusion=(started,done)=>{
+  question.hidden=started;
+  if(done===resultShown)return;
+  resultShown=done;
+  if(done)info.show('转向的一侧成功入轨','载荷除了升到高处，还需要足够的水平速度。');
+  else info.hide();
+ };
  c.setAttribute('aria-label','垂直发射对照。左侧无水平推力，右侧有水平推力。轨迹与时间为教学示意。');
  syncDirectionControls();
- return ()=>conclusion.remove();
+ return ()=>{
+  info.hide();
+  question.remove();
+  panels.remove();
+  syncDirectionConclusion=()=>{};
+ };
 }
 function syncDirectionControls(){
  if(!$('#direction-fire'))return;
@@ -535,11 +557,7 @@ function syncDirectionControls(){
  pause.hidden=!started||done;
  pause.className='primary';
  setDirectionAction(pause,paused?'继续':'暂停');
- const conclusion=$('#direction-conclusion');
- const statement=done?'转向的一侧成功入轨。载荷除了升到高处，还需要足够的水平速度。'
-  :started?'':'哪一种发射方式能让卫星进入轨道？';
- if(conclusion.firstElementChild.textContent!==statement)conclusion.firstElementChild.textContent=statement;
- conclusion.hidden=!statement;
+ syncDirectionConclusion(started,done);
  if(focused===fire&&fire.hidden)pause.focus();
  if(focused===pause&&pause.hidden)fire.focus();
  dirty=true;

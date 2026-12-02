@@ -729,6 +729,9 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   bottom: auto;
   height: 560px;
 }
+#app[data-vertical-flight] .stage:has(#direction-conclusion[data-tooltip="info"]) {
+  overflow: visible;
+}
 .direction-panels {
   height: 100%;
   display: grid;
@@ -736,12 +739,13 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   gap: 24px;
 }
 .direction-panels section {
+  position: relative;
   background: linear-gradient(#091426a8, transparent 17%);
   border: 1px solid #a8c4c660;
   border-radius: 16px;
   padding: 18px 24px;
 }
-#app .direction-panels h3 {
+#app .direction-panels section > h3 {
   width: max-content;
   max-width: 100%;
   margin: 0 auto;
@@ -756,8 +760,9 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   grid-template-columns: minmax(0, 1fr);
   height: 88px;
   align-content: center;
+  pointer-events: none;
 }
-#app[data-vertical-flight] #direction-conclusion {
+#app[data-vertical-flight] #direction-question {
   position: static;
   grid-column: 1;
   grid-row: 1;
@@ -765,8 +770,16 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   max-width: 100%;
   margin: 0;
 }
-#app[data-vertical-flight] #direction-conclusion[hidden] {
+#app[data-vertical-flight] :is(#direction-question, #direction-conclusion)[hidden] {
   display: none;
+}
+#direction-conclusion {
+  --direction-tip-offset: 24px;
+  --info-pointer-x: calc(50% + var(--direction-tip-offset));
+  left: 50%;
+  top: calc(100% + 7px);
+  translate: calc(-50% - var(--direction-tip-offset)) 0;
+  z-index: 1;
 }
 #app #page-actions :is(#direction-fire, #direction-pause) {
   display: inline-flex;
