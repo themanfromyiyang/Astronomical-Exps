@@ -26,13 +26,25 @@ const scenarios = {
   'lunar-crater-height': async (page, record) => {
     const forward = page.locator('#confirmLight');
     const back = page.locator('#previousStep');
+    const history = page.getByRole('button', { name: '实验记录', exact: true });
+    const checkFooter = async (panel, actions) => {
+      const controls = page.locator(`${panel} :is(.lunar-stepped-bar, [data-nudge])`).or(actions);
+      const baseline = coordinate(await history.boundingBox(), 'bottom');
+      for (const control of await controls.all()) {
+        const box = await control.boundingBox();
+        const label = await control.getAttribute('aria-label') || await control.getAttribute('id') || await control.innerText();
+        assert.ok(box && Math.abs(coordinate(box, 'bottom') - baseline) <= 1,
+          `${panel}: “${label}” must align its bottom edge with the experiment records button`);
+      }
+    };
     await page.locator('#lightPanel [data-nudge="5"]').click();
     return {
       name: '光照与辅助轮廓往返',
       anchors: [
         ...['light', 'start', 'measure', 'height'].map(step =>
           page.locator(`.measurement-steps [data-step="${step}"]`)),
-        page.locator('#confirmLight:visible, #start:visible')
+        page.locator('#confirmLight:visible, #start:visible'),
+        history
       ],
       forward: async () => {
         await checkLunarInlineEditor(page, 'angle', record);
@@ -41,8 +53,15 @@ const scenarios = {
         await inspectAndAcknowledgeSpotlight(page, 'rimRadius', record);
         await checkLunarInlineEditor(page, 'rimRadius', record);
       }, back: () => back.click(),
-      a: () => forward.waitFor({ state: 'visible' }),
-      b: () => page.locator('#start').waitFor({ state: 'visible' })
+      a: async () => {
+        await forward.waitFor({ state: 'visible' });
+        await checkFooter('#lightPanel', forward);
+      },
+      b: async () => {
+        const confirmOutline = page.locator('#start');
+        await confirmOutline.waitFor({ state: 'visible' });
+        await checkFooter('#rimPanel', confirmOutline.or(back));
+      }
     };
   },
   'meteor-impact': async page => {
