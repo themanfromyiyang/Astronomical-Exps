@@ -114,15 +114,22 @@ async function run(browser, viewport, offline = false) {
   const forceLabels = () => page.evaluate(() => window.flightLabels.filter(text =>
     ['引力', '推进加速度', '箭头 · 速度'].includes(text)));
   const cannon = () => page.locator('#steps').getByRole('button', { name: '高山大炮' }).click();
+  const acknowledgeSpotlight = async () => {
+    const spotlight = page.locator('dialog.operation-spotlight[open]');
+    if (!(await spotlight.isVisible())) return;
+    await spotlight.getByRole('button', { name: '我知道了' }).press('Enter');
+    await spotlight.waitFor({ state: 'hidden' });
+  };
   const showComparison = async () => {
     const intro = page.locator('.direction-orbit-intro[data-orbit-state="ready"]');
     await intro.waitFor();
     assert.equal(await intro.locator('canvas').count(), 2);
-    assert.equal(await page.getByText('卫星如何进入近地轨道？', { exact: true }).isVisible(), true);
+    await page.getByText('查看卫星入轨演示', { exact: true }).filter({ visible: true }).first().waitFor();
+    await acknowledgeSpotlight();
     assert.equal(await page.locator('.direction-panels').count(), 0);
     await page.getByRole('button', { name: '查看演示', exact: true }).click();
     await page.locator('.direction-orbit-intro').waitFor({ state: 'detached' });
-    assert.equal(await page.getByText('卫星如何进入近地轨道？', { exact: true }).count(), 0);
+    assert.equal(await page.locator('#direction-show-demo').count(), 0);
     assert.equal(await page.locator('#direction-fire').evaluate(el => el === document.activeElement), true);
   };
   const vertical = async () => {
@@ -133,11 +140,13 @@ async function run(browser, viewport, offline = false) {
     await page.goto(offline ? pathToFileURL(process.env.DIRECTION_OFFLINE_HTML).href : origin + entry);
     await page.waitForFunction(() => Boolean(window.RocketModel));
     if (!offline && viewport.width === 1920) await checkGeometry(page);
-    await page.locator('#chapters > button').filter({ hasText: '速度与轨道' }).click();
+    await acknowledgeSpotlight();
+    await page.locator('#chapters [role=button]').filter({ hasText: '速度与轨道' }).click();
     if (!offline && viewport.width === 1920) {
       await page.locator('#velocity-speed').fill('2.8');
       await page.locator('#velocity-fire').click();
       await page.waitForFunction(() => RocketModel.scene.state.presentation?.rangeProgress === 1);
+      await page.locator('#velocity-adjust').click();
       // A rejected background clip must not strand replay before launch.
       await page.evaluate(() => {
         const play = HTMLMediaElement.prototype.play;
@@ -358,7 +367,9 @@ async function run(browser, viewport, offline = false) {
     await page.waitForFunction(() => !document.querySelector('#launch-fire').disabled);
     if (!offline) {
       await page.reload();
-      await page.locator('#chapters > button').filter({ hasText: '速度与轨道' }).click();
+      await page.waitForFunction(() => Boolean(window.RocketModel));
+      await acknowledgeSpotlight();
+      await page.locator('#chapters [role=button]').filter({ hasText: '速度与轨道' }).click();
       await vertical();
       assert.deepEqual(await state(), { age: 0, straight: 'ready', turn: 'ready' });
     } else {
