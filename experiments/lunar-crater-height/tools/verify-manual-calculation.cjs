@@ -19,7 +19,7 @@ const { pathToFileURL } = require('node:url');
         show();
       };
     });
-    await page.goto(pathToFileURL(path.join(__dirname,'..','index.html')).href);
+    await page.goto(process.env.LUNAR_EXPERIMENT_URL || pathToFileURL(path.join(__dirname,'..','index.html')).href);
     const confirmTip = () => page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').click();
     await confirmTip();
     for (let step=0;step<13;step++) await page.locator('#angle').press('ArrowRight');
@@ -30,6 +30,14 @@ const { pathToFileURL } = require('node:url');
     const trigger=page.locator('#manualCalculation'), grid=page.locator('#lunarManualGrid');
     const cells=page.locator('#manualLength'), angle=page.locator('#manualAngle');
     const calculate=page.locator('#manualConfirm'), result=page.locator('#manualResult');
+    const saved=()=>page.getByRole('button',{name:'已保存',exact:true}).waitFor();
+    const history=page.getByRole('button',{name:'实验记录',exact:true});
+    const dialog=page.getByRole('dialog',{name:'实验记录'});
+    const closeHistory=dialog.getByRole('button',{name:'关闭实验记录'});
+    const recordCards=dialog.getByRole('article');
+    await history.click();
+    assert(await dialog.getByText('暂无手动测量记录').isVisible());
+    await closeHistory.click();
     const top=page.locator('#top');
     const initialZoom=Number(await top.getAttribute('data-measure-zoom'));
     const autoHeight=page.locator('#sunOverlay [data-measure-label="height"]');
@@ -41,6 +49,7 @@ const { pathToFileURL } = require('node:url');
     for(const width of [1920,1280]){
 
       await page.setViewportSize({width,height:width*9/16});
+      const historyBox=await history.boundingBox();
       await trigger.click();
       await grid.waitFor({state:'visible'});
       await autoValue.waitFor({state:'hidden'});
@@ -119,9 +128,65 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await result.textContent(),(2.5*cellKm)+' km');
       assert.deepEqual(await page.evaluate(()=>window.keyboardRequests.slice(-3)),['manualLength','manualLength','manualAngle']);
       assert.deepEqual(await calculator.boundingBox(),calculatorBox);
-      assert.equal(await page.locator('dialog[open], #lunarManualDialog').count(),0);
+      assert.equal(await page.locator('dialog[open]').count(),0);
+      await saved();
+      assert(await calculate.isDisabled());
+      await history.click();
+      assert(await dialog.isVisible());
+      const dialogBox=await dialog.boundingBox();
+      assert(dialogBox.x>=0 && dialogBox.y>=0 && dialogBox.x+dialogBox.width<=width
+        && dialogBox.y+dialogBox.height<=width*9/16,'The records panel fits the stage');
+      const card=recordCards.last();
+      const screenshot=card.getByRole('img',{name:/目镜俯视图/});
+      await screenshot.evaluate(async image => { await image.decode(); });
+      assert.deepEqual(await screenshot.evaluate(image=>[image.naturalWidth,image.naturalHeight]),[512,512]);
+      assert(await screenshot.evaluate(image => {
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=16;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(image,0,0,16,16);
+        const pixels=ctx.getImageData(0,0,16,16).data;
+        return new Set(pixels.filter((_,index)=>index%4===0)).size>12;
+      }),'Saved screenshot contains rendered terrain');
+      assert(await screenshot.evaluate(image => {
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=512;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,512,512).data;
+        const yellow=(x,y)=>{
+          const i=(y*512+x)*4;
+          return pixels[i]>140 && pixels[i+1]>90 && pixels[i]-pixels[i+2]>65;
+        };
+        const countLines=vertical=>Array.from({length:300},(_,i)=>i+106).filter(a=>
+          Array.from({length:280},(_,i)=>i+116).filter(b=>vertical?yellow(a,b):yellow(b,a)).length>80
+        ).length;
+        return countLines(true)>=3 && countLines(false)>=3;
+      }),'Saved eyepiece keeps the horizontal and vertical grid');
+      assert.match(await card.textContent(),/2\.5 格.+输入角 45°.+高度差约 /);
+      const imageBox=await screenshot.boundingBox();
+      const resultBox=await card.locator('strong').boundingBox();
+      assert(resultBox.y>=imageBox.y+imageBox.height);
+      assert.equal(await card.getByRole('link').count(),0);
+      await closeHistory.click();
+      assert(await history.evaluate(element=>document.activeElement===element));
+      assert.deepEqual(await history.boundingBox(),historyBox);
       await angle.fill('35');
       assert.equal(await result.textContent(),'');
+      if(width===1280){
+        await calculate.click();
+        await saved();
+        await angle.fill('40');
+        await calculate.click();
+        await saved();
+        await history.click();
+        assert.equal(await recordCards.count(),1);
+        assert.match(await recordCards.last().textContent(),/实验 4.*输入角 40°/);
+        await dialog.getByRole('button',{name:'上一页'}).click();
+        assert.equal(await recordCards.count(),3);
+        await dialog.getByRole('button',{name:'下一页'}).click();
+        await closeHistory.click();
+      }
       await page.locator('#manualCancel').click();
       await grid.waitFor({state:'hidden'});
       await autoValue.waitFor({state:'visible'});
@@ -137,10 +202,22 @@ const { pathToFileURL } = require('node:url');
     await page.locator('#previousStep').click();
     await grid.waitFor({state:'hidden'});
     await page.locator('[data-rim-candidate][data-side=right]').first().click();
+    await trigger.click();
+    await cells.fill('2');
+    await angle.fill('42');
+    await calculate.click();
+    await saved();
     await page.locator('#height').click();
     await page.waitForFunction(()=>document.querySelector('.view.side').dataset.measurePhase==='done');
+    await page.reload();
+    await confirmTip();
+    await history.click();
+    assert.equal(await recordCards.count(),3);
+    await dialog.getByRole('button',{name:'下一页'}).click();
+    assert.equal(await recordCards.count(),2);
+    assert.match(await recordCards.last().textContent(),/实验 5.*输入角 42°/);
     assert.deepEqual(errors,[]);
-    console.log('PASS inline formula, validation, mouse/touch keyboard requests, grid pitch, mask, scan, reopen, back and automatic measurement');
+    console.log('PASS inline formula, mouse/touch input, grid, restore, auto measurement, saved eyepiece grid, result placement, pagination and reload');
   } finally {
     await browser.close();
   }

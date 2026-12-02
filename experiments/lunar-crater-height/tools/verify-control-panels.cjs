@@ -12,6 +12,19 @@ const { pathToFileURL } = require('node:url');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const sliderPalette = panel => page.locator(
+      `${panel} :is(.lunar-stepped-bar, .lunar-stepped-fill, [data-nudge="-5"], [data-nudge="5"])`
+    ).evaluateAll(controls => controls.map(control => {
+      const style = getComputedStyle(control);
+      return [style.backgroundColor, style.backgroundImage, style.color];
+    }));
+    const checkTipColor = async tip => {
+      const colors = await tip.evaluate(element => ({
+        fill: getComputedStyle(element).backgroundColor,
+        pointer: getComputedStyle(element, '::after').backgroundColor,
+      }));
+      assert.deepEqual(colors, {fill:'rgb(248, 225, 155)', pointer:'rgb(248, 225, 155)'});
+    };
     const accessibleCenters = async selector => {
       const blocked = await page.locator(selector).evaluateAll(elements => elements.filter(element => {
         const box = element.getBoundingClientRect();
@@ -23,12 +36,23 @@ const { pathToFileURL } = require('node:url');
     for (const viewport of [{ width: 1600, height: 900 }, { width: 1200, height: 900 }]) {
       await page.setViewportSize(viewport);
       await page.goto(process.env.LUNAR_EXPERIMENT_URL || pathToFileURL(path.join(__dirname, '..', 'index.html')).href);
-      const confirmTip = () => page.locator('dialog.operation-spotlight[open] .operation-spotlight__confirm').click();
+      const confirmTip = () => page.getByRole('button', {name:'我知道了'}).press('Enter');
+      const spotlightCard = page.locator('dialog.operation-spotlight[open] .operation-spotlight__card');
+      await checkTipColor(spotlightCard);
       await confirmTip();
       await page.waitForSelector('#angle');
+      const lightPalette = await sliderPalette('#lightPanel');
+      assert.equal(lightPalette[0][0], 'rgb(21, 45, 55)', 'Minus button uses the dark brand surface');
+      assert.equal(lightPalette[1][0], 'color(srgb 0.116667 0.348039 0.428627)', 'Track uses the dark brand mix');
       const altitude=page.locator('#solarAltitudeReadout');
       assert(await altitude.isVisible());
       assert.equal(await altitude.textContent(),'35°');
+      const altitudeLabel=page.locator('.lunar-solar-altitude').getByText('太阳高度角',{exact:true});
+      const [labelBox, altitudeBox]=await Promise.all([altitudeLabel.boundingBox(), altitude.boundingBox()]);
+      assert(altitudeBox.y>=labelBox.y+labelBox.height,'Altitude appears below its label');
+      assert(Math.abs(altitudeBox.x+altitudeBox.width-labelBox.x-labelBox.width)<=1,'Altitude and label are right-aligned');
+      assert(await altitude.evaluate(number =>
+        parseFloat(getComputedStyle(number).fontSize)>parseFloat(getComputedStyle(number.previousElementSibling).fontSize)));
       assert(await page.locator('#rimPanel').isHidden());
       assert.equal(await page.locator('[data-ray-drag], [data-ray-handle]').count(),0);
       assert.equal(await page.locator('#lunarShadowScale').count(),0);
@@ -74,6 +98,7 @@ const { pathToFileURL } = require('node:url');
       await accessibleCenters('#confirmLight');
       const readyTip = page.locator('.lunar-ready-tip[data-tooltip=operation]');
       assert(await readyTip.isVisible());
+      await checkTipColor(readyTip);
       assert.equal(await readyTip.getAttribute('role'),'status');
       assert.equal(await readyTip.locator('.experiment-operation-tip__message').textContent(),'开始测量');
       const readyId = await readyTip.getAttribute('id');
@@ -94,6 +119,7 @@ const { pathToFileURL } = require('node:url');
       await page.locator('#confirmLight').click();
       assert.deepEqual(await primaryStyle('#start'),lightActionStyle,'Lighting and outline primary buttons match');
       await page.waitForSelector('#rimRadius');
+      assert.deepEqual(await sliderPalette('#rimPanel'), lightPalette, 'Both sliders use the same palette');
       assert(await altitude.isVisible());
       assert.equal(await altitude.textContent(),'51°');
       await page.locator('circle[data-rim-circle]').waitFor();
@@ -101,6 +127,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#rimPanel [data-nudge]').count(),2);
       assert.equal(await page.locator('[data-rim-handle]').count(),0);
       assert(await page.locator('dialog.operation-spotlight[open]').getByText('调节辅助圆贴合坑缘',{exact:true}).isVisible());
+      await checkTipColor(spotlightCard);
       await confirmTip();
       assert(await readyTip.isHidden());
       assert(!(await page.locator('#confirmLight').getAttribute('aria-describedby')||'').split(/\s+/).includes(readyId));

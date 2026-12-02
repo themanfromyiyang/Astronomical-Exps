@@ -834,6 +834,59 @@
 
   }
   document.addEventListener('lunar-manual-visibility',requestRender);
+  // Reuse the live eyepiece camera and annotations for a single saved image.
+  window.LunarManualEyepiece = {
+    async capture() {
+      if (grid.hidden || view.points.length !== 2) return null;
+      const width = topCanvas.clientWidth;
+      const height = topCanvas.clientHeight;
+      const radius = parseFloat(getComputedStyle(grid).getPropertyValue('--scope-radius'));
+      const diameter = radius * 2;
+      if (!width || !height || !diameter) return null;
+      const left = width / 2 - radius;
+      const top = height / 2 - radius;
+      const image = document.createElement('canvas');
+      image.width = image.height = 512;
+      const ctx = image.getContext('2d');
+      ctx.fillStyle = '#152d37';
+      ctx.fillRect(0, 0, image.width, image.height);
+      ctx.scale(image.width / diameter, image.height / diameter);
+      ctx.translate(-left, -top);
+      ctx.beginPath();
+      ctx.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      topRenderer.render(topScene, topCamera);
+      ctx.drawImage(topCanvas, 0, 0, width, height);
+
+      const cell = parseFloat(grid.style.backgroundSize);
+      const [gridX, gridY] = grid.style.backgroundPosition.split(' ').map(parseFloat);
+      const gridColor = getComputedStyle(grid).getPropertyValue('--grid-line').trim();
+      const fade = ctx.createRadialGradient(width / 2, height / 2, radius * .76, width / 2, height / 2, radius);
+      fade.addColorStop(0, gridColor);
+      fade.addColorStop(1, 'transparent');
+      ctx.fillStyle = fade;
+      for (let x = left + ((gridX - left) % cell + cell) % cell; x < left + diameter; x += cell) {
+        ctx.fillRect(x, top, 1.5, diameter);
+      }
+      for (let y = top + ((gridY - top) % cell + cell) % cell; y < top + diameter; y += cell) {
+        ctx.fillRect(left, y, diameter, 1.5);
+      }
+
+      const annotation = boundaryLayer.cloneNode(true);
+      annotation.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      annotation.setAttribute('width', String(image.width));
+      annotation.setAttribute('height', String(image.height));
+      annotation.setAttribute('viewBox', `${left} ${top} ${diameter} ${diameter}`);
+      const label = boundaryLayer.querySelector('[data-point] text');
+      annotation.style.cssText = `--type-body:${getComputedStyle(label).fontSize};font-family:sans-serif`;
+      const overlay = new Image();
+      overlay.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(annotation.outerHTML);
+      await overlay.decode();
+      ctx.drawImage(overlay, left, top, diameter, diameter);
+      return image.toDataURL('image/webp', .85);
+    }
+  };
   new ResizeObserver(requestRender).observe(topCanvas.parentElement);
   new ResizeObserver(requestRender).observe(sideCanvas.parentElement);
   function fitStage(){

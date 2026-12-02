@@ -5,6 +5,7 @@
 /* Layout Demo preview using the Data 08 palette on the 1600 × 900 logical stage.
    Colour tokens alias shared/components/brand-themes.css; do not add local hues. */
 main{
+  --lunar-footer-inset:55px;
   --lunar-brand:var(--brand);
   --lunar-brand-60:var(--brand-60);
   --lunar-brand-40:var(--brand-40);
@@ -12,19 +13,12 @@ main{
   --lunar-brand-13:var(--brand-13);
   --lunar-control-ink:var(--brand-ink);
   --lunar-control-pale:var(--brand-13);
-  --lunar-control-surface:var(--brand-60);
   --lunar-control-grain:var(--brand-grain);
   --lunar-control-highlight:var(--brand-highlight);
 }
-/* The light-angle control retains the classroom pilot finish. */
-#lightPanel .lunar-stepped-stepper{
-  --lunar-control-surface:var(--brand-surface);
-  --lunar-stepper-text:var(--lunar-control-pale);
-}
-.lunar-solar-altitude span{color:var(--compact-text);text-shadow:0 0 8px #81afbe66}
 .lunar-stepped-stepper button:focus-visible{outline:2px solid var(--brand-focus);outline-offset:2px}
 
-#lightPanel,#rimPanel{bottom:55px;width:618px;padding:0;border:0;background:transparent;box-shadow:none}
+#lightPanel,#rimPanel{bottom:var(--lunar-footer-inset);width:618px;padding:0;border:0;background:transparent;box-shadow:none}
 .lunar-stepped-slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
 .lunar-stepped-stepper{display:flex;gap:4px}
 .lunar-stepped-stepper button{
@@ -37,8 +31,8 @@ main{
   padding:0;
   border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);
   border-radius:50%;
-  background:var(--lunar-control-surface);
-  color:var(--lunar-stepper-text,var(--lunar-control-ink));
+  background:var(--brand-surface);
+  color:var(--lunar-control-pale);
   font-size:16px;
   font-weight:600;
   font-variant-numeric:tabular-nums;
@@ -47,12 +41,17 @@ main{
 .lunar-stepped-stepper button:hover:not(:disabled){border-color:var(--lunar-control-pale)}
 .lunar-stepped-stepper button:disabled{opacity:.48;cursor:default}
 .lunar-stepped-bar,.lunar-stepped-fill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px}
-.lunar-stepped-bar{position:relative;isolation:isolate;overflow:hidden;min-height:48px;border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);border-radius:999px;background:var(--lunar-control-surface);color:var(--lunar-stepper-text,var(--lunar-control-ink))}
-.lunar-stepped-fill{position:absolute;inset:0;background:var(--lunar-control-highlight);color:var(--lunar-control-ink);clip-path:inset(0 calc(100% - var(--slider-fill,0%)) 0 0 round 999px);pointer-events:none}
-#lightPanel .lunar-stepped-bar{
+.lunar-stepped-bar{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:48px;
+  border:calc(2 * var(--type-unit)) solid var(--lunar-brand-60);
+  border-radius:999px;
   background:color-mix(in srgb,var(--lunar-control-ink) 55%,var(--lunar-brand));
   color:var(--lunar-control-pale);
 }
+.lunar-stepped-fill{position:absolute;inset:0;background:var(--lunar-control-highlight);color:var(--lunar-control-ink);clip-path:inset(0 calc(100% - var(--slider-fill,0%)) 0 0 round 999px);pointer-events:none}
 .lunar-slider-caption{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;font-weight:600}
 .lunar-slider-caption svg{flex:none;width:20px;height:20px}
 .lunar-stepped-bar output{color:inherit;font-weight:600;font-variant-numeric:tabular-nums}
@@ -70,7 +69,7 @@ main{
 .lunar-stepped-slider[data-operation-target]{border-radius:999px}
 
 /* Local adaptation of the stage action layout from a856d2d. Main removed that shared stylesheet. */
-.lunar-stage-actions{position:absolute;right:44px;bottom:44px;z-index:8;--lunar-action-height:52px;display:grid;grid-template-columns:var(--lunar-action-height) 144px;gap:12px}
+.lunar-stage-actions{position:absolute;right:44px;bottom:var(--lunar-footer-inset);z-index:8;--lunar-action-height:52px;display:grid;grid-template-columns:var(--lunar-action-height) 144px;gap:12px}
 button.lunar-action{
   box-sizing:border-box;
   block-size:calc(64 * var(--type-unit));
