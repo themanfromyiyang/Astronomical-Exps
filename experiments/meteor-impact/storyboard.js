@@ -10,7 +10,7 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
     { key: 'speed', title: '进入速度', choices: [['low', '10 km/s'], ['medium', '20 km/s'], ['high', '40 km/s']] },
     { key: 'angle', title: '陨石入射角', choices: [['90', '90°'], ['45', '45°'], ['20', '20°']] },
     { key: 'ground', title: '地面类型', choices: [['loose', '疏松泥土地面'], ['compact', '坚硬岩石地面']] },
-    { key: 'scene', title: '撞击目标类型', choices: [['earth', '地球'], ['moon', '月球']] }
+    { key: 'scene', title: '有无大气', choices: [['earth', '地球'], ['moon', '月球']] }
   ];
   const fixed = { size: 'medium', speed: 'medium', angle: '90', ground: 'loose', scene: 'moon' };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -254,12 +254,15 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
   function renderSettings() {
     fire.disabled = !values.every(Boolean) || !splitReady;
     if (fixedComparison && splitReady && values.some(Boolean)) {
-      fixedComparison.hidden = false;
-      fixedComparison.querySelectorAll('h2').forEach((heading, side) => {
-        heading.hidden = !values[side];
-        if (values[side]) heading.textContent = comparisonLabel(side);
+      if (hasFixedPair()) {
+        fixedComparison.hidden = false;
+        fixedComparison.querySelectorAll('h2').forEach((heading, side) => {
+          heading.textContent = comparisonLabel(side);
+        });
+      }
+      spaceRocks.forEach((rock, side) => {
         splitPreviews[side].set(factor.key, values[side]);
-        spaceRocks[side].hidden = !values[side];
+        rock.hidden = !values[side];
       });
       showSpaceSplit();
       if (motion.matches) updateHero();
