@@ -77,3 +77,17 @@
 ### Analysis 05
 
 ![Analysis 05 原图与色板对照](references/brand-colors/analysis-05-comparison.png)
+
+## 附录：颜色豁免清单
+
+以下范围不受「品牌控件可见颜色只取五档或登记值」约束，人工验收按本表执行；豁免不等于可随意换色，仍须遵守各自的语义与线型规范。
+
+机器可读版本 `color-exemptions.json` 与独立扫描器 `tools/lint-brand-color.cjs` 尚未完成校准（G1 基线、负例与接线），暂不入库；校准前以本表为人工口径，校准后与本表同源，改一处必须同步另一处。
+
+| 范围 | 匹配方式 | 允许的颜色来源 | 理由 |
+| --- | --- | --- | --- |
+| 科学标注与光路 | 精确选择器：`.angle-arc`、`.angle-equation`、`.angle-guide`、`.angle-radius`、`.angle-value`、`.observation-rod-angle`、`.measure-dot`、`.measure-handle`、`.measure-label`、`.measure-layer`、`.shadow-measure-path`、`.shadow-measure-halo`、`.shadow-measure-overlay`、`.point-guides`、`#lunarShadowScale .scale-outline`、`#lunarShadowScale text`、`#lunarShadowScale [data-model-scale]`、`[data-model-scale]`（不用通配前缀，避免误豁免 `.measure-btn` 一类控件）；`experiments/**/*.css` 全量（由选择器决定是否命中）；JS 中按实际绘制用途人工判断。科学标注与光路可按本行豁免，Canvas 控件仍按品牌色检查，赋色或渐变 API 本身不能作为豁免依据 | 视觉规范第 2 节定语义：暖黄实光路、蓝色虚延长线、刻度浅色线与深色文字描边 | 表达物理量，不承担控件品牌 |
+| 状态语义色 | 类名：`.calculation-status`、`.feedback-status`、`.orbit-status`、`.observation-status`、`.observation-preparation-status`、`.developer-status`、`.separation-progress-status`、`.lesson-feedback`、`.rocket-launch-toast`，属性 `[data-status]`、`[data-tone]`；可放置目标标记 | 红、绿、暖金等固定语义色，不随主题改变 | 语义一致性优先于主题 |
+| 3D 场景美术与插画 | `experiments/*/assets/**` 中的材质、贴图、背景与插画（如 `telescope-eyepiece/`、手势插画位图） | 美术原色；不进入矢量控件图标体系 | 材质与光照不可用五档表达 |
+| （不豁免）UI 图标资产 | `assets/ui/`、`assets/selected-icons/`、`assets/stage-icons/`、`assets/lamp-heads/` 等图标目录 | 按[图标规范](ICON_SPEC.md)重绘或改用令牌，不套用上一行豁免 | 属于控件图标，是图标改造对象 |
+| 阅读型内容配图 | `Visual-Spec/references/**`、`experiments/*/assets/storyboard*/**`、`experiments/*/docs/**` | 原图颜色 | 记录与对照用途 |
