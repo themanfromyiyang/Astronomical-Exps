@@ -1,6 +1,6 @@
 /* The default comparison page uses Data 08 against its blue-black sky.
    The sweep hatching and eclipse illustrations keep their scientific colors. */
-#stage button,
+#stage button:not(:where(dialog button)),
 #stage #referenceCase,
 #stage #observationOptions summary {
   background: var(--brand-60);
@@ -10,7 +10,7 @@
 
 /* Stage buttons keep their inherited 1px border slot but never paint it:
    selection and hover read from the fill alone, as in brand-step-bar. */
-#stage button {
+#stage button:not(:where(dialog button)) {
   border-color: transparent;
 }
 #stage #referenceCase,
@@ -31,7 +31,8 @@
   font-weight: 600;
 }
 #stage #observationModes > button:is(:hover, [aria-pressed=true]) {
-  background: var(--brand-40);
+  background: var(--brand-22);
+  border-color: var(--brand-22);
   color: var(--brand-ink);
 }
 #stage #eventTypes {
@@ -40,12 +41,12 @@
 }
 #stage #eventTypes button { background: transparent; border-color: transparent; }
 #stage #eventTypes button:is(:hover, [aria-pressed=true]) {
-  background: var(--brand-60);
-  border-color: var(--brand-edge);
-  color: var(--brand-ink);
+  background: transparent;
+  border-color: var(--brand-60);
+  color: var(--brand-22);
 }
 
-#stage :is(button:not(:disabled):hover, button[aria-pressed=true], #enter, #continuousPlay) {
+#stage :is(button:not(:disabled):hover, button[aria-pressed=true], #enter, #continuousPlay):not(:where(dialog button)) {
   color: var(--brand-ink);
   background: var(--brand-highlight);
 }
@@ -68,7 +69,7 @@
   filter: brightness(0) invert(.85);
 }
 
-#stage :is(#observationCameras, #overviewCameras) button {
+#stage #overviewCameras button {
   width: 56px;
   height: 56px;
   padding: 6px;
@@ -85,17 +86,21 @@
   background: var(--brand-surface);
 }
 #stage #observationCameras button {
-  width: 56px;
+  width: 108px;
   height: 48px;
   min-height: 48px;
   padding: 0;
+  white-space: nowrap;
+  font-size: var(--type-body);
+  font-weight: 600;
   border-radius: 999px;
   background: transparent;
+  color: var(--brand-on);
 }
-#stage #observationCameras button:not(:is(:hover, [aria-pressed=true])) img {
-  filter: brightness(0) invert(.85);
+#stage #observationCameras button:is(:hover, [aria-pressed=true]) {
+  background: var(--brand-40);
+  color: var(--brand-ink);
 }
-#stage #observationCameras button:is(:hover, [aria-pressed=true]) { background: var(--brand-40); }
 
 #stage #observer {
   background: transparent;
@@ -116,19 +121,19 @@
 }
 #splitViewLabels { color: var(--brand-13); }
 
-/* A constant ink contrast keeps even the farthest selectable rail label legible. */
-#stage #stageRail .rail-node {
-  background: var(--brand-60);
-  color: var(--brand-ink);
+/* Match the rocket vertical stepper reference with a translucent highlight. */
+#stage[data-eclipse-category="lunar"] #stageRail .rail-node {
+  background: transparent;
+  color: var(--brand-22);
   border: 0;
   border-radius: 999px;
   font-size: var(--type-body);
   letter-spacing: 0;
   opacity: 1 !important;
 }
-#stage #stageRail .rail-node:is(:hover, .is-on) {
-  background: var(--brand-highlight);
-  color: var(--brand-ink);
+#stage[data-eclipse-category="lunar"] #stageRail .rail-node:is(:enabled:hover, [aria-current="step"]) {
+  background: linear-gradient(to right, color-mix(in srgb, var(--brand-22) 30%, transparent), transparent);
+  color: var(--brand-13);
 }
 .rail-node-kind { color: inherit; }
 .rail-ticks line.is-node.is-on, .rail-read { stroke: var(--brand-40); }
@@ -150,7 +155,7 @@
 .eclipse-time-ends,
 .observation-options-body output { color: var(--brand-22); }
 
-#stage :is(button, input, select, summary, #splitDivider):focus-visible,
+#stage :is(button, input, select, summary, #splitDivider):not(:where(dialog button)):focus-visible,
 #stage .eclipse-time-axis:has(input:focus-visible) {
   outline: 3px solid var(--brand-40);
   outline-offset: 2px;

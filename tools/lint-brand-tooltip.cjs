@@ -54,6 +54,10 @@ async function inspectTooltips(page) {
           borderWidths(style).some(width => width !== '2px')) {
         report('spotlight confirmation must be a filled circle with a 2px border');
       }
+      if ([style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor]
+        .some(transparent)) {
+        report('spotlight confirmation border must not be transparent');
+      }
       const glyphs = [...button.querySelectorAll('svg path')];
       if (glyphs.length !== 1 || !visible(glyphs[0]) || glyphs[0].getAttribute('d')?.trim() !== checkPath) {
         report('spotlight confirmation must contain the shared checkmark');

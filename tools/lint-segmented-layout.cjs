@@ -62,6 +62,47 @@ async function measure(page) {
   }, selectors);
 }
 
+async function inspectEclipseLayout(page, lunar) {
+  return page.evaluate(({ lunar, tolerance }) => {
+    const stage = document.querySelector('#stage').getBoundingClientRect();
+    const heading = document.querySelector('#experimentTitle');
+    const title = heading.getBoundingClientRect();
+    const style = getComputedStyle(heading);
+    const safetyInset = stage.width * 48 / 1920;
+    const problems = [];
+    if (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none') {
+      problems.push('标题存在背景');
+    }
+    const text = document.createRange();
+    text.selectNodeContents(heading);
+    const textLeft = text.getBoundingClientRect().left;
+    if (Math.abs(textLeft - stage.left - safetyInset) > tolerance ||
+        Math.abs(title.top - stage.top - safetyInset) > tolerance) {
+      problems.push('标题文字未贴齐左上安全线');
+    }
+    const info = document.querySelector('#sweepReference').getBoundingClientRect();
+    if (!lunar && (!info.width || Math.abs(info.left - textLeft) > tolerance || info.top < title.bottom)) {
+      problems.push('信息按钮未对齐标题文字左侧');
+    }
+    const buttons = [...document.querySelectorAll('#observationCameras button')]
+      .filter(button => button.getBoundingClientRect().width);
+    const expected = lunar ? '侧视 / 正视' : '日食观察 / 侧视 / 正视';
+    if (buttons.map(button => button.textContent.trim()).join(' / ') !== expected) {
+      problems.push('视角文字选项缺失或顺序错误');
+    }
+    for (const button of buttons) {
+      text.selectNodeContents(button);
+      const label = text.getBoundingClientRect();
+      const box = button.getBoundingClientRect();
+      if (label.left < box.left || label.right > box.right ||
+          label.top < box.top || label.bottom > box.bottom) {
+        problems.push('视角文字超出按钮：' + button.textContent);
+      }
+    }
+    return problems;
+  }, { lunar, tolerance });
+}
+
 async function main() {
   let server, browser;
   const samples = [], failures = [], coverage = [], errors = [], interactions = [], ruleChecks = [];
@@ -103,6 +144,10 @@ async function main() {
       }
     }
     async function collect(experiment, viewport, state) {
+      if (experiment === 'solar-lunar-eclipses') {
+        const problems = await inspectEclipseLayout(page, state === 'lunar');
+        ruleChecks.push({ rule: 'eclipse-observation-layout', experiment, viewport, state, problems });
+      }
       if (!preview) {
         brandChecks.push({ experiment, viewport, state, ...await inspectPalette(page, brandPages[experiment]) });
       }

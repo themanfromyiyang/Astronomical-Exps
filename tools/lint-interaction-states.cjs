@@ -429,19 +429,21 @@ const additionalScenarios = {
       await solar.click();
       return {
         name: '食象类别折叠锚点',
-        anchors: [page.locator('#observationModes'), lunar],
+        anchors: [page.locator('#observationModes'), lunar, page.locator('#whatIfToggle')],
         fixedAnchors: [['right', 'y']],
         forward: () => lunar.click(), back: () => solar.click(),
         a: settled(true), b: settled(false)
       };
     },
-    async page => {
+    async (page, record) => {
       await page.locator('#solarCategory').click();
       await page.locator('#solarCategory[aria-expanded="true"]').waitFor();
       await page.locator('.eclipse-event-disclosure').evaluate(async node => {
         await Promise.all(node.getAnimations().map(animation => animation.finished));
       });
       const toggle = page.locator('#whatIfToggle');
+      const confirmMoonTip = page.getByRole('button', { name: '我知道了', exact: true });
+      let moonTipAcknowledged = false;
       const cameras = page.locator('#observationCameras');
       const moon = page.locator('#moonHandle');
       const left = page.locator('#moonLeft');
@@ -533,6 +535,14 @@ const additionalScenarios = {
           assert.equal(await moon.isVisible(), false);
           assert.equal(await page.getByRole('button', { name: '我知道了' }).isVisible(), false);
           await info.getByRole('button', { name: '关闭说明' }).click();
+          if (!moonTipAcknowledged) {
+            await confirmMoonTip.waitFor();
+            await inspectAndAcknowledgeSpotlight(page, '假想模式月球操作提示', record);
+            await confirmMoonTip.waitFor({ state: 'hidden' });
+            moonTipAcknowledged = true;
+          } else {
+            assert.equal(await confirmMoonTip.isVisible(), false);
+          }
           assert.equal(await page.locator('#moonControl').getAttribute('data-selected'), 'false');
           assert.equal(await moon.getAttribute('aria-valuenow'), '100');
           await layout(true);
