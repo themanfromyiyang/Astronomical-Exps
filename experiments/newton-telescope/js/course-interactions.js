@@ -43,7 +43,7 @@
  function canGuide(){
   const s=course.get();
   return s.stage==='mirrors'&&!s.seen.length&&!s.mirrorMounted&&!s.lens&&
-   !stage.inert&&!N.stageObjective?.pending&&!N.trayTransition?.busy&&
+   !stage.inert&&N.stageObjective&&!N.stageObjective.pending&&!N.trayTransition?.busy&&
    !N.mirrorDragVisual?.active&&!interacting&&!dismissed&&!acknowledged;
  }
  function schedule(){
