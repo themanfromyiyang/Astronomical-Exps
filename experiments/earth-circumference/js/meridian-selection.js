@@ -3,14 +3,7 @@ import { GLOBE_CENTER } from './globe-core.js';
 // Direct input and touch buttons share the same longitude preview.
 export function mountMeridianSelection(scene){
  const control=document.createElement('section');control.className='meridian-selection';
- // Adapt the 11458 svg-grain-demo dual-step specimen to the experiment's existing scene state.
  control.innerHTML=`
-  <svg class="meridian-grain-defs" aria-hidden="true" focusable="false">
-   <defs><filter id="meridian-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="1" seed="8"/>
-    <feColorMatrix type="saturate" values="0"/>
-   </filter></defs>
-  </svg>
   <div class="meridian-stepper" role="group" aria-label="经度步进">
    <button type="button" data-longitude-step="-10" aria-label="减少 10 度">−10°</button>
    <button type="button" data-longitude-step="-1" aria-label="减少 1 度">−1°</button>
@@ -28,41 +21,36 @@ export function mountMeridianSelection(scene){
   </div>
   <p id="longitude-error" role="status" hidden></p>`;
  const stepper=control.querySelector('.meridian-stepper');
- function spotlightBounds(target){
-  if(target!==scene.canvas)return;
-  // The transparent canvas is larger than the rendered globe.
+ const globeHintTarget=document.createElement('div');
+ globeHintTarget.className='globe-hint-target';
+ globeHintTarget.hidden=true;
+ scene.stage.append(globeHintTarget);
+ function positionGlobeHint(){
+  if(globeHintTarget.hidden)return;
   const {centre,radius}=scene.camera();
-  const stage=scene.stage.getBoundingClientRect();
-  const scale=stage.width/scene.stage.offsetWidth;
-  return {left:stage.left+(centre.x-radius)*scale,right:stage.left+(centre.x+radius)*scale,
-   top:stage.top+(centre.y-radius)*scale,bottom:stage.top+(centre.y+radius)*scale,shape:'circle'};
+  const bounds=`left:${centre.x-radius}px;top:${centre.y-radius}px;width:${2*radius}px;height:${2*radius}px`;
+  if(globeHintTarget.getAttribute('style')!==bounds)globeHintTarget.setAttribute('style',bounds);
+ }
+ function spotlightBounds(target){
+  if(target!==globeHintTarget)return;
+  // Both tip modes need the visible globe bounds, independent of the canvas.
+  return {...target.getBoundingClientRect().toJSON(),shape:'circle'};
  }
  const hint=new window.ExperimentUI.OperationTip(scene.stage,{target:stepper,icon:'select',spotlight:true,spotlightBounds,className:'earth-pick-hint'});
- const viewTabs=scene.stage.querySelector('.view-mode-tabs');
- const surfaces=[control,...control.querySelectorAll('button,.meridian-stepper-field')];
- if(viewTabs)surfaces.push(viewTabs,...viewTabs.querySelectorAll('.view-mode-tab'));
- for(const surface of surfaces){
-  surface.insertAdjacentHTML('afterbegin','<svg class="meridian-grain" aria-hidden="true" focusable="false"><rect width="100%" height="100%" filter="url(#meridian-grain)"/></svg>');
- }
  control.style.left=GLOBE_CENTER.x+"px";
- scene.stage.append(control.querySelector('.meridian-grain-defs'),control);
+ scene.stage.append(control);
  const input=control.querySelector('[data-longitude]');
  const error=control.querySelector('#longitude-error');
  const confirm=control.querySelector('[data-apply-meridian]');
  let editing=false;
  let confirmedLongitude=null;
  input.addEventListener('focus',()=>input.select());
- input.addEventListener('pointerdown',event=>{
-  if(document.activeElement===input)return;
-  event.preventDefault();
-  input.focus();
- });
  function clearError(){
   input.removeAttribute('aria-invalid');
   error.hidden=true;
  }
- input.addEventListener('input',()=>{
-  const value=input.value.trim().replace(/^−/,'-');
+ function previewInput(){
+  const value=input.value.normalize('NFKC').trim().replace(/^−/,'-');
   const longitude=Number(value);
   if(!/^[+-]?\d+$/.test(value)||Math.abs(longitude)>180){
    input.setAttribute('aria-invalid','true');
@@ -72,11 +60,20 @@ export function mountMeridianSelection(scene){
    return;
   }
   clearError();
+  if(input.value!==value){
+   const start=input.selectionStart,end=input.selectionEnd;
+   input.value=value;
+   input.setSelectionRange(start,end);
+  }
   if(!scene.pickingMeridian&&longitude===confirmedLongitude)return;
   editing=true;
   scene.previewMeridian(longitude);
   editing=false;
+ }
+ input.addEventListener('input',event=>{
+  if(!event.isComposing)previewInput();
  });
+ input.addEventListener('compositionend',previewInput);
  input.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&!confirm.disabled)confirm.click();
  });
@@ -98,12 +95,19 @@ export function mountMeridianSelection(scene){
    input.focus({preventScroll:true});
    input.select();
   }
-  if(scene.meridianAligning||scene.measuring||scene.stage.dataset.viewMode==='orbit'||scene.stage.classList.contains('has-selection'))hint.hide();
+  const showHint=!scene.meridianAligning&&!scene.measuring&&
+   scene.stage.dataset.viewMode!=='orbit'&&!scene.stage.classList.contains('has-selection');
+  globeHintTarget.hidden=!showHint||scene.pickingMeridian;
+  if(!showHint)hint.hide();
   else if(scene.pickingMeridian)hint.show('选择经度，确认经线');
-  else hint.show('点按经线选择观测点',scene.canvas);
-  scene.canvas.setAttribute('aria-label',scene.pickingMeridian?'点按地球预选经线，随后确认':'点按所选经线选择观测点');
+  else {
+   positionGlobeHint();
+   hint.show('点击选择观测点纬度',globeHintTarget);
+  }
+  scene.canvas.setAttribute('aria-label',scene.pickingMeridian?'点按地球预选经线，随后确认':'点击所选经线，选择观测点纬度');
  }
  for(const event of ['globe-mode-change','meridian-selection-change','view-mode-change'])window.addEventListener(event,update);
+ window.addEventListener('globe-frame',positionGlobeHint);
  scene.stage.querySelector('[data-view-mode-button="earth"]').click();
  scene.beginMeridianSelection();update();
 }

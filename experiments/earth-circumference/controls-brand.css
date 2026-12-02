@@ -18,9 +18,7 @@ body .earth-stage-actions .stage-next {
 body .stage .earth-stage-actions .stage-back,
 body .timeline-stepper button,
 body .orbit-transport button,
-body .observation-orbit-axis button,
-body .rod-length-control button,
-body .meridian-stepper button:not([hidden]) {
+body .observation-orbit-axis button {
   background: var(--brand-60);
   border-color: var(--brand);
   color: var(--brand-ink);
@@ -29,22 +27,23 @@ body .meridian-stepper button:not([hidden]) {
 body .earth-stage-actions .stage-back:is(:hover, :focus-visible),
 body .timeline-stepper button:hover:not(:disabled),
 body .orbit-transport button:is(:hover, [aria-pressed="true"]),
-body .observation-orbit-axis button:hover:not(:disabled),
-body .rod-length-control button:hover:not(:disabled),
-body .meridian-stepper button:not([hidden]):hover,
-body .meridian-stepper button[data-apply-meridian]:not([hidden]) {
+body .observation-orbit-axis button:hover:not(:disabled) {
   background: var(--brand-highlight);
   border-color: var(--brand-60);
   color: var(--brand-ink);
 }
-body .observation-tabs button:is(:hover, [aria-selected="true"]),
-body .simple-calculation[data-next-step="formula"] [data-calculate] {
+body .observation-tabs button:is(:hover, [aria-selected="true"]) {
   background: var(--brand-highlight);
   border-color: var(--brand-ink);
   color: var(--brand-ink);
 }
-body .rod-length-bar {
-  background: linear-gradient(to right, var(--brand-60) var(--rod-fill), var(--brand-13) var(--rod-fill));
+body .rod-length-control [data-rod-increase] {
+  background: var(--brand-60);
+  color: var(--brand-ink);
+}
+body .rod-length-control [data-rod-increase]:hover:not(:disabled) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
 }
 body .calendar-card {
   background: var(--brand-60);
@@ -81,9 +80,31 @@ body .stage .meridian-selection {
   box-shadow: none;
   border: 0;
 }
-body .meridian-selection > .meridian-grain,
-body .view-mode-tabs > .meridian-grain { display: none; }
-body .meridian-stepper-field { border-radius: 999px; }
+body .meridian-stepper button:not([hidden]),
+body .meridian-stepper-field {
+  border: calc(2 * var(--type-unit)) solid var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-13);
+  color: var(--brand-ink);
+}
+body .meridian-stepper button:not([hidden]) { border-radius: 50%; }
+body .meridian-stepper button[data-longitude-step] { font-size: calc(19 * var(--type-unit)); }
+body .meridian-stepper-field {
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+body .meridian-stepper button[data-longitude-step^="-"] {
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+body .meridian-stepper button[data-longitude-step]:not([data-longitude-step^="-"]) {
+  background: var(--brand-60);
+}
+body .meridian-stepper button:not([hidden]):hover:not(:disabled) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+body .meridian-stepper-field:has(input[aria-invalid="true"]) { border-color: #ffbaab; }
 .meridian-stepper[data-operation-target] { border-radius: 999px; }
 
 body .view-mode-tabs {
@@ -92,9 +113,9 @@ body .view-mode-tabs {
   box-shadow: none;
 }
 body .view-mode-tabs .view-mode-tab {
-  width: 52px;
-  height: 52px;
-  min-width: 52px;
+  width: var(--stage-layout-control-size);
+  height: var(--stage-layout-control-size);
+  min-width: var(--stage-layout-control-size);
   border-radius: 50%;
   border: 1px solid transparent;
   background: transparent;
@@ -121,4 +142,13 @@ body .calendar-card { border-radius: 999px; }
 body .stage :is(.observation-panel, .calculation-panel) {
   --control-panel: var(--brand-22);
   box-shadow: 0 24px 64px #02060bb3;
+}
+
+.experiment-operation-tip.calculation-distance-tip[data-tooltip="operation"] {
+  background: var(--brand-tooltip);
+  border-color: color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip));
+}
+.geo-subsolar.distance-target[data-operation-target] {
+  --operation-glow: var(--brand-tooltip);
+  outline-color: var(--brand-tooltip);
 }

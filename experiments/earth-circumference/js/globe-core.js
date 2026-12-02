@@ -655,6 +655,7 @@ export function createScene(sceneRenderer) {
     state.focus={...overviewFocus};
     state.observation=0;
     state.roll=0;
+    state.gridOnly=0;
   }
 
   const rodCameraZoom=1.9;
@@ -682,7 +683,7 @@ export function createScene(sceneRenderer) {
     state.measuring = false;
     stage.classList.remove('is-measuring');
     window.dispatchEvent(new Event('globe-mode-change'));
-    animateCamera({ zoom: overviewZoom, fx: overviewFocus.x, fy: overviewFocus.y, observation: 0, roll: 0 },900);
+    animateCamera({ zoom: overviewZoom, fx: overviewFocus.x, fy: overviewFocus.y, observation: 0, roll: 0, gridOnly: 0 },900);
     updateUI();
     dirty = true;
   }

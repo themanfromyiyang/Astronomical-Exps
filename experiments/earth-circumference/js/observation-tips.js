@@ -4,7 +4,7 @@ export function mountObservationTips(scene){
  button.className='observation-tip observation-tip-selected';button.hidden=true;
  button.setAttribute('aria-label','观测所选位置的杆影');
  button.innerHTML=`<svg viewBox="130 0 400 400" aria-hidden="true"><image href="./assets/scene-open.png" width="660" height="400"/></svg><span class="observation-tip-action">观测 <span aria-hidden="true">↗</span></span>`;
- button.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('open-observation',{detail:{site:'selected',origin:button.getBoundingClientRect().toJSON()}})));
+ button.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('open-observation',{detail:{site:'selected'}})));
  scene.stage.append(button);
  const reference=scene.stage.querySelector('.geo-subsolar');
  function update(){

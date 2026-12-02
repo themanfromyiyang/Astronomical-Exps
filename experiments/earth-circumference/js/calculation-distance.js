@@ -2,9 +2,8 @@
 export function mountCalculationDistance(scene, host, { onStart, onDone }) {
   host.innerHTML='<svg viewBox="0 0 1600 900" aria-hidden="true"><path class="calculation-distance-path" pathLength="1"/><text class="calculation-distance-label" text-anchor="middle" hidden=""></text></svg>';
   const path=host.querySelector('path');
-  const selected=scene.stage.querySelector('.geo-selected');
   const reference=scene.stage.querySelector('.geo-subsolar');
-  const tip=new window.ExperimentUI.OperationTip(scene.stage,{target:selected,icon:'select',spotlight:true,className:'calculation-distance-tip'});
+  const tip=new window.ExperimentUI.OperationTip(scene.stage,{target:reference,className:'calculation-distance-tip'});
   const shade=document.createElement('div');
   shade.className='distance-focus-shade';shade.setAttribute('aria-hidden','true');
   scene.stage.append(shade);
@@ -16,14 +15,12 @@ export function mountCalculationDistance(scene, host, { onStart, onDone }) {
     if(value==='committing'){clearTimeout(focusTimer);scene.stage.classList.add('is-distance-focus');}
     if(value==='idle')clearFocus();
     scene.stage.classList.toggle('is-connecting-distance',value==='committing');
-    selected.classList.toggle('distance-target',value==='pickStart');
     reference.classList.toggle('distance-target',value==='pickEnd');
-    if(value==='pickStart')tip.show('点击观测点，确定测距起点',selected);
-    else if(value==='pickEnd')tip.show('点击太阳直射点确定终点',reference);
+    if(value==='pickEnd')tip.show('点击太阳直射点，确定测距终点');
     else tip.hide();
   }
   function exit(){host.querySelector('text').setAttribute('hidden','');animation?.cancel();animation=null;path.setAttribute('d','');phase('idle');}
-  function enter(){exit();onStart();phase('pickStart');}
+  function enter(){exit();onStart();phase('pickEnd');}
   function connect(){
     phase('committing');
     const arc=scene.measureArc(),cam=scene.camera();
@@ -50,13 +47,12 @@ export function mountCalculationDistance(scene, host, { onStart, onDone }) {
     animation.onfinish=finish;
   }
   function activate(event){
-    if(!scene.calculating||!['pickStart','pickEnd','committing'].includes(host.dataset.phase))return;
+    if(!scene.calculating||!['pickEnd','committing'].includes(host.dataset.phase))return;
     if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return;
     // Modal dialogs handle their own confirmation; the map only captures background clicks.
     if(event.target.closest('dialog:modal,.calculation-panel,.calculation-center-button,.stage-back,.astro-stage-progress'))return;
     event.preventDefault();event.stopPropagation();
-    if(host.dataset.phase==='pickStart'&&selected.contains(event.target))phase('pickEnd');
-    else if(host.dataset.phase==='pickEnd'&&reference.contains(event.target))connect();
+    if(host.dataset.phase==='pickEnd'&&reference.contains(event.target))connect();
   }
   scene.stage.addEventListener('click',activate,true);
   scene.stage.addEventListener('keydown',activate,true);

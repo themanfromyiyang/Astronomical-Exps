@@ -66,12 +66,114 @@ const scenarios = {
     const tabs = page.getByRole('tablist', { name: '主视图模式' });
     const orbit = tabs.getByRole('tab', { name: '公转观测', exact: true });
     const earth = tabs.getByRole('tab', { name: '自转观测', exact: true });
+    const title = page.locator('.experiment-heading');
+    const progress = page.locator('.astro-stage-progress');
+    const orbitViewport = page.locator('.orbit-viewport');
+    const date = orbitViewport.locator('.orbit-current-date');
+    const longitude = page.getByRole('group', { name: '经度步进' });
+    let firstLongitudeBox;
+    async function checkLayout(mode) {
+      const stage = page.locator(`#stage[data-view-mode="${mode}"]`);
+      await stage.waitFor();
+      await date.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
+      const frame = await stage.boundingBox();
+      const scale = frame.width / 1920;
+      const edge = 48 * scale;
+      const height = 64 * scale;
+      const [titleBox, progressBox, dateBox, tabsBox, orbitBox, earthBox] =
+        await Promise.all([title, progress, date, tabs, orbit, earth].map(item => item.boundingBox()));
+      function aligned(actual, expected, label) {
+        assert.ok(Math.abs(actual - expected) <= 1, `${label}: ${actual} vs ${expected}`);
+      }
+      for (const box of [titleBox, progressBox])
+        aligned(box.y - frame.y, edge, 'First-step top inset');
+      aligned(titleBox.x - frame.x, edge, 'Title left inset');
+      aligned(frame.x + frame.width - progressBox.x - progressBox.width, edge, 'Progress right inset');
+      const insets = await orbitViewport.evaluate(node => {
+        const style = getComputedStyle(node);
+        return ['--orbit-left', '--orbit-right', '--orbit-top', '--orbit-bottom']
+          .map(name => parseFloat(style.getPropertyValue(name)));
+      });
+      const [left, right, top, bottom] = insets.map(value => value * frame.width / 1600);
+      aligned(dateBox.x + dateBox.width / 2, frame.x + (frame.width + left - right) / 2, 'Date centered in orbit viewport');
+      aligned(frame.y + frame.height - dateBox.y - dateBox.height - bottom, 24 * frame.width / 1600, 'Date viewport bottom inset');
+      assert.ok(dateBox.y >= frame.y + top);
+      aligned(dateBox.height, height, 'Date badge height');
+      aligned(frame.x + frame.width - tabsBox.x - tabsBox.width, edge, 'Footer right inset');
+      aligned(frame.y + frame.height - tabsBox.y - tabsBox.height, edge, 'Footer bottom inset');
+      for (const box of [orbitBox, earthBox]) {
+        aligned(box.height, height, 'View tab height');
+        aligned(box.width, height, 'View tab width');
+      }
+      if (mode === 'earth') {
+        const box = await longitude.boundingBox();
+        aligned(box.y + box.height, tabsBox.y + tabsBox.height, 'Longitude and outer tab bottom');
+        aligned(box.height, orbitBox.height, 'Longitude and view tab height');
+        const longitudeStyles = await longitude.evaluate(node => ({
+          grain: Boolean(node.querySelector('.meridian-grain, [filter]')),
+          background: getComputedStyle(node).backgroundColor,
+          items: Array.from(node.children, child => {
+            const { width, height } = child.getBoundingClientRect();
+            const style = getComputedStyle(child);
+            return { width, height, button: child.matches('button'),
+              radius: style.borderTopLeftRadius, border: style.borderTopWidth,
+              step: child.matches('[data-longitude-step]'), fontSize: parseFloat(style.fontSize),
+              backgroundImage: style.backgroundImage };
+          })
+        }));
+        assert.equal(longitudeStyles.grain, false);
+        assert.equal(longitudeStyles.background, 'rgba(0, 0, 0, 0)');
+        assert.equal(longitudeStyles.items.length, 6);
+        for (const item of longitudeStyles.items) {
+          assert.equal(item.backgroundImage, 'none');
+          aligned(parseFloat(item.border) * frame.width / 1600, 2 * scale, 'Longitude border');
+          if (item.button) {
+            aligned(item.width, item.height, 'Round longitude button');
+            assert.equal(item.radius, '50%');
+          }
+          if (item.step) aligned(item.fontSize * frame.width / 1600, 19 * scale, 'Longitude step font');
+        }
+        const input = longitude.getByRole('textbox');
+        const initialValue = await input.inputValue();
+        for (const value of ['-180', '180']) {
+          await input.fill(value);
+          const text = await input.evaluate(node => {
+            const style = getComputedStyle(node);
+            const unit = node.nextElementSibling;
+            const unitBox = unit.getBoundingClientRect();
+            const fieldBox = node.parentElement.getBoundingClientRect();
+            const context = document.createElement('canvas').getContext('2d');
+            context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            return { value: node.value, unit: unit.textContent, fontSize: parseFloat(style.fontSize),
+              weight: style.fontWeight, fits: node.scrollWidth <= node.clientWidth &&
+                context.measureText(node.value).width <= node.clientWidth &&
+                unitBox.right <= fieldBox.right && unitBox.bottom <= fieldBox.bottom };
+          });
+          assert.equal(text.value, value);
+          assert.equal(text.unit, '°');
+          assert.equal(text.weight, '600');
+          aligned(text.fontSize * frame.width / 1600, 24 * scale, 'Longitude input font');
+          assert.ok(text.fits, `Longitude must fit: ${value}°`);
+          const current = await longitude.boundingBox();
+          aligned(current.y + current.height, tabsBox.y + tabsBox.height, 'Longitude limit bottom alignment');
+        }
+        await input.fill(initialValue);
+        firstLongitudeBox ??= box;
+        for (const dimension of boxDimensions)
+          aligned(box[dimension], firstLongitudeBox[dimension], `Longitude return ${dimension}`);
+      } else {
+        assert.equal(await longitude.isVisible(), false);
+      }
+      await page.locator('#timeline, .local-time-card').evaluateAll(controls =>
+        controls.forEach(control => {
+          if (control.getClientRects().length) throw new Error('Legacy time controls must stay hidden');
+        }));
+    }
     await orbit.click();
     return {
-      name: '公转与自转观测往返', anchors: [orbit, earth],
+      name: '公转与自转观测往返', anchors: [title, progress, tabs, orbit, earth],
       forward: () => earth.click(), back: () => orbit.click(),
-      a: () => page.locator('#stage[data-view-mode="orbit"]').waitFor(),
-      b: () => page.locator('#stage[data-view-mode="earth"]').waitFor()
+      a: () => checkLayout('orbit'), b: () => checkLayout('earth')
     };
   },
   'light-pollution': async page => {
@@ -153,6 +255,104 @@ const scenarios = {
 };
 
 const additionalScenarios = {
+  'earth-circumference': async page => {
+    const stage = page.locator('#stage');
+    const trigger = page.locator('.observation-tip-selected');
+    const panel = page.locator('.observation-panel');
+    const back = page.getByRole('button', { name: '返回选取观测点' });
+    const next = page.getByRole('button', { name: '下一步：计算地球周长' });
+    const decrease = panel.getByRole('button', { name: '缩短杆长' });
+    const increase = panel.getByRole('button', { name: '增长杆长' });
+    const slider = panel.getByRole('slider');
+    const rods = [decrease, panel.locator('.rod-length-bar'), increase];
+    await page.getByRole('button', { name: '确认经线' }).click();
+    await page.locator('#stage[data-meridian-state="confirmed"]').waitFor();
+    await acknowledgeSpotlight(page);
+    const point = await stage.evaluate(node => {
+      const scene = window.__globe;
+      const { centre, radius } = scene.camera();
+      const { normal } = scene.projectLatLon(scene.subsolarLat + 25, scene.selectedMeridian);
+      const frame = node.getBoundingClientRect();
+      const scale = frame.width / node.offsetWidth;
+      return { x: frame.x + (centre.x + normal[0] * radius) * scale,
+        y: frame.y + (centre.y - normal[1] * radius) * scale };
+    });
+    await page.mouse.click(point.x, point.y);
+    await trigger.waitFor();
+    let initialBoxes;
+    return {
+      name: '观测正午夹角进入与返回',
+      anchors: [page.locator('.experiment-heading'), page.locator('.astro-stage-progress')],
+      forward: () => trigger.click(), back: () => back.click(),
+      a: async () => {
+        await panel.waitFor({ state: 'hidden' });
+        await trigger.waitFor();
+        assert.equal(await page.locator('.earth-stage-actions').isVisible(), false);
+      },
+      b: async () => {
+        await panel.waitFor();
+        await next.waitFor();
+        const frame = await stage.boundingBox();
+        const scale = frame.width / 1920;
+        const [panelBox, backBox, nextBox, ...rodBoxes] = await Promise.all(
+          [panel, back, next, ...rods].map(control => control.boundingBox()));
+        const closeTo = (actual, expected, label) =>
+          assert.ok(Math.abs(actual - expected) <= 1, `${label}: ${actual} vs ${expected}`);
+        closeTo(panelBox.y - frame.y, 144 * scale, 'Observation panel top');
+        for (const box of [panelBox, nextBox])
+          closeTo(frame.x + frame.width - box.x - box.width, 48 * scale, 'Right inset');
+        closeTo(frame.y + frame.height - nextBox.y - nextBox.height, 48 * scale, 'Action bottom inset');
+        closeTo(nextBox.x - backBox.x - backBox.width, 16 * scale, 'Action gap');
+        closeTo(backBox.y, nextBox.y, 'Action alignment');
+        for (const box of [backBox, nextBox, ...rodBoxes])
+          closeTo(box.height, 64 * scale, 'Control height');
+        for (const [index, box] of rodBoxes.entries()) {
+          closeTo(box.y, rodBoxes[0].y, 'Rod control alignment');
+          if (index) assert.ok(box.x >= rodBoxes[index - 1].x + rodBoxes[index - 1].width);
+        }
+        const viewportBox = await panel.locator('.observation-viewport').boundingBox();
+        const viewport = panel.locator('.observation-viewport');
+        const pole = viewport.locator('#site-pole');
+        const readouts = ['#altitude-label', '#shadow-result', '#rod-label'].map(id => viewport.locator(id));
+        async function measurePreview() {
+          const labelBoxes = [];
+          for (const label of readouts) {
+            assert.ok((await label.textContent()).trim());
+            assert.match(await label.evaluate(node => getComputedStyle(node).fontFamily), /Alibaba PuHuiTi 3/);
+            const box = await label.boundingBox();
+            assert.ok(box && box.x >= viewportBox.x && box.y >= viewportBox.y &&
+              box.x + box.width <= viewportBox.x + viewportBox.width &&
+              box.y + box.height <= viewportBox.y + viewportBox.height, 'Readout must fit the observation viewport');
+            for (const previous of labelBoxes) {
+              assert.ok(box.x >= previous.x + previous.width || previous.x >= box.x + box.width ||
+                box.y >= previous.y + previous.height || previous.y >= box.y + box.height,
+              'Observation readouts must not overlap');
+            }
+            labelBoxes.push(box);
+          }
+          return pole.boundingBox();
+        }
+        const boxes = [panelBox, backBox, nextBox, ...rodBoxes];
+        initialBoxes ??= boxes;
+        for (const [index, box] of boxes.entries())
+          for (const dimension of boxDimensions)
+            closeTo(box[dimension], initialBoxes[index][dimension], `Observation return ${dimension}`);
+        const rodLength = Number(await slider.inputValue());
+        const originalRod = await measurePreview();
+        await decrease.click();
+        assert.equal(Number(await slider.inputValue()), rodLength - 10);
+        await readouts[1].waitFor();
+        const shorterRod = await measurePreview();
+        closeTo(shorterRod.x, originalRod.x, 'Rod contact horizontal position');
+        closeTo(shorterRod.y + shorterRod.height, originalRod.y + originalRod.height, 'Rod contact baseline');
+        closeTo(shorterRod.width, originalRod.width, 'Rod thickness');
+        closeTo(shorterRod.x + shorterRod.width / 2, viewportBox.x + viewportBox.width / 2, 'Rod centered on sand');
+        assert.ok(shorterRod.height < originalRod.height);
+        await increase.click();
+        assert.equal(Number(await slider.inputValue()), rodLength);
+      }
+    };
+  },
   'lunar-crater-height': [
     async page => {
       const outline = page.locator('#start');

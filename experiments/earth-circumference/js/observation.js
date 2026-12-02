@@ -1,9 +1,13 @@
 import { mountShadowMeasurement } from './shadow-measurement.js';
-// Local scene coordinates. Keep framing anchored to the ground contact line.
+// Keep the ground contact point at the horizontal center of the sand.
 const GROUND_Y = 355;
+const ROD_X = 330;
+const ROD_WIDTH = 150 * 71 / 794;
+const MAX_ROD_LENGTH = 100;
 
 export function mountObservation(scene){
  const panel=document.createElement('section');panel.className='observation-panel';panel.hidden=true;
+ const rodCaption='<span class="brand-quantity-caption"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6h3v5h2V6h3v3h2V6h3v5h2V6h5v12H2z"/></svg><span>杆长 <var>L</var></span></span>';
  panel.innerHTML=`<h2 class="observation-heading">观测杆与阳光夹角</h2>
  <div class="observation-viewport style-soft"><svg class="site-scene" viewBox="0 0 660 400" role="group" aria-label="正午杆与阳光夹角">
  <defs><clipPath id="site-light-clip"><rect x="0" y="0" width="660" height="400"/></clipPath></defs>
@@ -14,10 +18,19 @@ export function mountObservation(scene){
  <g class="measurement-explanation"><path id="site-ray" stroke="#fff4c8" stroke-width="3" stroke-dasharray="8 4" fill="none"/>
  <circle id="site-sun" r="19" fill="#fff1b7"/>
  <path id="altitude-arc" stroke="#fff4ca" stroke-width="3" fill="none"/>
- <text id="altitude-label" class="local-label"/><text id="shadow-result" class="local-label"/></g><text id="rod-label" class="local-label">100 cm</text>
- <circle cx="330" cy="${GROUND_Y}" r="4" fill="#fff4cb"/></g></svg><div class="subsolar-zero-note" hidden>太阳直射点：正午影长为0</div>
+ <text id="altitude-label" class="local-label" x="26" y="51" text-anchor="start"><tspan class="math-variable">θ</tspan><tspan data-local-angle></tspan></text><text id="shadow-result" class="local-label" y="386" text-anchor="middle"/></g>
+ <text id="rod-label" class="local-label" x="634" y="51" text-anchor="end"><tspan class="math-variable">L</tspan><tspan data-local-rod> = 100 cm</tspan></text>
+ <circle cx="${ROD_X}" cy="${GROUND_Y}" r="4" fill="#fff4cb"/></g></svg><div class="subsolar-zero-note" hidden>太阳直射点：正午影长为0</div>
  <div class="measure-entry-hint" role="note"><span>点击右上角尺子</span><b>开始测量影长</b></div></div>
- <div class="observation-footer"><div class="rod-length-control"><button type="button" data-rod-decrease aria-label="缩短杆长">−</button><label class="rod-length-bar"><span>杆长 L</span><input type="range" min="10" max="100" step="10" value="100" data-rod-range aria-label="杆长，10 到 100 厘米"><output data-rod-value>100 cm</output></label><button type="button" data-rod-increase aria-label="增长杆长">＋</button></div></div>`;
+ <div class="observation-footer"><div class="rod-length-control brand-quantity-group">
+  <button class="brand-action brand-action--icon-only" type="button" data-rod-decrease aria-label="缩短杆长">−</button>
+  <label class="rod-length-bar brand-quantity">
+   <span class="brand-quantity-face">${rodCaption}<output data-rod-value>100 cm</output></span>
+   <span class="brand-quantity-face brand-quantity-fill" aria-hidden="true">${rodCaption}<span data-rod-fill-value>100 cm</span></span>
+   <input type="range" min="10" max="${MAX_ROD_LENGTH}" step="10" value="${MAX_ROD_LENGTH}" data-rod-range aria-label="杆长，10 到 100 厘米">
+  </label>
+  <button class="brand-action brand-action--icon-only" type="button" data-rod-increase aria-label="增长杆长">＋</button>
+ </div></div>`;
  const globeRod=document.createElementNS('http://www.w3.org/2000/svg','svg');
  globeRod.classList.add('observation-globe-rod');
  globeRod.setAttribute('viewBox','0 0 1600 900');
@@ -64,19 +77,20 @@ export function mountObservation(scene){
  const solarRayPaths=[...panel.querySelectorAll('.site-solar-ray')];
  const measurement=mountShadowMeasurement(panel);scene.measurements=measurement;scene.calibration={rod:100,ground:100};
  function setRodLength(value){
-  const next=Math.max(10,Math.min(100,Math.round(Number(value)/10)*10));
+  const next=Math.max(10,Math.min(MAX_ROD_LENGTH,Math.round(Number(value)/10)*10));
   if(next===scene.calibration.rod)return;
   scene.calibration.rod=next;
   const range=q('[data-rod-range]');
   range.value=String(next);
-  range.parentElement.style.setProperty('--rod-fill',`${100*(next-range.min)/(range.max-range.min)}%`);
+  range.parentElement.style.setProperty('--fill',`${100*(next-range.min)/(range.max-range.min)}%`);
   q('[data-rod-value]').textContent=`${next} cm`;
+  q('[data-rod-fill-value]').textContent=`${next} cm`;
   q('[data-rod-decrease]').disabled=next<=10;
-  q('[data-rod-increase]').disabled=next>=100;
+  q('[data-rod-increase]').disabled=next>=MAX_ROD_LENGTH;
   measurement.clearSelected();
   update();
  }
- let selected='selected',openingAnimation=null,revealKey='',revealAnimations=[],framingKey='';
+ let selected='selected',revealKey='',revealAnimations=[];
  function paintSolarRays(altitude,direction,day){
   const group=q('#site-solar-rays');
   group.style.display=day?'':'none';
@@ -110,37 +124,38 @@ export function mountObservation(scene){
  const ratio=day?Math.tan(delta*Math.PI/180):0;
  const direction=selected==='selected'?paintGlobeRod(true,a,lat,delta):1;
  const rod=scene.calibration.rod;
- const pxPerCm=1.5;
- const h=rod*pxPerCm,s=h*ratio,tip=330+direction*s,top=GROUND_Y-h;
+ // Fit the longest available rod and its shadow for this latitude once, so
+ // adjusting the rod does not change scale, ground contact, or thickness.
+ const pxPerCm=Math.min(1.5, (ROD_X-28)/(MAX_ROD_LENGTH*Math.max(ratio,1)));
+ const h=rod*pxPerCm,s=h*ratio,tip=ROD_X+direction*s,top=GROUND_Y-h;
  const saved=measurement.snapshot().selected;
  const measured=selected==='selected'&&saved.saved&&day;
  const measuredShadow=measured?saved.value*pxPerCm:s;
- const measuredTip=330+direction*(measured?saved.value*pxPerCm:s);
- const shownAltitude=measured?Math.atan2(rod,saved.value)*180/Math.PI:alt;
+ const measuredTip=ROD_X+direction*measuredShadow;
  paintSolarRays(alt,direction,day);
  panel.classList.toggle('has-shadow-result',measured);
  const art=q('.site-scene');
  art.classList.toggle('is-revealed',measured);
  const rayLength=Math.hypot(measuredShadow,h)||1;
- const sx=330-direction*measuredShadow/rayLength*110,sy=top-h/rayLength*110;
+ const sx=ROD_X-direction*measuredShadow/rayLength*110,sy=top-h/rayLength*110;
  q('#site-background').setAttribute('href',selected==='selected'?'./assets/scene-open.png':'./assets/scene-dry.png');
- const pole=q('#site-pole'),w=h*71/794;pole.setAttribute('x',330-w/2);pole.setAttribute('y',top);pole.setAttribute('width',w);pole.setAttribute('height',h);
- q('#rod-label').textContent=`${rod.toFixed(0)} cm`;
- q('#site-shadow').setAttribute('stroke-width',Math.max(2,w*.72));
- q('#rod-label').setAttribute('x','265');q('#rod-label').setAttribute('y',(GROUND_Y+top)/2);
+ const pole=q('#site-pole');
+ pole.setAttribute('x',ROD_X-ROD_WIDTH/2);
+ pole.setAttribute('y',top);
+ pole.setAttribute('width',ROD_WIDTH);
+ pole.setAttribute('height',h);
+ q('[data-local-rod]').textContent=` = ${rod.toFixed(0)} cm`;
  q('#site-shadow').style.visibility=day?'visible':'hidden';
- q('#site-shadow').setAttribute('d',day?`M330 ${GROUND_Y}H${tip}`:'');
+ q('#site-shadow').setAttribute('d',day?`M${ROD_X} ${GROUND_Y}H${tip}`:'');
  q('#site-ray').setAttribute('pathLength','1');
  q('#site-ray').setAttribute('d',measured?`M${sx} ${sy}L${measuredTip} ${GROUND_Y}`:'');
  q('#site-sun').setAttribute('cx',sx);q('#site-sun').setAttribute('cy',sy);
  const start=Math.PI/2,end=Math.atan2(h,direction*measuredShadow);
- const r=Math.max(22,Math.min(48,h*.45));
- const path=measured?Array.from({length:25},(_,i)=>{const t=start+(end-start)*i/24;return `${i?'L':'M'}${330+Math.cos(t)*r} ${top+Math.sin(t)*r}`;}).join(' '):'';
+ const r=Math.min(48,h*.45);
+ const path=measured?Array.from({length:25},(_,i)=>{const t=start+(end-start)*i/24;return `${i?'L':'M'}${ROD_X+Math.cos(t)*r} ${top+Math.sin(t)*r}`;}).join(' '):'';
  q('#altitude-arc').setAttribute('pathLength','1');
  q('#altitude-arc').setAttribute('d',path);
- const altitudeX=330+Math.cos((start+end)/2)*(r+55)+20;
- const altitudeY=top+Math.sin((start+end)/2)*(r+35);
- q('#altitude-label').setAttribute('x',altitudeX);q('#altitude-label').setAttribute('y',altitudeY);q('#altitude-label').textContent=measured?`θ ${delta.toFixed(1)}°`:'';
+ q('[data-local-angle]').textContent=measured?` = ${delta.toFixed(1)}°`:'';
  const nextReveal=[lat,a.subLat,rod,selected].join(',');
  if(measured&&nextReveal!==revealKey){
   revealKey=nextReveal;revealAnimations.forEach(animation=>animation.cancel());revealAnimations=[];
@@ -150,25 +165,8 @@ export function mountObservation(scene){
   }
  }
 
- const shadowLabelX=(330+measuredTip)/2,shadowLabelY=372;
- q('#shadow-result').setAttribute('x',shadowLabelX);q('#shadow-result').setAttribute('y',shadowLabelY);q('#shadow-result').textContent=measured?`${saved.value.toFixed(1)} cm`:'';
- const geometry=q('#site-geometry');
- art.style.transform='none';
- const nextFraming=[lat,a.subLat,rod,selected,measured].join(',');
- if(nextFraming!==framingKey){
-  framingKey=nextFraming;
-  geometry.removeAttribute('transform');
-  if(measured){
-   // Fit both directions around the ground contact line while the backdrop stays fixed.
-   const bounds=geometry.getBBox();
-   const zoom=Math.min(2.15,612/Math.max(1,bounds.width),
-    (GROUND_Y-24)/Math.max(1,GROUND_Y-bounds.y),
-    (400-12-GROUND_Y)/Math.max(1,bounds.y+bounds.height-GROUND_Y));
-   const tx=330-(bounds.x+bounds.width/2)*zoom;
-   const ty=GROUND_Y*(1-zoom);
-   geometry.setAttribute('transform',`translate(${tx} ${ty}) scale(${zoom})`);
-  }
- }
+ q('#shadow-result').setAttribute('x',(ROD_X+measuredTip)/2);
+ q('#shadow-result').textContent=measured?`${saved.value.toFixed(1)} cm`:'';
  q('.measure-entry-hint').hidden=day;
  q('.measure-entry-hint').textContent=day?'':'太阳在地平线以下，请返回选择有正午日照的位置';
  q('.site-scene').dataset.altitude=alt;q('.site-scene').dataset.shadowTip=tip;q('.site-scene').dataset.pxPerCm=pxPerCm;
@@ -179,32 +177,21 @@ export function mountObservation(scene){
  q('[data-rod-decrease]').addEventListener('click',()=>setRodLength(scene.calibration.rod-10));
  q('[data-rod-increase]').addEventListener('click',()=>setRodLength(scene.calibration.rod+10));
  q('[data-rod-decrease]').disabled=scene.calibration.rod<=10;
- q('[data-rod-increase]').disabled=scene.calibration.rod>=100;
+ q('[data-rod-increase]').disabled=scene.calibration.rod>=MAX_ROD_LENGTH;
  window.addEventListener('open-observation',event=>{
   selected=event.detail?.site==='subsolar'?'subsolar':'selected';
-  openingAnimation?.cancel();
   scene.enterMeasure();update();
-  const origin=event.detail?.origin;
-  if(origin&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-   const rect=scene.stage.getBoundingClientRect(),scale=rect.width/1600;
-   const x=(origin.left-rect.left)/scale-panel.offsetLeft,y=(origin.top-rect.top)/scale-panel.offsetTop;
-   openingAnimation=panel.animate([
-    {transformOrigin:'0 0',transform:`translate(${x}px,${y}px) scale(${origin.width/scale/panel.offsetWidth},${origin.height/scale/panel.offsetHeight})`,opacity:1},
-    {transformOrigin:'0 0',transform:'translate(0,0) scale(1,1)',opacity:1}
-   ],{duration:900,easing:'cubic-bezier(.22,.68,.2,1)'});
-  }
  });
  document.querySelector('.geo-subsolar')?.addEventListener('click',event=>{
   if(!scene.stage.classList.contains('has-selection')||scene.stage.classList.contains('aligning-point')||scene.calculating)return;
   if(!scene.measuring&&!scene.stage.classList.contains('at-local-noon'))return;
   event.stopPropagation();
-  window.dispatchEvent(new CustomEvent('open-observation',{detail:{site:'subsolar',origin:event.currentTarget.getBoundingClientRect().toJSON()}}));
+  window.dispatchEvent(new CustomEvent('open-observation',{detail:{site:'subsolar'}}));
  });
  document.querySelector('.geo-selected')?.addEventListener('click',event=>{
   if(!scene.measuring||scene.calculating)return;
   event.stopPropagation();
-  window.dispatchEvent(new CustomEvent('open-observation',{detail:{site:'selected',origin:event.currentTarget.getBoundingClientRect().toJSON()}}));
+  window.dispatchEvent(new CustomEvent('open-observation',{detail:{site:'selected'}}));
  });
- document.fonts.ready.then(()=>{framingKey='';update();});
  window.addEventListener('measurement-change',update);window.addEventListener('globe-frame',update);window.addEventListener('globe-mode-change',update);window.addEventListener('view-mode-change',update);update();
 }
