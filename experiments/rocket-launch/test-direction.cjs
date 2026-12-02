@@ -306,7 +306,7 @@ async function run(browser, viewport, offline = false) {
     assert(globeColors > 16, 'the orbital shot uses the textured globe');
     assert.deepEqual(await forceLabels(), ['引力', '引力']);
     assert.equal(await page.locator('#next').isDisabled(), true);
-    assert.equal(await page.locator('#direction-conclusion').isHidden(), true);
+    assert.equal(await page.locator('.direction-conclusion:visible').count(), 0);
     await phase('straight', 'fall');
     if(!offline){
       assert.deepEqual(await page.evaluate(() => ['straight', 'turn'].map(RocketModel.scene.directionPullingBack)), [true, false]);
@@ -317,8 +317,10 @@ async function run(browser, viewport, offline = false) {
       return direction.straight.phase === 'landed' && direction.turn.phase === 'orbited';
     });
     assert.equal(await page.locator('#next').isEnabled(), true);
-    const conclusion = page.getByRole('dialog', { name: '转向的一侧成功入轨' });
+    const conclusion = page.getByRole('dialog', { name: '成功入轨' });
+    const landing = page.getByRole('dialog', { name: '回落地面' });
     assert(await conclusion.isVisible());
+    assert(await landing.isVisible());
     const [cardBounds, rightBounds] = await Promise.all([conclusion.boundingBox(), right.boundingBox()]);
     assert(cardBounds.y > rightBounds.y + rightBounds.height);
     const pointerX = await conclusion.evaluate(card => {
@@ -332,8 +334,9 @@ async function run(browser, viewport, offline = false) {
     await page.waitForFunction(age => RocketModel.scene.state.age > age + .25, completed.age);
     assert.equal((await state()).turn, 'orbited');
     await shot('05-双屏结果');
-    await conclusion.getByRole('button', { name: '关闭说明' }).click();
+    await conclusion.getByRole('button', { name: '关闭成功入轨说明' }).click();
     assert(await conclusion.isHidden());
+    assert(await landing.isVisible());
 
     const bounds = await page.locator('#app').evaluate(app => {
       const outer = app.getBoundingClientRect();

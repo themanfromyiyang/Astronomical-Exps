@@ -487,10 +487,11 @@ function setDirectionAction(button,label,icon=''){
 }
 let syncDirectionConclusion=()=>{};
 function mountDirectionControls(){
- const conclusion=document.createElement('div');
- conclusion.id='direction-conclusion';
- conclusion.dataset.tipSide='below';
- conclusion.hidden=true;
+ const results={
+  straight:['回落地面','载荷缺少水平速度，升到最高点后在重力作用下回落。'],
+  turn:['成功入轨','载荷除了升到高处，还需要足够的水平速度。']
+ };
+ const resultTips=[];
  const panels=document.createElement('div');
  panels.className='direction-panels';
  for(const condition of DIRECTION_CONDITIONS){
@@ -500,7 +501,17 @@ function mountDirectionControls(){
   heading.textContent=directionNames[condition];
   panel.setAttribute('aria-labelledby',heading.id);
   panel.append(heading);
-  if(condition==='turn')panel.append(conclusion);
+  const conclusion=document.createElement('div');
+  conclusion.className='direction-conclusion';
+  conclusion.dataset.tipSide='below';
+  conclusion.hidden=true;
+  panel.append(conclusion);
+  const result=results[condition];
+  const info=new ExperimentUI.InfoTooltip(conclusion,{
+   closeLabel:'关闭'+result[0]+'说明',
+   onClose:()=>{info.hide();fire.focus();}
+  });
+  resultTips.push({info,result});
   panels.append(panel);
  }
  $('#parts').append(panels);
@@ -524,21 +535,20 @@ function mountDirectionControls(){
  description.textContent='哪一种发射方式能让卫星进入轨道？';
  question.append(description);
  $('#controls').before(question);
- const info=new ExperimentUI.InfoTooltip(conclusion,{
-  onClose:()=>{info.hide();fire.focus();}
- });
  let resultShown=false;
  syncDirectionConclusion=(started,done)=>{
   question.hidden=started;
   if(done===resultShown)return;
   resultShown=done;
-  if(done)info.show('转向的一侧成功入轨','载荷除了升到高处，还需要足够的水平速度。');
-  else info.hide();
+  for(const {info,result} of resultTips){
+   if(done)info.show(...result);
+   else info.hide();
+  }
  };
  c.setAttribute('aria-label','垂直发射对照。左侧无水平推力，右侧有水平推力。轨迹与时间为教学示意。');
  syncDirectionControls();
  return ()=>{
-  info.hide();
+  for(const {info} of resultTips)info.hide();
   question.remove();
   panels.remove();
   syncDirectionConclusion=()=>{};
