@@ -6,10 +6,10 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 #stage { position:absolute;width:1600px;height:900px;left:calc((100% - var(--turn-panel-space)) / 2);top:50%;transform:translate(-50%,-50%);transform-origin:center;overflow:hidden;isolation:isolate; }
 .hall,.pendulum,.city-layer { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
 /* Keep the globe, stand, overlays and controls in the same local coordinates. */
-#stage { --globe-shift-x:-24px;--globe-lift:-64px; }
+#stage { --globe-shift-x:-24px;--globe-shift-y:51px; }
 :is(.earth-shadow,.meridian-base,.meridian-stem,.ring-contact-ao,.ball-base-ao,
     #globe,#globeObservatory,#cityMarkers,#stage1Readout,.globe-turn) {
-  translate:var(--globe-shift-x) var(--globe-lift);
+  translate:var(--globe-shift-x) var(--globe-shift-y);
 }
 .hall { object-fit:cover; }
 .hall-screen-rim { fill:none;stroke:#afcaff;stroke-width:3;opacity:.28; }
@@ -158,67 +158,65 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 #stage1Readout {
   position:absolute;visibility:hidden;width:max-content;padding:7px 11px;z-index:20;
   transform:translateY(-50%);
-  border:1px solid #ffe29b9c;border-radius:9px;
-  background:#10243bf2;color:#edf5ff;pointer-events:none;
+  border:1px solid var(--brand-60);border-radius:999px;
+  background:var(--brand-22);color:var(--brand-ink);box-shadow:var(--brand-shadow);pointer-events:none;
 }
 #stage1Readout[data-side="left"] { transform:translate(-100%,-50%); }
 #stage1Readout::before {
-  content:"";position:absolute;top:50%;left:-8px;width:8px;height:12px;
-  transform:translateY(-50%);
-  background:#ffe29b;
-  clip-path:polygon(0 50%,100% 0,100% 100%);
+  content:"";position:absolute;top:50%;left:-5px;width:8px;height:8px;
+  transform:translateY(-50%) rotate(45deg);
+  background:inherit;
+  border:solid var(--brand-60);border-width:0 0 1px 1px;
 }
-#stage1Readout[data-side="left"]::before { left:auto;right:-8px;transform:translateY(-50%) scaleX(-1); }
+#stage1Readout[data-side="left"]::before { left:auto;right:-5px;transform:translateY(-50%) rotate(225deg); }
 .location-heading { display:flex;align-items:center;gap:8px;white-space:nowrap; }
-.location-icon { width:19px;height:19px;flex:none;fill:none;stroke:#ffe29b;stroke-width:1.8;stroke-linejoin:round; }
-.location-coordinates { color:#ffe29b;font-variant-numeric:tabular-nums; }
+.location-icon { width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round; }
+.location-coordinates {font-variant-numeric:tabular-nums; }
 .location-coordinates strong { font-weight:500; }
 .city:focus-visible .hit { stroke:#dae7ff;stroke-width:1.5; }
 .hall-readouts {
-  position:absolute;left:calc(124px + var(--globe-shift-x));top:672px;z-index:19;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
-  width:438px;padding:12px;border:1px solid #afcaff65;border-radius:20px;
-  background:rgb(23 47 72 / 68%);backdrop-filter:blur(12px);
-  box-shadow:0 8px 24px #04112540,inset 0 1px #e1f2ff22;
-  color:#edf5ff;pointer-events:none;
+  position:absolute;left:calc(124px + var(--globe-shift-x));top:40px;z-index:19;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;
+  width:438px;padding:8px 12px;border:1px solid var(--brand-60);border-radius:20px;
+  background:var(--brand-22);box-shadow:0 24px 64px #02060bb3;
+  color:var(--brand-ink);pointer-events:none;
 }
 #trailOverviewToggle {
-  position:absolute;left:12px;top:10px;width:62px;height:42px;padding:5px;
-  border:1px solid #a9c8eb80;border-radius:12px;background:#0c2038;
+  position:absolute;left:12px;top:8px;width:62px;height:42px;padding:5px;
+  border:0;border-radius:999px;background:var(--brand-60);
   cursor:pointer;pointer-events:auto;touch-action:manipulation;
 }
 #trailOverviewToggle span {
-  display:block;width:27px;height:30px;border-radius:6px;background:#c7d9eb;
+  display:block;width:30px;height:30px;border-radius:50%;background:var(--brand-ink);
 }
-#trailOverviewToggle[aria-checked="true"] { background:#245f75;border-color:#9ae7de; }
-#trailOverviewToggle[aria-checked="true"] span { translate:22px 0;background:#b0f4e8; }
+#trailOverviewToggle:is(:hover, :focus-visible, [aria-checked="true"]) { background:var(--brand-highlight); }
+#trailOverviewToggle[aria-checked="true"] span { translate:22px 0; }
 #stage.fp-parameter-open #trailOverviewToggle,#stage.no-background #trailOverviewToggle { visibility:hidden; }
 .hall-readouts[data-empty] { width:86px;height:64px; }
 .hall-readouts[data-empty] :is(#precessionReadout,#swingReadout) { display:none; }
 #stage.trail-overview #globeObservatory { visibility:hidden; }
 #stage.trail-overview .city.selected :is(.dot,.name,.coord) { visibility:visible; }
 .city-trail-tips { pointer-events:none; }
-.city-trail-tip rect,.city-trail-tip polygon { fill:#132f49;stroke:#83b5d3;stroke-width:1.4; }
-.city-trail-bob { fill:#fff3bc;stroke:#14253d;stroke-width:1.4; }
-.city-trail-tip path { fill:none;stroke:#91eee1;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round; }
+.city-trail-disc,.city-trail-tip polygon { fill:var(--brand-surface);stroke:var(--brand-60);stroke-width:1.4; }
+.city-trail-bob { fill:#fff3bc;stroke:var(--brand-ink);stroke-width:1.4; }
+.city-trail-tip path { fill:none;stroke-linecap:round;stroke-linejoin:round; }
 .precession-readout { margin:0; }
 #precessionReadout {
   grid-area:1 / 1 / 3 / 4;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;
 }
 #swingReadout { grid-area:2 / 3;display:grid; }
 .precession-readout .metric {
-  display:grid;grid-template-rows:auto 1fr;gap:2px;padding:7px 8px;
-  border-radius:8px;background:rgb(5 23 43 / 44%);white-space:nowrap;
+  display:grid;grid-template-rows:auto 1fr;gap:2px;padding:4px 8px;
+  border-radius:8px;background:var(--brand-13);white-space:nowrap;
 }
 .precession-readout .latitude-metric {
   grid-column:1 / -1;display:flex;align-items:baseline;justify-content:space-between;
-  gap:12px;padding:0 8px 7px 72px;border-radius:0;border-bottom:1px solid #b9d9ff55;background:none;
+  gap:12px;padding:0 8px 5px 72px;border-radius:0;border-bottom:1px solid var(--brand-60);background:none;
 }
 .latitude-metric dt::before {
   content:"";display:inline-block;width:.42em;height:.42em;margin-right:.42em;
-  border-radius:50%;background:#c9e4fb;vertical-align:.14em;
+  border-radius:50%;background:var(--brand);vertical-align:.14em;
 }
-.precession-readout dt { color:#d2e3f4; }
 .precession-readout dd { position:relative;margin:0;font-variant-numeric:tabular-nums; }
 .metric-value-group { display:inline-flex;align-items:baseline;gap:4px; }
 .latitude-metric .metric-value-group { gap:0; }
@@ -239,7 +237,7 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 @keyframes metric-arrow-down { from{opacity:0;transform:translateY(-9px)}35%{opacity:1}to{opacity:1;transform:none} }
 @media(prefers-reduced-motion:reduce){.metric-value,.metric-value output,.metric-delta{animation:none!important}}
 /* Top progress control (extracted from EXP-04). */
-.astro-stage-progress { position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:30; }
+.astro-stage-progress { position:absolute;inset-block-start:40px;inset-inline-end:40px;z-index:30; }
 .stage-next { position:absolute;right:45px;bottom:28px;z-index:35;min-width:158px;min-height:58px;padding:12px 25px;color:#fff0c9;background:#28446b;border:1px solid #c4d8ef;border-radius:14px 12px 15px 11px;font-family:inherit;font-size:22px;line-height:1.3;cursor:pointer;box-shadow:0 3px 10px #07122680;animation:stage-next-in .45s ease-out; }
 .stage-next[hidden] { display:none; }.stage-next:hover,.stage-next:focus-visible { background:#385c89; }
 @keyframes stage-next-in { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
@@ -336,6 +334,10 @@ html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#000;user
 /* Pointer selection keeps the circular city marker; keyboard focus uses it too. */
 #cityMarkers .city:focus { outline:none; }
 #cityMarkers .city:focus-visible .ring { stroke:#fff1b5;stroke-width:3;opacity:1; }
-.city-hint-anchor { position:absolute;width:1px;height:1px;pointer-events:none; }
 
 .precession-readout .metric {border-radius:7px;}
+
+/* Projected SVG targets use a glow on the point itself. */
+.city[data-operation-target] .dot {
+  filter:drop-shadow(0 0 4px var(--brand-22)) drop-shadow(0 0 8px var(--brand-22));
+}

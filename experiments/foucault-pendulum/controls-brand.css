@@ -1,5 +1,5 @@
 /* Data 08 for fixed controls. */
-.hall-readouts, .fp-demo-speed {
+.fp-demo-speed {
   background: var(--brand-surface);
   border: 1px solid var(--brand-60);
   color: var(--brand-13);
@@ -14,11 +14,7 @@
   fill: var(--brand);
   stroke: var(--brand-13);
 }
-#paramButton .parameter-button-label, .precession-readout dt { color: var(--brand-13); }
-#trailOverviewToggle { background: var(--brand-surface); border-color: var(--brand-60); }
-#trailOverviewToggle span { background: var(--brand-40); }
-#trailOverviewToggle:is(:hover, [aria-checked="true"]) { background: var(--brand-highlight); border-color: var(--brand-60); }
-#trailOverviewToggle:is(:hover, [aria-checked="true"]) span { background: var(--brand-ink); }
+#paramButton .parameter-button-label { color: var(--brand-13); }
 .fp-parameter-dialog {
   background: var(--brand-22);
   border-color: var(--brand-60);
@@ -81,5 +77,3 @@
 }
 
 #stage .stage-next svg { vertical-align: middle; }
-#trailOverviewToggle { border-radius: 999px; }
-#trailOverviewToggle span { border-radius: 50%; }

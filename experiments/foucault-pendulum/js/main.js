@@ -9,8 +9,8 @@ import {mountDebug} from './debug-panel.js';
 import {lighting,grid,pedestal,defaultPedestal,background} from './lighting.js';
 import {createMotion} from './pendulum-model.js?v=20261126-swing-plane';
 import { createTexturedRenderer } from './globe-renderer.js';
-import { mountGlobeObservatory } from './globe-observatory.js?v=20261129-live-trails';
-import { createCityMarkers, CITIES } from './city-markers.js?v=20261129-live-trails';
+import { mountGlobeObservatory } from './globe-observatory.js?v=20261202-trail-strokes';
+import { createCityMarkers, CITIES } from './city-markers.js?v=20261202-south-tip';
 import { mountProgress } from './progress.js';
 import { mountGlobeTurnPanel } from './globe-turn-panel.js?v=20261129-readout-panel';
 
@@ -58,25 +58,25 @@ const swingSurface=document.querySelector('#swingSurface');
 let paramMode=false;
 const markers=createCityMarkers(document.querySelector('#cityMarkers'));
 let selectedCity=null, trailOverview=false;
-const cityGesture=new window.ExperimentHints.GestureHint();
-const cityBubble=new window.ExperimentHints.NameBubble();
-let hintTarget=null;
-const cityHintAnchor=document.createElement('span');
-cityHintAnchor.className='city-hint-anchor';cityHintAnchor.setAttribute('aria-hidden','true');stage.append(cityHintAnchor);
-function syncCityHint(){
-  const target=!selectedCity&&!trailOverview&&!paramMode&&!document.hidden&&!drag?.moved
-    ?document.querySelector('#cityMarkers .city:not(.hidden) .dot'):null;
-  if(target){
-    const point=target.getBoundingClientRect(),bounds=stage.getBoundingClientRect(),ratio=bounds.width/1600;
-    cityHintAnchor.style.left=((point.left+point.width/2-bounds.left)/ratio+45)+'px';
-    cityHintAnchor.style.top=((point.top-bounds.top)/ratio-55)+'px';
+const cityTip = new window.ExperimentUI.OperationTip(stage, {
+  spotlight: 'foucault-city-selection',
+});
+let hintTarget = null;
+function syncCityHint() {
+  const target = !selectedCity && !trailOverview && !paramMode && !document.hidden && !drag?.moved
+    ? document.querySelector('#cityMarkers .city:not(.hidden)') : null;
+  if (target === hintTarget) {
+    if (target) cityTip.reposition();
+    return;
   }
-  if(target===hintTarget)return;
-  cityGesture.hide();cityBubble.hide();hintTarget=target;
-  if(target){cityGesture.show({target,mode:'tap'});cityBubble.show({target:cityHintAnchor,text:'点击地球上的城市'});}
+  hintTarget = target;
+  if (target) cityTip.show('点击地球上的城市', target);
+  else cityTip.hide();
 }
-document.addEventListener('visibilitychange',syncCityHint);
-window.addEventListener('pagehide',()=>{cityGesture.destroy();cityBubble.destroy();hintTarget=null;});
+document.addEventListener('visibilitychange', syncCityHint);
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) cityTip.destroy();
+});
 
 // Pendulum model config (Stage 1: deflection follows the selected city's latitude).
 // The ideal pendulum period depends on length; mass cancels from its equation.
@@ -96,11 +96,23 @@ const locationName=document.querySelector('#locationName');
 const locationLat=document.querySelector('#locationLat');
 const swingPeriodMetric=createPeriodMetric(document.querySelector('#swingReadout .metric-value'),document.querySelector('#hallSwingPeriod'));
 const hallReadouts=document.querySelector('#hallReadouts');
+// A slight eastward offset keeps Sydney's vertical preview clear of the
+// latitude labels while Paris and the other cities remain on the near side.
+const cityLongitudes=CITIES.filter(city=>Math.abs(city.lat)<90).map(city=>city.lon);
+const overviewLongitude=((Math.min(...cityLongitudes)+Math.max(...cityLongitudes))/2+12)*Math.PI/180;
 const trailOverviewToggle=document.querySelector('#trailOverviewToggle');
+let overviewFocus=null;
 trailOverviewToggle.addEventListener('click',()=>{
   trailOverview=!trailOverview;
   trailOverviewToggle.setAttribute('aria-checked',String(trailOverview));
   stage.classList.toggle('trail-overview',trailOverview);
+  if(trailOverview){
+    focusLongitude(overviewLongitude);
+    overviewFocus=cityFocus;
+  }else{
+    if(cityFocus===overviewFocus)cityFocus=null;
+    overviewFocus=null;
+  }
   dirty=true;
   wake();
 });

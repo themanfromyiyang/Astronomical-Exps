@@ -9,7 +9,10 @@ const SWING_PERIOD = 1.8;
 const PRECESSION_RATE = 1.15;
 const SAMPLE_INTERVAL = .025;
 const TRAIL_LIMIT = 480;
-const TRAIL_COLOR = '#7af2df';
+export const miniatureTrailStrokes = [
+  { color: '#06273be8', width: 4.5 },
+  { color: '#7af2df', width: 2.5 },
+];
 const COLOR = '#c6b5ff';
 
 const ring = Array.from({length: 33}, (_, i) => {
@@ -161,12 +164,11 @@ export function mountGlobeObservatory(canvas) {
       trailConnected = false;
       samples.forEach(appendSample);
     }
-    ctx.strokeStyle = '#06273be8';
-    ctx.lineWidth = 4.5;
-    ctx.stroke(trailPath);
-    ctx.strokeStyle = TRAIL_COLOR;
-    ctx.lineWidth = 2.5;
-    ctx.stroke(trailPath);
+    for (const { color, width } of miniatureTrailStrokes) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(trailPath);
+    }
 
     const sector = [pivot, ...arc, pivot];
     path(sector);
