@@ -1,2 +1,91 @@
-const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs');
-(async()=>{let b=await chromium.launch({channel:'chrome',headless:false});try{for(const offline of [false,true]){let p=await b.newPage({viewport:{width:1920,height:1080}}),errors=[];p.on('pageerror',e=>errors.push(e.message));if(offline)await p.route(/^https?:/,r=>r.abort());await p.goto(offline?require('url').pathToFileURL(path.resolve('dist/light-pollution/index.html')).href:(process.env.CITY_URL||'http://127.0.0.1:8643/experiments/light-pollution/city-night/index.html'));await p.waitForFunction(()=>document.body.dataset.ready==='true'&&!!window.lightingUI);await p.evaluate(()=>{scenePreview.setTrafficOptions({paused:true});scenePreview.setMediaOptions({paused:true});lightingUI.select('stadium')});const brightness=name=>p.getByRole('radio',{name,exact:true});const gain=()=>p.evaluate(()=>scenePreview.state().gains.stadium);assert(await brightness('极亮').isChecked());assert.equal(await gain(),1);const toggle=p.getByRole('radio',{name:'通宵打开',exact:true});assert(await toggle.isChecked());const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const pixels=()=>p.evaluate(()=>[[1000,750],[900,650],[800,450],[1400,300]].map(x=>scenePreview.pixel(...x)));await p.getByRole('radio',{name:'关闭',exact:true}).check();await settle();const zero=await pixels();await brightness('极亮').check();await settle();const full=await pixels();assert.equal(await gain(),1);await brightness('中亮').check();await settle();const middle=await pixels();assert.equal(await gain(),.5);const energy=rgb=>rgb.slice(0,3).reduce((sum,value)=>sum+value,0);assert(energy(zero[0])<energy(middle[0])&&energy(middle[0])<energy(full[0]),'stand pixels brighten across all three levels');await p.getByRole('radio',{name:'使用时打开',exact:true}).check();await settle();assert.deepEqual(await pixels(),zero,'usage mode disables artwork, ambient and skyglow');assert.equal(await gain(),.5);await toggle.check();await settle();assert.deepEqual(await pixels(),middle);await p.evaluate(()=>{lightingUI.close();lightingUI.select('stadium')});assert(await toggle.isChecked());if(!offline){fs.mkdirSync('artifacts/city-night-stadium-brightness-20261129',{recursive:true});await p.locator('aside').screenshot({path:'artifacts/city-night-stadium-brightness-20261129/panel.png'});}assert.deepEqual(errors,[]);await p.close()}console.log('PASS stadium: usage mode equals zero light including skyglow, stored gain restored, panel state retained, HTTP and offline');}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright');
+
+const urls = [
+  process.env.CITY_URL || 'http://127.0.0.1:7549/experiments/light-pollution/',
+  pathToFileURL(path.resolve('dist/light-pollution/index.html')).href
+];
+
+async function verify(page, url) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  if (url.startsWith('file:')) await page.route(/^https?:/, route => route.abort());
+  await page.goto(url);
+  await page.waitForFunction(() => document.body.dataset.ready === 'true');
+  await page.evaluate(() => {
+    scenePreview.setTrafficOptions({paused:true});
+    scenePreview.setMediaOptions({paused:true});
+  });
+  const settle = () => page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const stats = () => page.evaluate(() => scenePreview.stats());
+  const pixels = () => page.evaluate(() => [[1040,855],[890,735],[1098,568]].map(
+    point => scenePreview.pixel(...point).slice(0,3).reduce((sum, value) => sum+value, 0)
+  ));
+  const panel = page.getByRole('group', {name:'体育场照明时段'});
+  const useOnly = panel.getByRole('radio', {name:'使用时打开'});
+  const overnight = panel.getByRole('radio', {name:'通宵打开'});
+  const marker = page.locator('.marker[data-id="stadium"]');
+  await marker.click();
+  assert.equal(await page.locator('#panel-body').getByRole('radio').count(), 2);
+  assert(await overnight.isChecked());
+  await settle();
+  const full = await pixels();
+  const initial = await stats();
+  await useOnly.check();
+  await settle();
+  const off = await pixels();
+  assert(full[1] > off[1]+50 && full[2] > off[2]+50, 'the pitch and floodlight turn off');
+  await overnight.check();
+  await settle();
+  assert.deepEqual(await pixels(), full);
+
+  const global = page.getByRole('button', {name:'调光', exact:true});
+  const presets = page.getByRole('group', {name:'照明档位'});
+  const setPreset = async name => {
+    if (await global.getAttribute('aria-expanded') === 'false') await global.click();
+    await presets.getByRole('radio', {name,exact:true}).check();
+    await settle();
+  };
+  await setPreset('全暗');
+  const dark = await pixels();
+  await setPreset('必要照明');
+  const essential = await pixels();
+  assert(essential[0] > dark[0]+12 && essential[0] < full[0]-15, 'the exterior windows glow faintly');
+  assert(essential[1] < full[1]-50 && essential[2] < full[2]-50, 'the pitch and floodlight stay dark');
+  await marker.click();
+  assert(await useOnly.isChecked());
+  await overnight.check();
+  await settle();
+  assert((await pixels())[1] > essential[1]+50, 'the panel can turn the stadium back on');
+  await useOnly.check();
+  await settle();
+  assert.deepEqual(await pixels(), essential, 'switching off restores perimeter-only lighting');
+  await setPreset('全暗');
+  assert.deepEqual(await pixels(), dark);
+  await setPreset('极亮');
+  await marker.click();
+  assert(await overnight.isChecked());
+  const final = await stats();
+  await settle();
+  assert.equal((await stats()).staticDraws, final.staticDraws);
+  assert.equal(final.uploads, initial.uploads);
+  assert.equal(final.errors, 0);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({url,full,off,essential,dark}));
+}
+
+(async () => {
+  const browser = await chromium.launch({channel:'chrome'});
+  try {
+    for (const url of urls) {
+      const page = await browser.newPage({viewport:{width:1920,height:1080}});
+      try { await verify(page,url); } finally { await page.close(); }
+    }
+  } finally { await browser.close(); }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
