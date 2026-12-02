@@ -71,8 +71,8 @@
 .assembly-preview>.assembly-telescope{z-index:1}
 .assembly-preview>.assembly-installed-primary{z-index:2}
 .assembly-preview>.assembly-installed-secondary{z-index:3}
-.assembly-preview>.assembly-optical-path{z-index:4}
-.observatory .assembly-front{z-index:5;clip-path:polygon(0 0,18% 0,18% 25%,34% 25%,34% 0,100% 0,100% 100%,0 100%)}
+.assembly-preview>.assembly-optical-path{z-index:5}
+.observatory .assembly-front{z-index:4;clip-path:polygon(0 0,18% 0,18% 25%,34% 25%,34% 0,100% 0,100% 100%,0 100%)}
 
 /* Click placement remains discoverable on whiteboards without dragging. */
 .assembly-placement-hint{position:absolute;z-index:18;left:48px;top:390px;width:280px;margin:0;color:#e8f2ff;font:500 24px/1.6 var(--font-ui,system-ui);text-shadow:0 2px 5px #142643;pointer-events:none;}
