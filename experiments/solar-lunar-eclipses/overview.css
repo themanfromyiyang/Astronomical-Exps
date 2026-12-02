@@ -290,11 +290,16 @@ input[type=range]::-moz-range-track{height:4px;background:#647183}input[type=ran
 #whatIfFrame {
   position: absolute;
   inset: 0;
-  padding: 9px;
-  background: url("assets/earth/grain-ref-512.png") repeat, linear-gradient(145deg, #fff1ab, #edc85e);
-  background-size: 256px 256px, auto;
-  background-blend-mode: soft-light;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  --edge-light: rgb(0 0 0 / 46%);
+  --edge-fade: 26px;
+  background: url("assets/earth/grain-ref-512.png") repeat, var(--what-if-yellow);
+  background-size: 320px 320px;
+  background-blend-mode: hard-light;
+  mask:
+    linear-gradient(to bottom, var(--edge-light), transparent var(--edge-fade)),
+    linear-gradient(to top, var(--edge-light), transparent var(--edge-fade)),
+    linear-gradient(to right, var(--edge-light), transparent var(--edge-fade)),
+    linear-gradient(to left, var(--edge-light), transparent var(--edge-fade));
   opacity: 0;
   pointer-events: none;
   z-index: 10;

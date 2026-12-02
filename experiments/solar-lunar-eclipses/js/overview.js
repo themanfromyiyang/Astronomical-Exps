@@ -728,7 +728,7 @@ function showWhatIfInfo(){
  stage.dataset.whatIfPhase='info';
  whatIfToggle.inert=true;
  whatIfInfo.show('两个 400 倍',
-  '太阳直径约是月球直径的 400 倍。地球到太阳的距离 l 约是地球到月球的距离 d 的 400 倍。因此，从地面看，太阳和月球几乎一样大。');
+  '太阳直径约是月球直径的 400 倍。当地球到太阳的距离 l 约为地球到月球的距离 d 的 400 倍时，从地面看，太阳和月球才显得大小相近。');
  infoHost.setAttribute('aria-modal','true');
  infoHost.focus({preventScroll:true});
 }
