@@ -731,7 +731,7 @@ if(step===2){
 if(isVerticalFlight()){
  const {started,paused}=velScene.state;
  if(started&&!paused&&directionOpening.phase!=='complete'){
-  const event=directionOpening.advance(lastDt*(directionOpening.phase==='ascent'?.32:1.8));
+  const event=directionOpening.advance(lastDt*(directionOpening.phase==='ascent'?1:1.8));
   if(event==='wait')directionOpening.trigger();
   if(event==='complete')velScene.beginDirectionFlight();
  }
