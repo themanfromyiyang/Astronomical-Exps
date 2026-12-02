@@ -55,7 +55,6 @@
   anchor.tabIndex=-1;anchor.focus({preventScroll:true});
  };
  N.stageObjective={get pending(){return Boolean(previewTimer)||stage.inert||dialog.open;}};
- stage.addEventListener('newton-course-restart',()=>{current=null;});
  N.course.subscribe(sync);sync(N.course.get());
  window.addEventListener('pagehide',()=>{cancel();pending(false);});
 })(window.Newton);

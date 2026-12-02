@@ -9,7 +9,6 @@
 .observatory:not([data-stage=mirrors]) #course-progress .newton-task-progress__popup{left:0;right:auto;transform-origin:top left}
 #mirror-guide-anchor{position:absolute;width:2px;height:2px;pointer-events:none}
 #course-progress .course-restart{display:block;margin:10px auto 0;border:0;background:transparent;color:#b9cbe0;font:inherit;font-size:13px;cursor:pointer}
-.exp-bubble{white-space:normal;max-width:min(360px,calc(100vw - 24px));font-size:15px;line-height:1.6}
 .observatory[data-stage=mirrors] .specimen-check,.observatory[data-stage=mirrors] #mirror-drop-slot{display:none!important}
 .observatory[data-stage=mirrors] .rail-carriage{cursor:grab}
 .observatory[data-stage=mirrors] .rail-carriage:active,.observatory[data-stage=mirrors] #viewport.is-dragging-mirror{cursor:grabbing}
@@ -27,7 +26,15 @@
 .observatory[data-stage=mirrors] .specimen-button:disabled{pointer-events:none;outline:none!important;cursor:default}
 .observatory[data-stage=mirrors] .specimen-button:disabled .mirror-art{transform:none!important;filter:drop-shadow(0 9px 5px #07162866)!important}
 #mounted-mirror-controls{position:absolute;z-index:9;width:110px;text-align:center;color:#e8f2ff;pointer-events:auto}
-#mounted-mirror-controls button{position:absolute;display:block;width:64px;height:64px;margin:0;padding:8px;border:1px solid #a9bddb88;border-radius:16px;background-color:#304c70;background-image:radial-gradient(circle,#c4e3f124 .6px,transparent .9px),linear-gradient(145deg,#617b9e88,#263c5e55);background-size:3px 3px,100% 100%;box-shadow:inset 0 1px 1px #d8e9ff33,0 3px 8px #0b193d44;cursor:pointer}
+#mounted-mirror-controls button{position:absolute;display:block;width:64px;height:64px;margin:0;padding:8px;border:1px solid #a9bddb88;border-radius:16px;background-color:#304c70;background-image:radial-gradient(circle,#c4e3f124 .6px,transparent .9px),linear-gradient(145deg,#617b9e88,#263c5e55);background-size:3px 3px,100% 100%;cursor:pointer}
+:where(#mounted-mirror-controls) button{box-shadow:inset 0 1px 1px #d8e9ff33,0 3px 8px #0b193d44;}
+.experiment-operation-tip.newton-mount-tip[data-tooltip="operation"] {
+  background: var(--brand-tooltip);
+  border-color: color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip));
+}
+#mounted-mirror-controls :is([data-remove-optic], [data-mount-optic])[data-operation-target] {
+  --operation-glow: var(--brand-tooltip);
+}
 #mounted-mirror-controls button img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #14233e55)}
 #mounted-mirror-controls button:hover img,#mounted-mirror-controls button:focus-visible img{filter:brightness(1.15) drop-shadow(0 2px 3px #14233e55)}
 #mounted-mirror-controls button:focus-visible{outline:none}

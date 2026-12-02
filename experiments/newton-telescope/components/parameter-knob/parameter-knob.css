@@ -1,7 +1,28 @@
 /* Private rotary control: no shared-component or global range overrides. */
-.observation-scene .observation-sliders{left:48px;top:552px;width:456px;height:270px;display:flex;gap:6px;}
+.observation-scene .observation-sliders {
+  --knob-width: 148px;
+  --knob-gap: 18px;
+  left: 48px;
+  top: 552px;
+  width: max-content;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(3, var(--knob-width));
+  gap: 10px var(--knob-gap);
+}
+.observation-sliders::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: calc(var(--knob-width) + var(--knob-gap) / 2 - .5px);
+  inline-size: calc(var(--knob-width) + var(--knob-gap) + 1px);
+  block-size: 216px;
+  border-inline: 1px solid color-mix(in srgb, var(--brand-60) 45%, transparent);
+  pointer-events: none;
+}
 .observation-scene .observation-sliders[hidden]{display:none;}
-.newton-parameter-knob{position:relative;width:148px;flex:none;text-align:center;font-variant-numeric:tabular-nums;color:#f3e8cc;}
+.newton-parameter-knob{position:relative;min-width:0;text-align:center;font-variant-numeric:tabular-nums;color:#f3e8cc;}
 .newton-parameter-knob>label{display:block;font-size:23px;font-weight:700;line-height:32px;margin-bottom:8px;color:#e5ecf5;}
 .newton-parameter-dial{position:relative;width:144px;height:144px;margin:0 auto;touch-action:none;cursor:ew-resize;border-radius:50%;}
 .newton-parameter-dial>img{position:absolute;width:164px;height:164px;left:-10px;top:-10px;pointer-events:none;user-select:none;}
@@ -23,8 +44,7 @@
 .newton-knob-position-dot{position:absolute;left:calc(50% - 6px);top:-5px;width:12px;height:12px;border-radius:50%;background:#f8ca72;border:2px solid #fff1cf;box-shadow:0 1px 3px #10213c88;}
 .newton-knob-readout{margin-top:8px;}
 
-.observation-scene .observation-sliders{height:320px;flex-wrap:wrap;align-content:flex-start;row-gap:10px}
-.newton-power-readout{width:456px;display:grid;gap:3px;text-align:center;padding:6px 12px;border:1px solid #b9cee14d;border-radius:12px;background:#102540dd;color:#e5ecf5}
+.newton-power-readout{grid-column:1/-1;display:grid;gap:3px;text-align:center;padding:6px 12px;border:1px solid #b9cee14d;border-radius:12px;background:#102540dd;color:#e5ecf5}
 .newton-power-readout>span{font:400 20px/27px var(--font-ui)}
 .newton-power-readout>output{font:500 30px/34px var(--font-ui);color:#ffe3a2;font-variant-numeric:tabular-nums}
 

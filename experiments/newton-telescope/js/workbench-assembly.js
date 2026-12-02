@@ -4,7 +4,7 @@
  const stage=document.querySelector('.observatory'),tray=document.querySelector('.assembly-mirror-tray'),caption=document.querySelector('.assembly-caption');
  caption.innerHTML='<strong>组装牛顿望远镜</strong><span role="status" aria-live="polite"></span><small></small><button type="button" class="assembly-reset">重新组装</button><button type="button" class="assembly-next">进入观测 →</button>';
  const message=caption.querySelector('[role=status]'),progress=caption.querySelector('small'),next=caption.querySelector('.assembly-next');
- message.className='assembly-placement-feedback';message.hidden=true;stage.append(message);
+ message.className='assembly-placement-feedback experiment-compact-toast';message.hidden=true;stage.append(message);
  function feedback(text){message.textContent=text;message.hidden=false;}
  function clearFeedback(){message.textContent='';message.hidden=true;}
  const hint=document.createElement('p');hint.className='assembly-placement-hint';hint.setAttribute('aria-live','polite');stage.append(hint);

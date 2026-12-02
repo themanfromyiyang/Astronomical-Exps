@@ -214,7 +214,8 @@ async function inspectTooltips(page) {
         } else {
           const target = byMarker[0];
           row.target = target.id || target.tagName.toLowerCase() + '.' + [...target.classList].join('.');
-          if (target.id === 'separation-pause') {
+          if (target.id === 'separation-pause' ||
+              target.matches('#mounted-mirror-controls :is([data-remove-optic], [data-mount-optic])')) {
             const style = getComputedStyle(tip);
             const tail = getComputedStyle(tip, '::after');
             const reference = document.createElement('span');
@@ -229,7 +230,7 @@ async function inspectTooltips(page) {
             const tailBorder = tip.dataset.tipSide === 'above' ? tail.borderBottomColor : tail.borderTopColor;
             if (transparent(fill) || style.backgroundColor !== fill || tail.backgroundColor !== fill ||
                 style.borderBottomColor !== border || tailBorder !== border) {
-              report('rocket separation tip and pointer must use the brand highlight and 45% ink border');
+              report('operation tip and pointer must use the brand highlight and 45% ink border');
             }
           }
           if (!visible(target) || target.contains(tip) || tip.contains(target)) report('target must be a separate visible control');
@@ -338,3 +339,32 @@ async function checkTooltipFlow(page, experiment, collect) {
 }
 
 module.exports.checkTooltipFlow = checkTooltipFlow;
+
+async function checkNewtonMountTooltips(page, collect) {
+  const operation = page.locator('.experiment-operation-tip[data-tooltip="operation"]:visible');
+  const installation = page.locator('dialog.operation-spotlight[open]').filter({
+    has: page.locator('.newton-install-gesture')
+  });
+  if (await installation.isVisible()) {
+    await installation.getByRole('button', { name: '我知道了' }).press('Space');
+    await installation.waitFor({ state: 'hidden' });
+  }
+  await page.evaluate(() => Newton.course.mountMirror('plane'));
+  const remove = page.getByRole('button', { name: '取下镜片', exact: true });
+  const mount = page.getByRole('button', { name: '放上镜片', exact: true });
+  const removeTip = operation.filter({ hasText: '取下镜片' });
+  const mountTip = operation.filter({ hasText: '放上镜片' });
+  await remove.hover();
+  await removeTip.waitFor();
+  await collect('取下镜片操作提示');
+  await remove.click();
+  await removeTip.waitFor({ state: 'hidden' });
+  await page.locator('[data-mirror="plane"]').click();
+  await mount.focus();
+  await mountTip.waitFor();
+  await collect('放上镜片操作提示');
+  await mount.press('Enter');
+  await mountTip.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => Newton.course.get().mirrorMounted);
+}
+module.exports.checkNewtonMountTooltips = checkNewtonMountTooltips;

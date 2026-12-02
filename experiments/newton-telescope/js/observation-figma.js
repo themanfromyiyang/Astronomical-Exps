@@ -77,7 +77,7 @@
   const guide=document.createElement('div');guide.className='observation-aim-guide';guide.hidden=true;
   const reticle=document.createElement('i');reticle.className='observation-aim-reticle';reticle.setAttribute('aria-hidden','true');
   const direction=document.createElement('span');direction.className='observation-aim-direction';direction.textContent='➤';direction.setAttribute('aria-hidden','true');
-  const aimHint=document.createElement('span');aimHint.className='observation-aim-hint';aimHint.setAttribute('role','status');
+  const aimHint=document.createElement('span');aimHint.className='observation-aim-hint experiment-compact-toast';aimHint.setAttribute('role','status');
   guide.append(reticle,direction,aimHint);$('.planet-viewport').append(guide);
   const close=$('.observation-close');
   // Animate the complete right-hand preview as one layer. A parent layer also

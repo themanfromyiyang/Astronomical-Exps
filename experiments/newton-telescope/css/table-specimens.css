@@ -32,7 +32,6 @@
 
 /* One label rhythm for all five tabletop specimens. Keep the hit area fixed. */
 .observatory[data-stage=mirrors] :is(.specimen-button>span,.table-lens-name){position:absolute;left:0;right:0;top:160px;bottom:auto;margin:0;font-size:22px;line-height:28px;text-align:center;pointer-events:none;}
-.observatory[data-stage=mirrors] :is(.specimen-button,.table-lens-button):is([aria-pressed=true],[data-specimen-tip=true]) >span{visibility:hidden;}
 
 /* Focus hit target and readout stay above the beam canvas (z-index 3). */
 #focus-marker.newton-focus-control{position:absolute;z-index:40;width:0;height:0;padding:0;border:0;background:none;transform:none;pointer-events:auto;}

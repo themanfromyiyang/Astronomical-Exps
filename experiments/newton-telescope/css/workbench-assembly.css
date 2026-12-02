@@ -34,7 +34,7 @@
 
 /* Keep the old instruction panel hidden; placement feedback lives on the stage. */
 .assembly-preview .assembly-caption{display:none}
-.assembly-placement-feedback{position:absolute;z-index:60;left:50%;top:610px;transform:translateX(-50%);width:max-content;max-width:720px;padding:16px 24px;border:2px solid #f4cb83;border-radius:16px;background:#213b58;color:#fff0cc;font:500 24px/1.5 var(--font-ui,system-ui);text-align:center;box-shadow:0 6px 20px #07162866;pointer-events:none;}
+.assembly-placement-feedback{position:absolute;z-index:60;left:50%;top:610px;transform:translateX(-50%);width:max-content;max-width:720px;font:600 var(--type-body)/1.5 var(--font-ui,system-ui);text-align:center;box-shadow:0 6px 20px #07162866;pointer-events:none;}
 .observatory:not([data-stage=assembly]) .assembly-placement-feedback{display:none}
 .assembly-mirror-tray .loose-mirror{position:relative;height:188px;font-family:var(--font-ui,system-ui);}
 .assembly-mirror-tray .loose-mirror>span{position:absolute;display:block;left:0;right:0;top:160px;margin:0;color:#e8f2ff;font-size:22px;line-height:28px;text-align:center;text-shadow:0 2px 4px #142643;pointer-events:none;white-space:nowrap;}

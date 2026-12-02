@@ -54,8 +54,13 @@
           item.title = step.lockReason || '尚未解锁';
         }
         if (step.completed) item.classList.add('brand-stepper--done');
-        const number = document.createElement('b');
-        number.textContent = String(index + 1);
+        const number = document.createElement('span');
+        number.className = 'step-number';
+        if (step.completed) {
+          number.innerHTML = '<svg viewBox="0 0 24 24" role="img" aria-label="已完成"><path fill="currentColor" d="M2 12l3-3 4 4 9-9 3 3L9 19z"/></svg>';
+        } else {
+          number.textContent = String(index + 1);
+        }
         const label = document.createElement('span');
         label.className = 'newton-stepper__label';
         label.textContent = step.label;

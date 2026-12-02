@@ -7,9 +7,9 @@
  inspectionTarget.setAttribute('aria-label','查看已组装的牛顿望远镜');
  inspectionTarget.title='查看已组装的牛顿望远镜';inspectionTarget.hidden=true;stage.append(inspectionTarget);
  const completionFeedback=document.createElement('div');
- completionFeedback.className='assembly-complete-feedback';
+ completionFeedback.className='assembly-complete-feedback experiment-compact-toast';
  completionFeedback.setAttribute('role','status');completionFeedback.setAttribute('aria-live','polite');
- completionFeedback.innerHTML='<span class="assembly-complete-feedback__check" aria-hidden="true">✓</span><span><strong>组装完成</strong><small>观察光线经主镜、副镜进入目镜</small></span>';
+ completionFeedback.innerHTML='<svg class="assembly-complete-feedback__check" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M2 12l3-3 4 4 9-9 3 3L9 19z"/></svg><span><strong>组装完成</strong><small>观察光线经主镜、副镜进入目镜</small></span>';
  stage.append(completionFeedback);
  let panel,dispose,resetVersion,leaving;
  let autoDelay=0,previousAssemblyDone=false,completionToken=0;

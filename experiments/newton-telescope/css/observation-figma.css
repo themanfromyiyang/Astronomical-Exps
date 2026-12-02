@@ -116,7 +116,7 @@
 .observation-aim-reticle::before,.observation-aim-reticle::after{content:"";position:absolute;background:#f0d5a799;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:1px}
 .observation-aim-reticle::after{width:1px;height:42px}
 .observation-aim-direction{position:absolute;font-size:23px;color:#ffe3a5;text-shadow:0 0 9px #e1bd6877}
-.observation-aim-hint{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);padding:7px 14px;border-radius:18px;background:#0c1c38d9;font-size:14px;line-height:1.4;white-space:nowrap}
+.observation-aim-hint{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);line-height:1.4;white-space:nowrap}
 .observation-aim-guide[data-acquired=true]{color:#c7f7e0}
 .observation-aim-guide[data-acquired=true] .observation-aim-reticle{border-color:#b4edcf66}
 .observation-is-open .preview-badge{bottom:24px;right:auto;left:50%;transform:translateX(-50%);font-size:18px;color:#c9d9f2}
@@ -222,7 +222,6 @@
 .observation-targets button.is-completing .observation-completion-star{animation:newton-observation-complete 1.2s ease-out both}
 @keyframes newton-observation-complete{0%,100%{opacity:.48;transform:scale(1)}50%{opacity:1;transform:scale(1.333)}}
 @media(prefers-reduced-motion:reduce){.observation-targets button.is-completing .observation-completion-star{animation-name:newton-observation-complete-still;animation-duration:.6s}@keyframes newton-observation-complete-still{0%,90%{opacity:1}100%{opacity:.48}}}
-.observation-aim-hint{font-size:20px}
 
 .observation-photo-credit{position:absolute;top:660px;left:0;width:100%;margin:0;text-align:center;color:#bccbe0;font:400 11.667px/16px var(--font-ui);pointer-events:auto}
 .observation-photo-credit[hidden]{display:none!important}

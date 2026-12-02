@@ -11,7 +11,7 @@
   if(valid)tip.show('放下以安装镜片');else tip.hide();
  }
  function start(button,e){
-  end();N.courseInteractions.bubble.hide();N.courseInteractions.guide.hide();
+  end();N.courseInteractions.actions.hide();N.courseInteractions.guide.hide();
   const lens=button.dataset.tableLens,key=lens||button.dataset.mirror;
   ghost=document.createElement('div');ghost.className='mirror-drag-preview';const img=button.querySelector('img').cloneNode();img.className='';img.draggable=false;ghost.append(img);document.body.append(ghost);
   hint=new ExperimentHints.AffordanceHint(img,{contour:lens?TableLensContours[key]:CourseContours[key],overlayRoot:ghost});hint.setEnabled(true);hint.layer.classList.add('drag-white-outline');

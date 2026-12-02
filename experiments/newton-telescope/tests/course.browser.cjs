@@ -30,7 +30,7 @@ await page.click('[data-eyepiece="25"]');await page.click('#record-observation')
 assert.equal(await page.evaluate(()=>Newton.course.get().complete),true);await page.screenshot({path:'artifacts/observation.png'});
 await page.click('.newton-task-progress__toggle');await page.click('[data-step=mirrors]');await page.waitForTimeout(1000);await page.click('.newton-task-progress__toggle');await page.click('[data-step=observation]');assert.equal(await page.evaluate(()=>Newton.course.get().installed.length),2);
 assert.equal(await page.locator('.newton-task-progress__toggle').getAttribute('aria-expanded'),'false');await page.setViewportSize({width:1024,height:768});await page.waitForTimeout(500);await page.screenshot({path:'artifacts/compact.png'});
-await page.click('.newton-task-progress__toggle');await page.click('#restart-course');assert.equal(await page.locator('[data-step=observation]').getAttribute('aria-disabled'),'true');
+await page.click('.newton-task-progress__toggle');await page.evaluate(()=>Newton.course.restart());assert.equal(await page.locator('[data-step=observation]').getAttribute('aria-disabled'),'true');
 await page.reload();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>Newton.course.get().stage),'mirrors');
 await page.emulateMedia({reducedMotion:'reduce'});await page.reload();
 await placeMirror('plane');await placeMirror('concave');await placeMirror('convex');await page.evaluate(()=>{for(const lens of ['concave','convex'])Newton.course.mountLens(lens);});await enterAssembly();

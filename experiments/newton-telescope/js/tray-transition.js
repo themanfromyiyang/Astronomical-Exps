@@ -31,7 +31,7 @@
  async function run(value,commit,prepare=()=>{}){
   if(busy||value===stage.dataset.trayPage||N.course.get().stage!=='mirrors')return false;
   const from=stage.dataset.trayPage,direction=from==='mirrors'?1:-1,token=++epoch;
-  prepare();lab().darkroom.endDrag();N.mirrorDragVisual.end();N.courseInteractions.guide.hide();N.courseInteractions.bubble.hide();
+  prepare();lab().darkroom.endDrag();N.mirrorDragVisual.end();N.courseInteractions.guide.hide();N.courseInteractions.actions.hide();
   busy=true;restoreInert=stage.inert;restoreBusy=stage.getAttribute('aria-busy');stage.inert=true;stage.setAttribute('aria-busy','true');stage.dataset.trayTransition='preparing';notice.hidden=true;
   try{
    await decode(value);if(token!==epoch)return false;

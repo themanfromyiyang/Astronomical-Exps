@@ -17,7 +17,7 @@
     if(manual){
       if(busy||target===N.course.get().stage||!N.course.canEnter(target,{manual:true}))return false;
       N.app.telescope.lab.darkroom.endDrag();N.mirrorDragVisual?.end();
-      N.courseInteractions?.guide.hide();N.courseInteractions?.bubble.hide();N.courseCompletion?.dismiss();
+      N.courseInteractions?.guide.hide();N.courseInteractions?.actions.hide();N.courseCompletion?.dismiss();
       return N.course.enter(target,{manual:true});
     }
     if(N.developer?.enabled){N.workbenchTransition.cancel();N.trayTransition?.cancel();return N.course.enter(target);}
@@ -28,7 +28,7 @@
     const token=++epoch;busy=true;stage.inert=true;stage.classList.add('workbench-transition');stage.setAttribute('aria-busy','true');
     try{
       await Promise.all([...assembly.querySelectorAll('img')].map(img=>img.decode()));if(token!==epoch)return false;
-      N.app.telescope.lab.darkroom.endDrag();N.mirrorDragVisual?.end();N.courseInteractions?.guide.hide();N.courseInteractions?.bubble.hide();
+      N.app.telescope.lab.darkroom.endDrag();N.mirrorDragVisual?.end();N.courseInteractions?.guide.hide();N.courseInteractions?.actions.hide();
       await Promise.all([motion(viewport.querySelector(':scope > canvas'),[{opacity:1},{opacity:0}],180),motion(consolePanel,[{opacity:1},{opacity:0}],180)]);
       const apparatus=[['#optical-mirror-art',0],['#optical-mirror-surface',0],['#optical-round-holder-art',0],['#optical-frame-occlusion',0],['#convex-original-glass',0],['#concave-original-glass',0],['#optical-emitter-art',1],['#optical-rail-art',2]];
       const overlays=[...document.querySelectorAll('#focus-marker,#mounted-mirror-controls,#mirror-move-handle,.table-page-arrow'),...(N.courseOutlines||[]).map(entry=>entry.overlay)].filter(el=>!el.hidden&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0);

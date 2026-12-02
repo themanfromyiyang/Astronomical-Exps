@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { checkRecovery, inspectPageRules } = require('./lint-page-rules.cjs');
-const { inspectTooltips, acknowledgeSpotlight } = require('./lint-brand-tooltip.cjs');
+const { inspectTooltips, acknowledgeSpotlight, checkNewtonMountTooltips } = require('./lint-brand-tooltip.cjs');
 const boxDimensions = ['x', 'y', 'width', 'height'];
 
 function coordinate(box, dimension) {
@@ -213,7 +213,7 @@ const scenarios = {
       })
     };
   },
-  'newton-telescope': async page => {
+  'newton-telescope': async (page, record) => {
     const stepper = page.locator('.newton-stepper');
     const button = id => stepper.locator(`[data-step="${id}"]`);
     const objective = page.locator('.newton-objective[open]');
@@ -228,6 +228,14 @@ const scenarios = {
     };
     await dismissObjective();
     await page.locator('.operation-spotlight[open] .newton-install-gesture').waitFor();
+    for (const row of await inspectTooltips(page)) {
+      if (row.kind === 'spotlight') record({ rule: 'brand-tooltip', state: '首次安装引导', ...row });
+    }
+    await checkNewtonMountTooltips(page, async state => {
+      for (const row of await inspectTooltips(page)) {
+        if (row.kind === 'operation' && row.visible) record({ rule: 'brand-tooltip', state, ...row });
+      }
+    });
     const enter = async id => {
       await button(id).click();
       await current(id);
