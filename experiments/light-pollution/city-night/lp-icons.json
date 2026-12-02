@@ -1,0 +1,44 @@
+{
+ "schemeIcons": [
+  "road"
+ ],
+ "filledIcons": [
+  "park",
+  "road",
+  "residential",
+  "public",
+  "commercial-windows",
+  "billboard",
+  "stadium",
+  "parking",
+  "distant",
+  "traffic"
+ ],
+ "png": [
+  "billboard.png",
+  "close.png",
+  "commercial-screens.png",
+  "commercial-windows.png",
+  "compare.png",
+  "distant.png",
+  "home.png",
+  "moon.png",
+  "parking.png",
+  "path.png",
+  "pause.png",
+  "play.png",
+  "public.png",
+  "residential.png",
+  "road.png",
+  "shade-cap.png",
+  "shade-full.png",
+  "shade-half.png",
+  "shade-off.png",
+  "shade-open.png",
+  "stadium.png",
+  "sun.png",
+  "traffic.png",
+  "wall.png",
+  "zoom.png"
+ ]
+}
