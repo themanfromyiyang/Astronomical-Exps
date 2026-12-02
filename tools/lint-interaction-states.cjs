@@ -76,7 +76,11 @@ const scenarios = {
       name: '实验进度节点与阶段返回',
       anchors: steps.flatMap(step => [step, step.locator('b')]),
       forward: () => page.locator('#fire').click(),
-      back: () => nodes.and(page.locator('[data-step="settings"]')).click(),
+      back: async () => {
+        await page.locator('#space-split').waitFor({ state: 'hidden' });
+        await nodes.and(page.locator('[data-step="settings"]')).click();
+        await page.locator('#observations').waitFor({ state: 'hidden' });
+      },
       a: () => page.locator('#story[data-stage="settings"] #fire:enabled').waitFor(),
       b: () => page.locator('#story[data-stage="observe"] #result-views').waitFor()
     };

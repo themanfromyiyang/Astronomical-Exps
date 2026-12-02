@@ -456,7 +456,7 @@ import { MeteorConditionPreview, entrySpeeds } from './condition-preview.js';
       $('#task').focus();
     }
     const next = stage === 'factors' ? showFactors : stage === 'settings' && factor ? showSettings : showPending;
-    if (!spaceSplit.hidden) leaveSplit(next);
+    if (story.dataset.stage === 'observe' || !spaceSplit.hidden) leaveSplit(next);
     else next();
   }
 
