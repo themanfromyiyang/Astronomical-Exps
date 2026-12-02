@@ -2,6 +2,9 @@
 html, body { background:#080f19; font-family:var(--font-ui); font-size:18px; overflow:clip; }
 body { position:relative;overflow:clip; }
 .stage {
+  --stage-layout-edge: calc(48 * var(--type-unit));
+  --stage-layout-control-size: calc(64 * var(--type-unit));
+  --first-step-footer-height: calc(var(--stage-layout-control-size) + 12px);
   --control-ink:#222445;
   --control-muted:#505579;
   --control-panel:#c7cbea;
@@ -26,16 +29,18 @@ body { position:relative;overflow:clip; }
 .starfield { opacity:.12; }
 .experiment-heading { position:absolute;left:48px;top:36px;z-index:30; }
 .experiment-heading h1 { margin:0;color:var(--ink);font-family:var(--font-ui);font-size:48px;font-weight:600;line-height:1.1;letter-spacing:2.88px;white-space:nowrap; }
-.astro-stage-progress { left:auto;right:48px;top:28px;transform:none;padding:8px 0;background:none;box-shadow:none;border-radius:0; }
-.astro-stage-progress ol { gap:40px; }
-.astro-stage-progress li { font-size:16px;gap:10px;color:#a2a6c1; }
-.astro-stage-progress li+li::before { width:16px;left:-28px;border-top:1px solid var(--control-muted); }
-.astro-stage-progress .step-number { width:30px;height:30px;border-radius:50%;background:transparent;border:1px solid var(--control-edge);color:inherit;font-size:15px; }
-.astro-stage-progress :is(.complete,.step-done) { color:var(--control-mint); }
-.astro-stage-progress :is(.complete,.step-done) .step-number { background:var(--control-mint);border-color:var(--control-mint);color:var(--control-ink);box-shadow:none; }
-.astro-stage-progress .current { color:var(--control-gold); }
-.astro-stage-progress .current .step-number { background:var(--control-gold);color:var(--control-ink);border-color:var(--control-gold);box-shadow:none; }
-.astro-stage-progress .current .step-number::after { display:none; }
+.astro-stage-progress { right:48px;top:36px; }
+.stage:not(.is-calculating) .experiment-heading {
+  top: var(--stage-layout-edge);
+  left: var(--stage-layout-edge);
+}
+.stage:not(.is-calculating) .astro-stage-progress {
+  top: var(--stage-layout-edge);
+  right: var(--stage-layout-edge);
+  min-height: var(--stage-layout-control-size);
+  display: flex;
+  align-items: center;
+}
 .orbit-heading { display:none; }
 .orbit-heading b { font-size:16px;font-weight:500;color:#abbcc5; }
 .orbit-heading span { display:none; }
@@ -85,8 +90,24 @@ body { position:relative;overflow:clip; }
   border-color:var(--control-focus);
 }
 .view-mode-tabs .view-mode-tab:focus-visible { outline-color:var(--control-focus);outline-offset:-4px; }
-.view-mode-tab[aria-selected="true"] > svg:not(.meridian-grain) { filter:none; }
+.view-mode-tab[aria-selected="true"] > svg { filter:none; }
 .earth-stage-actions { position:absolute;right:48px;bottom:43px;z-index:35;--earth-action-height:58px;--earth-action-primary-width:158px; }
+.stage.is-measuring:not(.is-calculating) .earth-stage-actions {
+  --earth-action-height: var(--stage-layout-control-size);
+  --earth-action-primary-width: calc(192 * var(--type-unit));
+  right: var(--stage-layout-edge);
+  bottom: var(--stage-layout-edge);
+  gap: calc(16 * var(--type-unit));
+}
+.stage.is-measuring:not(.is-calculating) .stage-next {
+  font-size: var(--type-body);
+  font-weight: 600;
+  animation: none;
+}
+.stage.is-measuring:not(.is-calculating) .earth-stage-actions:has(.stage-next[hidden])::after {
+  content: "";
+  flex: 0 0 var(--earth-action-primary-width);
+}
 .stage-next { border-radius:10px;background:var(--control-gold);border-color:var(--control-gold-edge);color:var(--control-ink);box-shadow:none;font-size:18px; }
 .stage-next:is(:hover,:focus-visible) { background:var(--control-gold-light); }
 .stage-back { border-radius:10px;background:var(--control-panel);border-color:var(--control-edge);color:var(--control-ink);box-shadow:none; }
@@ -94,29 +115,9 @@ body { position:relative;overflow:clip; }
 .stage.is-calculating .stage-back { background:var(--control-night);border-color:var(--control-gold);color:var(--control-gold); }
 .stage.is-calculating .stage-back:is(:hover,:focus-visible) { background:var(--control-ink); }
 .observation-panel,.calculation-panel { background:var(--control-panel);border-color:var(--control-light);color:var(--control-ink);border-radius:16px;box-shadow:none; }
-.rod-length-control,.rod-length-control output { color:var(--control-ink); }
-/* UI Controls Demo filled slider (781e5cb), adapted locally to keep the rod-length state in this experiment. */
-.rod-length-control button {
-  border:solid #9a91b7;border-width:0 2px 2px 0;border-radius:8px;
-  background:var(--control-surface);color:var(--control-ink);
-}
-.rod-length-control button:hover:not(:disabled) { background:var(--control-light); }
-.rod-length-control button:focus-visible,.rod-length-bar:focus-within { outline:2px solid var(--control-focus);outline-offset:2px; }
-.rod-length-bar {
-  --rod-fill:100%;
-  position:relative;display:flex;align-items:center;justify-content:space-between;min-height:44px;
-  padding:0 12px;border:1px solid var(--control-edge);border-radius:8px;
-  background:linear-gradient(to right,var(--control-gold) var(--rod-fill),var(--control-surface) var(--rod-fill));
-}
-.rod-length-bar input {
-  appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;
-  cursor:ew-resize;touch-action:pan-y;
-}
-.rod-length-bar input::-webkit-slider-thumb { appearance:none;width:1px;height:40px; }
-.rod-length-bar input::-moz-range-thumb { width:1px;height:40px;border:0; }
-@media(forced-colors:active){
-  .rod-length-bar { background:Canvas;color:CanvasText; }
-  .rod-length-bar input { appearance:auto;position:static;width:auto;min-width:0;height:auto;opacity:1; }
+.rod-length-bar { --fill: 100%; }
+.observation-panel .site-scene .local-label {
+  font: 500 var(--type-body)/1.2 var(--font-ui);
 }
 .meridian-selection {
   background:var(--control-footer);
@@ -204,9 +205,25 @@ body { position:relative;overflow:clip; }
 .observation-tip[hidden] { display:none; }
 .observation-tip::before { content:"";position:absolute;left:-9px;top:38px;width:14px;height:14px;background:#203b47;border-left:2px solid #b9cbd1;border-bottom:2px solid #b9cbd1;transform:rotate(45deg); }
 .observation-tip svg { display:block;width:100%;height:100%;border-radius:6px;overflow:hidden; }
-.observation-tip:hover,.observation-tip:focus-visible { background:#35515b;border-color:#f4dfb6;outline:2px solid #f4dfb6;outline-offset:3px; }
-.observation-panel { left:890px;top:124px;width:640px;z-index:20;opacity:0;visibility:hidden;transform:translateY(32px) scale(.94);transform-origin:50% 60%;transition:opacity .45s,transform .7s cubic-bezier(.4,0,.2,1),visibility .7s;pointer-events:none; }
-.stage.is-measuring:not(.is-calculating) .observation-panel { opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:.15s; }
+.observation-tip:hover,.observation-tip:focus-visible { background:#35515b;border-color:#f4dfb6; }
+.observation-panel {
+  left: auto;
+  right: var(--stage-layout-edge);
+  top: calc(144 * var(--type-unit));
+  width: 640px;
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s;
+  pointer-events: none;
+}
+.stage.is-measuring:not(.is-calculating) .observation-panel { opacity:1;visibility:visible;pointer-events:auto; }
+.observation-panel .rod-length-control button,
+.observation-panel .rod-length-bar {
+  box-sizing: border-box;
+  height: var(--stage-layout-control-size);
+}
+.observation-panel .rod-length-control button { width: var(--stage-layout-control-size); }
 .stage.is-measuring:not(.is-calculating) .axis-layer { display:block!important;visibility:visible; }
 .stage.is-measuring:not(.is-calculating) .point-guides text { font-size:13px; }
 .stage.is-measuring:not(.is-calculating) .line-style-controls { display:none; }
@@ -251,7 +268,7 @@ body { position:relative;overflow:clip; }
 .simple-calculation .calculation-evidence button { flex:1;display:grid;gap:10px;text-align:left;margin:0;padding:16px;background:#203b47;border:1px solid #4b6571; }
 .simple-calculation .calculation-evidence span { color:#b8cbd2;font-size:16px; }
 .simple-calculation .calculation-evidence strong { font-size:25px;font-weight:500; }
-.simple-calculation [data-calculate],.simple-calculation [data-confirm-distance] { width:100%;background:#dfc99f;color:#172a35;border:0; }
+.simple-calculation [data-confirm-distance] { width:100%;background:#dfc99f;color:#172a35;border:0; }
 .simple-calculation [data-confirm-distance][hidden] { display:none; }
 .meridian-measure-host { position:absolute;inset:0;z-index:11;pointer-events:none; }
 .stage:not(.is-calculating) .meridian-measure-host { display:none; }
@@ -262,7 +279,6 @@ body { position:relative;overflow:clip; }
 .meridian-measure-host .mw-readout { font-family:var(--font-ui); }
 .distance-arc { fill:none;stroke:#f2d59a;stroke-width:4;stroke-linecap:round; }
 .distance-end { fill:#f2d59a;stroke:#1a3040;stroke-width:2; }
-.simple-calculation .is-active { outline:2px solid #f0d29c; }
 
 .calculation-rod { fill:none;stroke:#d8c6a4;stroke-width:11;stroke-linecap:butt;filter:drop-shadow(2px 2px 2px #06121b); }
 .calculation-shadow { fill:none;stroke:#2a2118;stroke-width:16;stroke-linecap:butt;filter:drop-shadow(0 0 1px #fff6df) drop-shadow(0 0 3px #fff1cc); }
@@ -306,11 +322,6 @@ body { position:relative;overflow:clip; }
 .stage:not(.is-measuring)[data-view-mode="orbit"] :is(.closeup-orbital-plane) { transition:opacity .15s ease-out,visibility 0s .15s; }
 
 /* Selection guidance stays on the globe and never intercepts a point tap. */
-.stage .earth-pick-hint { left:400px; }
-.stage[data-meridian-state="confirmed"] .earth-pick-hint { top:94px;left:48px;translate:none; }
-.stage[data-view-mode="orbit"] .earth-pick-hint,
-.stage.has-selection .earth-pick-hint,
-.stage.is-measuring .earth-pick-hint { display:none; }
 .stage .axis-layer #axisLine { stroke-dasharray:8 7;stroke-linecap:round;opacity:.24;filter:none; }
 .stage .axis-layer .axis-outer { opacity:.94; }
 
@@ -346,10 +357,17 @@ body { position:relative;overflow:clip; }
 .local-time-card #localSpinValue { align-self:end;color:#a6bbbf;font-size:14px;font-weight:400;letter-spacing:0; }
 .local-time-card input:focus-visible { outline:2px solid #e5f7ff;outline-offset:3px;border-radius:6px; }
 
-/* Footer: local time, date/time axis, then icon-only view switching. */
-.stage:not(.is-measuring) .view-mode-tabs { left:auto;right:48px;bottom:43px; }
+/* First-step view switching and longitude controls share the footer baseline. */
+.stage:not(.is-measuring) .view-mode-tabs {
+  left: auto;
+  right: var(--stage-layout-edge);
+  bottom: var(--stage-layout-edge);
+  height: var(--first-step-footer-height);
+  box-sizing: border-box;
+  align-items: center;
+}
 .view-mode-tabs .view-mode-tab { box-sizing:border-box;justify-content:center;min-width:56px;width:56px;height:52px;padding:0; }
-.view-mode-tabs .view-mode-tab > svg:not(.meridian-grain) { width:30px;height:30px;stroke-width:1.7; }
+.view-mode-tabs .view-mode-tab > svg { width:30px;height:30px;stroke-width:1.7; }
 .stage:not(.is-measuring) .local-time-card { left:48px;top:auto;bottom:43px;width:280px;height:88px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0;border:0;border-radius:0;background:none;box-shadow:none; }
 .stage:not(.is-measuring) .local-time-card[hidden] { display:none; }
 .local-time-card #localSolarTime { font-size:34px;line-height:1.1;transform-origin:left center; }
@@ -371,19 +389,12 @@ body { position:relative;overflow:clip; }
 .calendar-card:disabled svg { opacity:.55; }
 .local-time-card .calendar-card .local-time-hint { position:absolute;right:12px;bottom:11px;font-size:12px;min-height:0;color:#a5b8bf; }
 .local-time-card.is-noon [data-axis-button="time"] output { color:#d7efe4; }
-.stage:not(.is-measuring) .view-mode-tabs { height:64px;box-sizing:border-box;align-items:center; }
 .stage:not(.is-measuring) .timeline,.stage:not(.is-measuring)[data-view-mode="orbit"] .timeline { top:auto;bottom:43px;height:64px; }
 .stage:not(.is-measuring) .timeline::before { display:none; }
 .timeline .ticks { top:40px; }
 .timeline-caret { top:32px; }
 .timeline-end,.selected-date { top:66px; }
 .timeline[data-axis="date"] .selected-date { visibility:visible;top:-32px;left:var(--date-progress,50%);font-size:20px;line-height:24px; }
-.earth-pick-hint,.noon-alignment-tip,.calculation-distance-tip {
-  --operation-tip-bg:var(--control-night);
-  --operation-tip-accent:var(--control-gold);
-  --operation-tip-text:var(--control-light);
-}
-
 /* Ordered arrival feedback: thumbnail first, guide flash second, point label last. */
 .stage.noon-arrival-tip .observation-tip-selected {
   animation:noon-observation-tip-in 0.476s cubic-bezier(.2,.8,.2,1) both;
@@ -491,65 +502,64 @@ body { position:relative;overflow:clip; }
 /* Calculation: replayable variables and substitution, in reading order. */
 .calculation-center-button { position:absolute;z-index:12;width:52px;height:52px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer; }
 .calculation-center-button[hidden] { display:none; }
-.calculation-center-button:hover,.calculation-center-button:focus-visible { outline:2px solid #f4dfb6;outline-offset:2px;background:#f5d58c20; }
+.calculation-center-button:hover,.calculation-center-button:focus-visible { background:#f5d58c20; }
 .simple-calculation { top:116px;padding:24px; }
 .simple-calculation h2 { margin-bottom:16px; }
-.calculation-inputs { display:flex;gap:30px;color:var(--control-muted);font-size:16px;margin-bottom:16px; }
-.calculation-inputs b { color:var(--control-ink);font-weight:500;margin-left:8px; }
+.calculation-inputs { display:flex;align-items:baseline;gap:30px;color:var(--brand-ink);font:400 var(--type-body)/var(--type-leading) var(--font-ui);margin-bottom:16px; }
+.calculation-inputs b { margin-left:8px; }
 .calculation-steps { list-style:none;padding:0;margin:0;display:grid;gap:12px; }
-.calculation-steps li { border:1px solid var(--control-edge);border-radius:12px;overflow:hidden;background:var(--control-surface); }
-.simple-calculation .calculation-steps button { display:grid;gap:12px;text-align:left;width:100%;margin:0;padding:16px 20px;background:transparent;color:var(--control-ink);border:0;border-radius:10px;cursor:pointer; }
+.calculation-steps li { border:1px solid var(--brand-60);border-radius:12px;overflow:hidden;background:var(--brand-13); }
+.simple-calculation .calculation-steps button { display:grid;gap:12px;text-align:left;width:100%;margin:0;padding:16px 20px;background:transparent;color:var(--brand-ink);border:0;border-radius:10px;cursor:pointer; }
 .simple-calculation .calculation-steps button:hover:not(:disabled),
-.simple-calculation .calculation-steps button.is-active:not(#meridian-distance),
-.simple-calculation .calculation-steps li[data-complete="true"] button { background:var(--control-gold-light);outline:1px solid var(--control-gold-edge);outline-offset:-1px; }
-.simple-calculation .calculation-steps li[data-complete="false"] #meridian-distance.is-active { background:var(--control-surface);outline:1px solid var(--control-edge);outline-offset:-1px; }
-.simple-calculation .calculation-steps li:has(button:disabled):not([data-complete="true"]) { background:var(--control-panel); }
-.simple-calculation .calculation-steps button:disabled { opacity:1;color:var(--control-muted);cursor:default; }
-.simple-calculation .calculation-steps button:focus-visible { outline:2px solid var(--control-focus);outline-offset:-3px; }
-.calculation-step-title { display:flex;align-items:center;gap:12px;font-size:18px;color:inherit; }
-.calculation-steps li[data-complete="true"] .calculation-step-title { color:#704717; }
-.calculation-step-title i { display:grid;place-items:center;font-style:normal;font-size:14px;border:1px solid currentColor;border-radius:50%;width:25px;height:25px; }
-.angle-equation,.central-equation,.distance-equation { display:flex;justify-content:space-between;align-items:baseline;padding-left:37px;font-size:20px;font-variant-numeric:tabular-nums; }
-.central-equation { color:var(--control-muted);font-size:18px; }
-.calculation-steps strong,.calculation-steps b { font-weight:500; }
+.simple-calculation .calculation-steps button.is-active:not(:disabled) { background:var(--brand-40); }
+.simple-calculation .calculation-steps button.is-active:not(:disabled),
+.simple-calculation .calculation-steps button:focus-visible { outline:2px solid var(--brand-ink);outline-offset:-2px; }
+.simple-calculation .calculation-steps li:has(button:disabled):not([data-complete="true"]) { background:var(--brand-22); }
+.simple-calculation .calculation-steps button:disabled { opacity:1;cursor:default; }
+.simple-calculation .calculation-step-title { display:flex;align-items:center;gap:12px;color:var(--brand-ink);font:600 var(--type-body)/var(--type-leading) var(--font-ui); }
+.calculation-step-title i { display:grid;place-items:center;font-style:normal;border:1px solid var(--brand-60);border-radius:50%;width:25px;height:25px; }
+.angle-equation,.central-equation,.distance-equation { display:flex;justify-content:space-between;align-items:baseline;padding-left:37px;font:400 var(--type-body)/var(--type-leading) var(--font-ui); }
+.calculation-inputs b,.angle-equation strong,.central-equation b,.distance-equation strong,.simple-calculation .calculation-result {
+  font:500 var(--type-data-label)/1.25 var(--font-ui);
+  font-variant-numeric:tabular-nums;
+}
+.simple-calculation .calculation-result { font-size:var(--type-number); }
 .simple-calculation .formula-tip:empty { display:none; }
 .simple-calculation small { margin-top:16px;color:var(--control-muted); }
 .simple-calculation[data-angle-phase="rod"] .angle-equation,
-.simple-calculation[data-angle-phase="center"] .central-equation,
-.simple-calculation[data-formula-phase="angle"] [data-slot="angle"],
-.simple-calculation[data-formula-phase="distance"] [data-slot="distance"] { color:#704717; }
+.simple-calculation[data-angle-phase="center"] .central-equation { font-weight:600; }
 .angle-guide[data-angle-phase="rod"] :is(.calculation-zenith,.zenith-label),
-.angle-guide[data-angle-phase="center"] :is(.angle-arc,.angle-value) { filter:drop-shadow(0 0 7px #f5d58c);stroke-width:4; }
+.angle-guide[data-angle-phase="center"] .angle-arc { filter:drop-shadow(0 0 7px #f5d58c);stroke-width:4; }
 .simple-calculation[data-formula-phase="result"] .calculation-result { animation:calculation-readout-in 0.765s ease-out; }
 @keyframes calculation-readout-in { from { opacity:.2;transform:translateY(6px); } to { opacity:1;transform:none; } }
 /* Offline mathematical typesetting: system OpenType math faces, stacked fractions. */
-.calculation-inputs b,.angle-equation,.central-equation b,.distance-equation strong,.circumference-formula,.angle-value { font-family:'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif;font-weight:400; }
-.calculation-steps var { font-family:'Cambria Math','Times New Roman',serif;font-style:italic; }
-.simple-calculation .angle-equation { justify-content:flex-start;gap:12px;font-size:24px; }
-.simple-calculation .circumference-formula { display:flex;align-items:center;gap:12px;padding-left:37px;font-size:29px;line-height:1.4; }
+.stage.is-calculating .angle-guide .angle-value {
+  padding:0;
+  background:none;
+  border:0;
+  -webkit-text-stroke:3px #102331;
+}
+.simple-calculation .angle-equation { justify-content:flex-start;gap:12px; }
+.simple-calculation .circumference-formula { display:flex;align-items:center;gap:12px;padding-left:37px;font:400 var(--type-body)/var(--type-leading) var(--font-ui); }
+.circumference-formula:has(.calculation-result:not(:empty)) > var { font-size:var(--type-number); }
 .formula-value { display:grid;align-items:center; }
 .formula-expression,.calculation-result { grid-area:1 / 1; }
 .formula-expression { display:flex;align-items:center;gap:12px;white-space:nowrap; }
 .formula-value:has(.calculation-result:not(:empty)) .formula-expression { visibility:hidden; }
 .simple-calculation:not([data-formula-phase="angle"],[data-formula-phase="distance"],[data-formula-phase="result"]) [data-slot="angle"],
-.simple-calculation:not([data-formula-phase="distance"],[data-formula-phase="result"]) [data-slot="distance"] { font-style:italic; }
+.simple-calculation:not([data-formula-phase="distance"],[data-formula-phase="result"]) [data-slot="distance"] { font-family:var(--earth-font-math);font-style:italic; }
 .math-fraction { display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;line-height:1.1;margin:0 5px; }
 .math-fraction>span:first-child { border-bottom:1px solid currentColor;padding:0 8px 5px; }
 .math-fraction>span:last-child { padding:5px 8px 0; }
-.calculation-step-check { display:block;margin-left:auto;color:var(--control-mint-ink);font-size:23px;min-width:24px; }
-.calculation-steps li[data-complete="true"] .calculation-step-title i { border-color:var(--control-gold-edge); }
+.calculation-step-check { display:grid;place-items:center;margin-left:auto;color:var(--brand-ink);width:24px; }
+.calculation-steps li[data-complete="true"] .calculation-step-title i { background:var(--brand-22); }
 .meridian-measure-host { pointer-events:none!important; }
 .meridian-measure-host>svg { width:100%;height:100%;position:absolute;inset:0; }
 .calculation-distance-path { fill:none;stroke:#f3d8a0;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;filter:drop-shadow(0 0 4px #ffe5a555); }
-.calculation-distance-tip { left:64px!important;right:auto!important;translate:0 0;transform:none!important; }
 .geo-marker.distance-target { outline:2px solid #f4dfb6;outline-offset:5px;border-radius:50%; }
-.stage.is-calculating .angle-guide :is(.zenith-label,.altitude-label) { font-family:'Cambria Math','Times New Roman',serif;font-weight:400; }
-.simple-calculation[data-next-step="formula"] [data-calculate] { outline:2px solid var(--control-gold-edge);outline-offset:-2px;background:var(--control-gold-light); }
 
 /* Whiteboard readability floor: instructional and control copy stays >=18px. */
 .stage :is(
-  .astro-stage-progress li,
-  .astro-stage-progress .step-number,
   .step-check,
   .timeline-end,
   .view-mode-tab,
@@ -566,8 +576,6 @@ body { position:relative;overflow:clip; }
   .measure-entry-hint b,
   .subsolar-zero-note,
   .simple-calculation .calculation-evidence span,
-  .calculation-inputs,
-  .calculation-step-title i,
   .calculation-rods text,
   .measurement-instruction,
   .site-readings,
@@ -579,7 +587,6 @@ body { position:relative;overflow:clip; }
   .calculation-status,
   .rod-length-control,
   .line-style-controls span,
-  .formula-tip,
   .observation-tip-action,
   .geo-label,
   .geo-label b,
@@ -595,7 +602,6 @@ body { position:relative;overflow:clip; }
 
 .stage[data-view-mode="orbit"] .orbit-sun b,
 
-body .experiment-operation-tip,
 .stage .earth-measure-soft .mw-prompt,
 .stage .earth-measure-soft .mw-readout { font-size:18px; }
 
@@ -618,7 +624,17 @@ body .experiment-operation-tip,
 .stage.is-distance-focus .calculation-panel{filter:brightness(.32)}
 .stage.is-distance-focus .calculation-distance-path{stroke:#fff1c5;stroke-width:6;filter:drop-shadow(0 0 5px #ffe5a5aa)}
 @media(prefers-reduced-motion:reduce){.distance-focus-shade,.calculation-panel{transition:none}}
-.calculation-distance-label { fill:#ffe4ac;font:600 20px var(--font-ui);paint-order:stroke;stroke:#102331;stroke-width:6px;stroke-linejoin:round; }
+.stage.is-calculating .angle-guide :is(.zenith-label,.altitude-label,.angle-value),
+.calculation-distance-label {
+  color:#fff1ca;
+  fill:currentColor;
+  font:500 var(--type-body)/1.3 var(--font-ui);
+  font-variant-numeric:tabular-nums;
+  paint-order:stroke;
+  stroke:#102331;
+  stroke-width:3px;
+  stroke-linejoin:round;
+}
 .calculation-distance-label[hidden] { display:none; }
 
 /* Clip at the measurement viewport, never at the unzoomed SVG bounds. */
@@ -659,19 +675,25 @@ body .experiment-operation-tip,
 .orbit-starfield { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .7; }
 .orbit-current-date {
   position: absolute;
-  top: calc(var(--orbit-top) + 24px);
+  z-index: 30;
+  bottom: calc(var(--orbit-bottom) + 24px);
   left: var(--orbit-left);
   right: var(--orbit-right);
   width: max-content;
   margin-inline: auto;
-  padding: 8px 18px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: var(--stage-layout-control-size);
+  padding: 0 18px;
+  pointer-events: none;
   border: 1px solid #bdc9e27a;
   border-radius: 999px;
   background: var(--control-night);
   color: #e4edef;
   font: 400 var(--type-body)/1.3 var(--font-ui);
   white-space: nowrap;
-  transition: top .55s cubic-bezier(.4,0,.2,1), left .55s cubic-bezier(.4,0,.2,1), right .55s cubic-bezier(.4,0,.2,1);
+  transition: bottom .55s cubic-bezier(.4,0,.2,1), left .55s cubic-bezier(.4,0,.2,1), right .55s cubic-bezier(.4,0,.2,1);
 }
 .stage.is-measuring .orbit-current-date { visibility: hidden; }
 .orbit-viewport::after {
@@ -681,6 +703,11 @@ body .experiment-operation-tip,
   border-radius: var(--orbit-corner);
   box-shadow: inset 0 0 0 2px #bdc9e27a;
   transition: inset .55s cubic-bezier(.4,0,.2,1), border-radius .55s ease, opacity .55s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-viewport,
+  .orbit-viewport::after,
+  .orbit-current-date { transition: none; }
 }
 .stage[data-view-mode="orbit"] .orbit-viewport {
   --orbit-top: 0px;
@@ -692,4 +719,25 @@ body .experiment-operation-tip,
 .stage[data-view-mode="orbit"] .orbit-viewport::after,
 .stage.is-measuring .orbit-viewport { opacity: 0; }
 .stage:not(.is-measuring)[data-view-mode="orbit"] .meridian-selection { display: none; }
+.stage:not(.is-measuring) .meridian-selection {
+  bottom: var(--stage-layout-edge);
+  padding: 0;
+}
+.stage:not(.is-measuring) .meridian-stepper :is(button:not([hidden]), .meridian-stepper-field) {
+  box-sizing: border-box;
+  height: var(--stage-layout-control-size);
+}
+.stage:not(.is-measuring) .meridian-stepper button:not([hidden]) {
+  width: var(--stage-layout-control-size);
+}
+.stage:not(.is-measuring) .meridian-stepper-field input { height: 100%; }
+.globe-hint-target {
+  position:absolute;
+  z-index:12;
+  border-radius:50%;
+  pointer-events:none;
+}
+.stage:has(.globe-hint-target[data-operation-target]) > .earth-pick-hint {
+  margin: -32px 0 0 12px;
+}
 .stage:not(.is-measuring)[data-view-mode="earth"] .orbit-overview .orbit-prime { display: none; }

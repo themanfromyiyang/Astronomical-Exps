@@ -25,7 +25,7 @@ const {pathToFileURL}=require('node:url'),root=path.resolve(__dirname,'../../..'
   const reports=[];
   for(const aperture of [80,130,250]){
    await page.evaluate(aperture=>Newton.store.set({focal:800,eyepiece:25,aperture}),aperture);await page.waitForTimeout(120);
-   const baseline=await read();assert(baseline.count>=8);
+   const baseline=await read();assert.equal(baseline.count,6);
    for(const axis of [1,2])assert(Math.max(...baseline.ring.map(p=>p[axis]))>baseline.radius*.9&&Math.min(...baseline.ring.map(p=>p[axis]))<-baseline.radius*.9);
    for(const p of baseline.ring)assert(Math.abs(Math.hypot(p[1],p[2])-baseline.radius)<1e-9);
    for(const focal of [400,1000,1600]){

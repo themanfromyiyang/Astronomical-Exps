@@ -1,0 +1,126 @@
+/* Classroom UI, scaled with the existing night-scene design frame. */
+.layout {
+  --control-line: var(--brand-60);
+  --control-tray: color-mix(in srgb, var(--brand-surface) 80%, var(--brand-ink));
+  --scheme-ink: var(--brand-ink);
+  --scheme-text: var(--brand-13);
+  --scheme-dark: var(--brand-surface);
+  --scheme-edge: var(--brand-60);
+  --dimming-edge: var(--control-line);
+}
+
+.layout #city-halo-dev,
+.marker-editor-bar,
+.lane-dev div,
+#loading {
+  color: var(--brand-13);
+  background: var(--brand-surface);
+  border: 1px solid var(--control-line);
+  box-shadow: 0 .3cqw .9cqw #12112655;
+}
+
+.layout #city-halo-dev output { color: var(--brand-13); }
+
+.layout .marker,
+.layout .marker:is(:hover, [aria-pressed=true]) { color: var(--brand-13); }
+.layout .marker::before {
+  border-radius: 50%;
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+}
+.layout .marker:is(:hover, [aria-pressed=true]) { color: var(--brand-ink); }
+.layout .marker:is(:hover, [aria-pressed=true])::before {
+  background: var(--brand-highlight);
+  border-color: var(--brand-13);
+}
+.layout .marker .completion {
+  background: var(--brand-ink);
+  border-color: var(--brand-13);
+  color: var(--brand-13);
+}
+
+.layout .marker-editor-bar button,
+.layout .lane-dev button,
+.layout #city-halo-dev button {
+  background: var(--control-tray);
+  border-color: var(--control-line);
+  color: var(--brand-13);
+}
+.layout #global-dimming,
+.layout #global-dimming:is(:hover, [aria-expanded=true]) {
+  color: var(--brand-ink);
+  background: var(--brand-highlight);
+  border-color: var(--brand-22);
+}
+.layout #global-dimming[aria-expanded=true] { background: var(--brand-40); }
+.layout .marker-editor-bar button:hover,
+.layout .lane-dev button:is(:hover, [aria-pressed=true]),
+.layout #city-halo-dev button:hover {
+  color: var(--brand-ink);
+  background: var(--brand-highlight);
+  border-color: var(--brand-22);
+  font-weight: 600;
+}
+
+.layout aside .shade-choices .fixture-head-icon {
+  background: transparent;
+}
+.layout aside label.warmth-control input {
+  background: linear-gradient(to right, var(--brand-60) var(--fill,50%), var(--brand-ink) var(--fill,50%));
+  accent-color: var(--brand-40);
+}
+.layout aside input[type=range]::-webkit-slider-thumb {
+  background: var(--brand-13);
+  border-color: var(--brand-60);
+}
+.layout #city-halo-dev input { accent-color: var(--brand-40); }
+.layout .lane-dev div { padding: .35cqw; border-radius: .6cqw; }
+.layout .lane-dev span { color: var(--brand-13); text-shadow: none; }
+.layout .marker .completion .ui-icon { width: 78%; height: 78%; }
+
+/* Light surface for the ten source controls and the shared dimming popup. */
+.layout :is(aside, #global-dimming-panel) {
+  color: var(--brand-ink);
+  background: var(--brand-22);
+  border: 1px solid var(--brand-60);
+  box-shadow: 0 .7cqw 2.4cqw #02060bb3;
+}
+.layout aside::before { background: var(--brand-22); }
+.layout :is(aside, #global-dimming-panel) :is(h2, label, output, legend) { color: var(--brand-ink); }
+.layout aside .panel-head {
+  border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+.layout aside :is(button:not(.brand-popup-close), select, .lighting-step-bar, label.warmth-control) {
+  background: var(--brand-13);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+}
+.layout aside .shade-choices button {
+  background: var(--brand-40);
+  border-color: transparent;
+}
+.layout aside .shade-choices button { white-space: nowrap; }
+.layout aside #detail {
+  background: var(--brand-40);
+  border: 0;
+  color: var(--brand-ink);
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.layout :is(aside, #global-dimming-panel) .lighting-step-bar label > span {
+  background: var(--brand-40);
+  color: var(--brand-ink);
+}
+.layout :is(aside, #global-dimming-panel) .lighting-step-bar label:hover > span,
+.layout aside button:not(.brand-popup-close):hover {
+  background: var(--brand-60);
+  color: var(--brand-ink);
+}
+.layout :is(aside, #global-dimming-panel) .lighting-step-bar input:checked + span,
+.layout aside button:is([aria-pressed=true], [aria-selected=true]),
+.layout aside .shade-choices button:hover,
+.layout aside .lighting-step-bar label:hover input:checked + span {
+  background: var(--brand-ink);
+  border-color: transparent;
+  color: var(--brand-13);
+}

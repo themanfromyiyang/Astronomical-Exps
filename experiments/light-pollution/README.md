@@ -15,6 +15,10 @@ npm run export -- light-pollution
 
 离线结果为 dist/light-pollution/index.html。根目录执行 npm run check、npm test、npm run test:browser；当前灯光/资产/面板/离线专项见 [city-night 检查](city-night/tests/README.md) 和 [性能约定](city-night/PERFORMANCE.md)。先生成离线包再运行整页 verify.cjs，CITY_URL 指向本工作树。
 
+## 手调路灯位置
+
+长按 Ctrl 约 3 秒打开开发者面板，点击「摆放路灯」，拖动灯脚上的空心环。松手后位置保存到当前浏览器。编辑条可增加路灯、删除选中的灯、恢复默认位置或收起。
+
 ## 文件索引
 
 - [city-night/](city-night/README.md)：运行代码、资产、离线打包、制作输入和专项回归。

@@ -90,6 +90,8 @@ Windows 上通过 `npm run dev` 打开的实验和组件预览会在点击可编
 - **动效往复**：通过页面操作执行 A → B → A → B，并验证每次都到达约定状态。可中断的动效可登记转场进行中的条件、返回状态和迟到回调观察期。当前以月食相机转场覆盖中途返回。
 - **页面状态规则**：检查恢复状态、关键内容遮挡、同组条目完整和对齐、退出后操作可达。共用判定和初始场景见 `tools/lint-page-rules.cjs`，恢复规则复用往返路径。报告的 `ruleChecks` 列出实际覆盖及违规，未登记的路径仍需专项检查。
 
+GitHub Actions 运行 `npm run lint:brand`，同时执行完整布局检查，并将实际控件颜色偏差作为失败处理。本地复核同样使用此命令，默认运行 Playwright 安装的 Chromium。遇到浏览器退出时，可设置 `DEBUG=pw:browser` 查看进程日志，或设置 `BROWSER_CHANNEL=chrome` 使用本机已安装的 Chrome。
+
 ## 其他文档
 
 - [当前实现与文档状态](docs/CURRENT_STATUS.md)：八个实验的默认入口、实现阶段和已知差距。

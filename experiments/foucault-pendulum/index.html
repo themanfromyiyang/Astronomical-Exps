@@ -6,12 +6,16 @@
   <title>傅科摆实验</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../shared/typography/typography.css">
-  <link rel="stylesheet" href="style.css?v=20261129-live-trails">
+  <link rel="stylesheet" href="style.css?v=20261202-trail-aligned">
   <link rel="stylesheet" href="parameter-dialog.css">
-<link rel="stylesheet" href="../../shared/components/components.css">
+<link rel="stylesheet" href="../../shared/components/operation-tip.css">
 <link rel="stylesheet" href="typography.css?v=20261129-readout-panel">
+<link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/popup-close.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
+<link rel="stylesheet" href="controls-brand.css">
 </head>
-<body>
+<body data-brand-theme="data">
   <main id="stage" aria-label="傅科摆实验首页">
     <img class="hall hall-background" src="assets/stage1-hall-soft-stone.webp" alt="" draggable="false">
     <svg class="hall hall-displays" viewBox="0 0 2048 1152" aria-hidden="true">
@@ -116,7 +120,7 @@
         </defs>
         <circle class="badge-shell" cx="56" cy="56" r="51" fill="url(#parameterDisc)"/>
         <circle class="badge-ring" cx="56" cy="56" r="47"/>
-        <path class="badge-cable" d="M56 9V62"/>
+        <path class="badge-cable" d="M54 9h4v53h-4Z"/>
         <path class="badge-swing" d="M22 66Q56 96 90 66"/>
         <path class="badge-arrows" d="M20 63L22 70L27 65ZM92 63L90 70L85 65Z"/>
         <circle cx="56" cy="71" r="11" fill="url(#parameterSphere)" stroke="#eef3ff" stroke-width=".7"/>
@@ -184,8 +188,8 @@
     <div class="tune-head">
       <h2>箭头调节</h2>
       <button class="tune-collapse" type="button" aria-expanded="true" aria-controls="globeTurnBody" aria-label="收起箭头调节">
-        <svg class="tune-icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <svg class="tune-icon-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7 5 12l5 5M14 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="tune-icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l10 8-10 8Z" fill="currentColor"/></svg>
+        <svg class="tune-icon-shut" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4 2 12l8 8Zm4 0 8 8-8 8Z" fill="currentColor"/></svg>
       </button>
     </div>
     <div id="globeTurnBody" class="tune-body">
@@ -216,8 +220,7 @@
     <button id="globeTurnReset" type="button">恢复默认</button>
     </div>
   </aside>
-  <script src="../../shared/components/gesture.js"></script>
-  <script src="../../shared/components/name-bubble.js"></script>
-  <script type="module" src="js/main.js?v=20261129-live-trails"></script>
+  <script src="../../shared/components/operation-tip.js"></script>
+  <script type="module" src="js/main.js?v=20261202-south-tip"></script>
 </body>
 </html>

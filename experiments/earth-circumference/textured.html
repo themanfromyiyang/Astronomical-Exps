@@ -11,8 +11,11 @@
 <link rel="stylesheet" href="../../shared/components/operation-tip.css">
 <link rel="stylesheet" href="typography.css">
 <link rel="stylesheet" href="./components/earth-stage-actions.css">
+<link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
+<link rel="stylesheet" href="controls-brand.css">
 </head>
-<body>
+<body data-brand-theme="data">
 <div class="stage" id="stage" data-overview-zoom="1.42" data-overview-offset-y="0" data-view-mode="orbit">
 
   <header class="experiment-heading"><h1>地球周长实验</h1></header>
@@ -93,10 +96,10 @@
 
   <div class="timeline-stepper" id="timelineStepper" data-axis="date" role="group" aria-label="日期后退调节">
     <button type="button" data-timeline-step="coarse" aria-controls="timeline" aria-label="日期后退一周">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 4 12l7 7M20 5l-7 7 7 7"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 1 12l10 8Zm11 0-10 8 10 8Z"/></svg>
     </button>
     <button type="button" data-timeline-step="fine" aria-controls="timeline" aria-label="日期后退一天">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5-7 7 7 7"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 5 12l12 9Z"/></svg>
     </button>
   </div>
 
@@ -108,19 +111,18 @@
   <div class="view-mode-tabs" role="tablist" aria-label="主视图模式">
     <button class="view-mode-tab" type="button" role="tab" aria-selected="true"
             aria-controls="stage" data-view-mode-button="orbit" aria-label="公转观测">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18.8 6.5C16.7 5.3 12.8 6.6 9.4 9.1c-4.1 3.1-6.3 7-4.9 9 1.5 1.9 6 .9 10.1-2.2 2.6-1.9 4.4-4.1 5-6"></path>
-        <circle cx="19.5" cy="7.5" r="1.6" fill="currentColor" stroke="none"></circle>
-        <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"></circle>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <g fill="currentColor" stroke="none">
+          <path fill-rule="evenodd" d="M2 16a14 8 0 1 0 28 0 14 8 0 1 0-28 0Zm4 0a10 5 0 1 1 20 0 10 5 0 1 1-20 0Z" transform="rotate(-32 16 16)"/>
+          <circle cx="16" cy="16" r="4.2"/><circle cx="26" cy="7.7" r="3.7"/>
+        </g>
       </svg>
 
     </button>
     <button class="view-mode-tab" type="button" role="tab" aria-selected="false"
             aria-controls="stage" data-view-mode-button="earth" aria-label="自转观测" tabindex="-1">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5"></circle>
-        <ellipse cx="12" cy="12" rx="3.9" ry="8.5"></ellipse>
-        <path d="M3.5 12h17"></path>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M16 2a14 14 0 1 0 0 28 14 14 0 1 0 0-28Zm-7 5 5-2 3 1-1 3-4 1-1 3-3 1-2-3Zm2 9 4-2 4 3-1 4-3 2-1 4-2-2-1-5-2-2Zm9-9 5 3 2 4-3 1-1 4-3-1-1-4-3-2 1-3Z"/>
       </svg>
 
     </button>

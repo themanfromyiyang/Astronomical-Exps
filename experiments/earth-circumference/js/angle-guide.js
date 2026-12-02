@@ -7,7 +7,7 @@ export function mountAngleGuide(scene) {
     <circle class="calculation-center-halo" r="16"/><circle class="calculation-center-dot" r="4"/>
     <path class="angle-radius angle-radius-sun"/><path class="angle-radius angle-radius-site"/>
     <path class="angle-arc"/><g class="calculation-rods">
-      <g data-rod="site"><path class="calculation-rod"/><path class="calculation-shadow"/><path class="calculation-ray"/><path class="calculation-right"/><path class="calculation-zenith"/><text class="rod-length"/><text class="shadow-length"/><text class="zenith-label"/></g>
+      <g data-rod="site"><path class="calculation-rod"/><path class="calculation-shadow"/><path class="calculation-ray"/><path class="calculation-right"/><path class="calculation-zenith"/><text class="rod-length"/><text class="shadow-length"/><text class="zenith-label"><tspan class="math-variable">θ</tspan><tspan></tspan></text></g>
     </g>
   </svg>
   <output class="angle-value" aria-live="polite"></output>`;
@@ -76,9 +76,12 @@ export function mountAngleGuide(scene) {
       }).join(' ') : '');
       const zenithLabel = group.querySelector('.zenith-label');
       const zMid = z0 + zSweep / 2;
-      zenithLabel.setAttribute('x', tip.x + Math.cos(zMid) * (zRadius + 22));
+      const labelOffset = Math.cos(zMid) * (zRadius + 22);
+      zenithLabel.setAttribute('x', tip.x + (Math.sign(labelOffset) || 1) * Math.max(14, Math.abs(labelOffset)));
+      zenithLabel.setAttribute('text-anchor', labelOffset < 0 ? 'end' : 'start');
       zenithLabel.setAttribute('y', tip.y + Math.sin(zMid) * (zRadius + 22));
-      zenithLabel.textContent = reach > 2 ? `θ ${zenith.toFixed(1)}°` : '';
+      zenithLabel.style.visibility = reach > 2 ? '' : 'hidden';
+      zenithLabel.lastElementChild.textContent = reach > 2 ? ` ${zenith.toFixed(1)}°` : '';
       const mark = 16;
       group.querySelector('.calculation-right').setAttribute('d', reach > 2
         ? `M${base.x} ${base.y - mark}L${base.x + away * mark} ${base.y - mark}L${base.x + away * mark} ${base.y}`

@@ -4,9 +4,12 @@
 
 | 组件 | 脚本 / 样式 | 用途 |
 | --- | --- | --- |
+| BrandThemes / BrandControls | [brand-themes.css](brand-themes.css) / [brand-controls.css](brand-controls.css) | 两套品牌色 token 与主次操作、阶段 Stepper、数量选择器、分段选择、面板、对话框、提示的公共皮肤 |
+| Compact UI | [compact-ui.css](compact-ui.css) | 提示、Toast、行内数值、圆形图标按钮与比例尺的表面 |
 | ExperimentLayout | [experiment-layout.css](experiment-layout.css) | 页面安全区、左上标题、右上状态槽和右下主次操作；纯布局，不管理主题与业务 |
 | ExperimentProgress | [experiment-progress.js](experiment-progress.js) / experiment-progress.css | 折叠任务清单与阶段导航 |
-| OperationTip | [operation-tip.js](operation-tip.js) / operation-tip.css | 顶部展开式操作提示 |
+| InfoTooltip | [info-tip.js](info-tip.js) / info-tip.css | 对象说明，含标题、正文与共享关闭按钮 |
+| OperationTip | [operation-tip.js](operation-tip.js) / operation-tip.css | 指向实际控件的图标与短句操作提示 |
 | NameBubble | [name-bubble.js](name-bubble.js) / components.css | 名称气泡 |
 | AffordanceHint | [affordance.js](affordance.js) / components.css | 物体轮廓提示 |
 | GestureHint | [gesture.js](gesture.js) / components.css | 点击与拖动手势引导 |
@@ -15,6 +18,46 @@
 | OpticalBeam | [optical-beam.js](optical-beam.js) | Three.js 光路线条柔光与透明度 |
 | MeasureMode | [measure-mode/measure-mode.js](measure-mode/measure-mode.js) / measure-mode.css + skins/*.css | 画面内取点测量：扫描、起终点、虚线确认、描线与长度读数 |
 | SceneRotationControl | [scene-rotation-control.js](scene-rotation-control.js) / scene-rotation-control.css | 场景三维物体的左转／右转或上抬／下探按钮与平滑角度请求 |
+
+## 品牌控件（BrandThemes / BrandControls）
+
+两套品牌色由 [brand-themes.css](brand-themes.css) 提供，控件皮肤由 [brand-controls.css](brand-controls.css) 提供。宿主在页面根节点设置 `data-brand-theme="data"`（Data 08 蓝青）或 `data-brand-theme="analysis"`（Analysis 05 紫），即可让子树的控件和 Compact UI 一起换色。
+
+- 当前分配：Data 08 = 环形山、地球周长、日月食、火箭；Analysis 05 = 牛顿望远镜、陨石坑、傅科摆、光污染。
+- 科学语义色（光路、完成、警告、可放置目标、焦点）不随主题改义；控件表面、描边、文字、主次操作必须取自主题 token。
+- 几何随 `--brand-unit` 缩放，默认继承 `--type-unit`。1600×900 逻辑舞台的页面设为 1.2px 即可对齐 1920×1080 设计基准。
+- 只覆盖二维控件，不改变场景、模型和交互逻辑。
+
+```html
+<link rel="stylesheet" href="../../shared/typography/typography.css">
+<link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
+<link rel="stylesheet" href="../../shared/components/compact-ui.css">
+
+<main data-brand-theme="data">
+  <button class="brand-action brand-action--secondary">重置</button>
+  <button class="brand-action brand-action--primary">
+    <svg class="brand-action__icon" aria-hidden="true">…</svg>开始观测
+  </button>
+  <ol class="brand-stepper">
+    <li aria-current="step"><b>1</b>选择光照</li>
+    <li><b>2</b>框出轮廓</li>
+  </ol>
+  <div class="brand-quantity-group">
+    <button class="brand-action brand-action--icon-only" aria-label="减少">−1°</button>
+    <label class="brand-quantity" style="--fill:43%">
+      <span class="brand-quantity-face"><span class="brand-quantity-caption">太阳高度角</span><output>35°</output></span>
+      <span class="brand-quantity-face brand-quantity-fill" aria-hidden="true">…</span>
+      <input type="range" min="35" max="70" value="35" aria-label="太阳高度角">
+    </label>
+    <button class="brand-action brand-action--icon-only brand-action--primary" aria-label="增加">+1°</button>
+  </div>
+</main>
+```
+
+类名一览：`brand-action`（`--primary` / `--secondary` / `--quiet` / `--icon-only`）、`brand-stepper`、`brand-quantity` + `brand-quantity-group`、`brand-step-bar` + `brand-step-segment`、`brand-panel`、`brand-dialog`、`brand-tip`。样张见 [ui-controls-demo](../../experiments/ui-controls-demo/index.html#compact-components)。
+
+实验若保留自己的类名，也可以只消费 token（`--brand-surface`、`--brand-on`、`--brand-edge`、`--brand-highlight`、`--brand-ink`、`--brand-focus`），不强制改 DOM；牛顿望远镜的 `css/brand-skin.css` 就是这种接法。
 
 ## ExperimentLayout 页面框架
 
@@ -103,21 +146,28 @@ const pitch = new SharedComponents.SceneRotationControl(stageElement, {
 
 `onChange(value, context)` 每帧调用，`context` 含 `from`、`to`、`delta`、`direction` 和 `progress`；`onComplete` 仅在到达目标角度后调用。`orientation: 'horizontal'` 时，`direction: -1` 表示左转、`1` 表示右转；`orientation: 'vertical'` 时，`-1` 表示下探、`1` 表示上抬。动画采用恒定角速度并在目标角度精确停下。`setValue` 会取消正在进行的动画，适合拖动、自动环视、复位和视口重建时同步。减少动态效果开启时立即到达目标；与所有公共组件一样，它不读取实验内部状态，也不计算完成、解锁或科学结果。
 
-## OperationTip 顶部操作提示
+## InfoTooltip 对象说明
 
-短提示使用胶囊外观。既有 `--operation-tip-bg`、`--operation-tip-accent` 和 `--operation-tip-text` 可覆盖主题，未指定时沿用 Compact UI 的表面、边界和文字色。
-
-加载 shared/components/operation-tip.css 和 shared/components/operation-tip.js。宿主传入定位容器（position:relative/absolute），组件在其顶部中央显示，随固定舞台等比缩放。默认距顶部 64px，可通过 top 或 --operation-tip-top 配置。
+加载 `info-tip.css`、`popup-close.css` 和 `info-tip.js`。宿主提供定位容器和现有关闭回调。对象说明使用文本写入共享标题和说明，容器用 `aria-labelledby` 与 `aria-describedby` 关联它们。调用 `hide()` 后恢复容器原来的可访问属性。宿主可按原有定位策略设置 `data-tip-side="above"` 或 `"below"` 与 `--info-pointer-x`。
 
 ```js
-const tip = new ExperimentUI.OperationTip(stageElement, { top: '64px' });
-tip.show('放下以安装镜片'); // 首次出现播放 180ms 淡入
-// 高频连续 show 不重新开始动画、不重复更新文本。
-tip.hide(); // 离开目标或结束交互，立即收起；再次 show 重新展开
-tip.destroy(); // 宿主卸载时移除实例
+const info = new ExperimentUI.InfoTooltip(card, { onClose: clearSelection });
+info.show('凹面主镜', '把平行光线反射并会聚到焦点。');
+info.hide();
 ```
 
-组件不读取课程状态、不判定拖放、不安装镜片；宿主控制 show/hide。文字使用 textContent，role=status 温和播报，不抢焦点、不拦截指针。支持 --operation-tip-bg、--operation-tip-accent、--operation-tip-text。减少动态效果模式下关闭展开动画。接入示例：[牛顿拖动提示](../../experiments/newton-telescope/js/mirror-drag-visual.js)；[独立预览](../../previews/components/operation-tip.html)。
+## OperationTip 操作提示
+
+加载 `operation-tip.css` 和 `operation-tip.js`。宿主提供有定位的舞台与真实操作目标。共享组件按目标位置选择上方或下方，在目标上绑定提示 ID 并显示高亮，收起后解除关联。语义图标从 `adjust`、`select`、`drag`、`ready` 中选择。
+
+```js
+const tip = new ExperimentUI.OperationTip(stageElement, { target: angleControl, icon: 'adjust' });
+tip.show('调整太阳高度角');
+tip.hide();
+tip.destroy();
+```
+
+同一实例可调用 `show(短句, 新目标)` 切换关联。若宿主移动目标的父节点，可在移动后调用 `reposition()`。宿主负责何时显示和收起，组件负责定位、播报和目标高亮。减少动态效果模式保留静态高亮。[独立预览](../../previews/components/operation-tip.html)。
 
 ## Compact UI
 

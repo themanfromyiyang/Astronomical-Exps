@@ -15,7 +15,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   color: var(--ink);
-  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: var(--font-ui);
   background:
     radial-gradient(120% 90% at 78% 18%, #1b2b63 0%, #101a42 38%, #080f2b 68%, #050a1e 100%);
 }
@@ -327,7 +327,6 @@ html, body {
   touch-action: none;
   outline: none;
 }
-.timeline:focus-visible { box-shadow: 0 0 0 2px #b8c4ff inset; border-radius: 8px; }
 /* 刻度尺用参考图拆片：原图 1413px 宽 → 1103.9 逻辑像素 */
 .scale-img {
   position: absolute;
@@ -490,10 +489,10 @@ html, body {
 .stage:not(.is-measuring) .line-style-controls { display:none; }
 .stage[data-line-style="sketch"] :is(.angle-radius,.angle-arc,#arcPath,.shadow-measure-path) { stroke:url(#pencil-ink); stroke-width:5.5; stroke-dasharray:none; stroke-linecap:round; }
 .stage[data-line-style="sketch"] .angle-arc { stroke-width:4.5; }
-.stage[data-line-style="sketch"] .angle-value { color:#fff1cd; border-radius:18px 9px 16px 7px; font-style:italic; }
+.stage[data-line-style="sketch"] .angle-value { color:#fff1cd; border-radius:18px 9px 16px 7px; }
 .stage[data-line-style="draft"] :is(.angle-radius,#arcPath,.shadow-measure-path) { stroke:#c4edff; stroke-width:1.5; stroke-dasharray:16 5 2 5; marker-start:url(#draft-end); marker-end:url(#draft-end); }
 .stage[data-line-style="draft"] .angle-arc { stroke:#c4edff; stroke-width:2; marker-start:url(#draft-tick); marker-end:url(#draft-tick); }
-.stage[data-line-style="draft"] .angle-value { color:#d3efff; border:1px solid #7298b1; border-radius:2px; font-family:Consolas,monospace; font-size:23px; background:#102b45ee; }
+.stage[data-line-style="draft"] .angle-value { color:#d3efff; border:1px solid #7298b1; border-radius:2px;  font-size:23px; background:#102b45ee; }
 .observation-panel { top:70px; }
 .site-scene { height:350px; touch-action:none; }
 .site-scene[data-measuring="true"] { cursor:crosshair; }
@@ -572,12 +571,9 @@ html, body {
 #site-sun { display:none!important; }
 .measurement-instruction { font-size:14px;margin:6px 0; }
 .observation-footer { display:flex;justify-content:space-between;margin-top:12px; }
-.observation-footer button { min-height:44px;border:1px solid #95b6e9;border-radius:10px;background:#36578a;color:#fff;padding:10px 20px;font:inherit; }
-.rod-length-control { display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;width:100%;font-size:15px; }
+.rod-length-control { width:100%; }
 .rod-length-control[hidden] { display:none; }
-.rod-length-control button { width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font-size:24px;line-height:1; }
-.rod-length-control button:disabled { opacity:.34;cursor:default; }
-.rod-length-control output { color:#f4e3ba;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap; }
+.rod-length-control output { font-variant-numeric:tabular-nums; }
 .point-guides text { fill:#fff2c7;stroke:#101c38;stroke-width:4px;paint-order:stroke;font-size:16px;font-weight:600; }
 .point-guides [data-guide=site] path { stroke:#c5e9ff; }
 .point-guides g path:nth-child(2) { stroke-dasharray:12 5; }
@@ -599,7 +595,7 @@ html, body {
 @media(prefers-reduced-motion:reduce){.reference-backdrop *{animation:none!important}}
 /* Formula flow shares the stage, without a separate card surface. */
 .formula-flow { left:820px;top:100px;width:760px;padding:16px;background:none;border:0;border-radius:0; }
-.formula-row { display:flex;align-items:center;justify-content:center;gap:8px;font:34px Georgia,serif;min-height:76px;white-space:nowrap; }
+.formula-row { display:flex;align-items:center;justify-content:center;gap:8px;font:34px var(--earth-font-math);min-height:76px;white-space:nowrap; }
 .formula-flow .formula-var,.formula-flow .reveal { background:transparent;border:0;padding:4px 7px;margin:0;color:inherit;font:inherit;min-height:44px; }
 .formula-flow sub { font-size:.5em; }
 .fraction { display:inline-flex;flex-direction:column;align-items:center;line-height:1.1; }
@@ -624,7 +620,7 @@ html, body {
 .flow-arrow { line-height:24px; }
 .formula-flow .back-observation { margin-top:4px; }
 .stage[data-formula-focus=L] .label-rod,.stage[data-formula-focus=s] .label-shadow { fill:#fff;font-weight:800;stroke:#6a450c; }
-.astro-name-bubble { position:fixed;z-index:1000;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;padding:13px 20px;color:#ffedc9;background:linear-gradient(120deg,#24344d,#14253f);border:1px solid #e6c896;outline:1px solid #8490a3;outline-offset:-5px;border-radius:13px 11px 14px 12px;box-shadow:0 5px 16px #030a2390;font:18px/1.5 Georgia,'Microsoft YaHei',serif;white-space:pre-line;text-align:center;animation:astro-tip-in .22s ease-out; }
+.astro-name-bubble { position:fixed;z-index:1000;pointer-events:none;max-width:calc(100vw - 24px);box-sizing:border-box;padding:13px 20px;color:#ffedc9;background:linear-gradient(120deg,#24344d,#14253f);border:1px solid #e6c896;outline:1px solid #8490a3;outline-offset:-5px;border-radius:13px 11px 14px 12px;box-shadow:0 5px 16px #030a2390;font:18px/1.5 var(--font-ui);white-space:pre-line;text-align:center;animation:astro-tip-in .22s ease-out; }
 .astro-name-bubble:after { content:'';position:absolute;bottom:-7px;left:var(--tail);width:12px;height:12px;background:#192a43;border-right:1px solid #e6c896;border-bottom:1px solid #e6c896;transform:translateX(-50%) rotate(45deg); }
 .astro-name-bubble[data-below=true]:after { top:-7px;bottom:auto;transform:translateX(-50%) rotate(225deg); }
 @keyframes astro-tip-in { from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)} }
@@ -635,27 +631,17 @@ html, body {
 .local-triangles [data-annotation].active text { fill:#fff;font-weight:800; }
 .local-triangles [data-annotation].active path { stroke:#fff!important;stroke-width:6; }
 @media(prefers-reduced-motion:reduce){.astro-name-bubble{animation:none}}
-.astro-stage-progress { position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:30;padding:12px 28px;border-radius:40px;background:#0b1c38e8;box-shadow:0 3px 16px #040a1a50;color:#8799bd; }
-.astro-stage-progress ol { display:flex;gap:46px;align-items:center;list-style:none;margin:0;padding:0; }
-.astro-stage-progress li { position:relative;display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:20px; }
-.astro-stage-progress li+li:before { content:'';position:absolute;left:-31px;top:50%;width:16px;border-top:2px dashed #61769f; }
-.step-number { display:grid;place-items:center;width:42px;height:42px;border-radius:48% 52% 47% 53%;background:#243e67;color:#a8bfdf;font-size:26px; }
-.astro-stage-progress .current { color:#fff2cf; }
-.current .step-number { background:#b2d8f5;color:#153254;box-shadow:0 0 0 2px #d3ebff44; }
-.current .step-number:after { content:'';position:absolute;left:4px;top:46px;width:32px;height:5px;border-bottom:2px solid #b2d8f5;border-radius:50%; }
-.astro-stage-progress .complete .step-number { box-shadow:inset 0 0 0 2px #8fc9bb; }
-.astro-stage-progress .step-done .step-number { font-weight:700;color:#b5dbc9; }
-.astro-stage-progress li[role="button"]:not([aria-disabled="true"]) { cursor:pointer; }
+.astro-stage-progress { position:absolute;z-index:30; }
 .stage-next {padding:12px 25px;color:#fff0c9;background:#28446b;border:1px solid #c4d8ef;border-radius:14px 12px 15px 11px;font:22px/1.3 inherit;cursor:pointer;box-shadow:0 3px 10px #07122680;animation:stage-next-in .45s ease-out; }
-.stage-next[hidden] { display:none; }.stage-next:hover,.stage-next:focus-visible { background:#385c89;outline:2px solid #ffe5ad;outline-offset:3px; }
+.stage-next[hidden] { display:none; }.stage-next:hover,.stage-next:focus-visible { background:#385c89; }
 @keyframes stage-next-in { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
 @media(prefers-reduced-motion:reduce){.stage-next{animation:none}}
 .brush-flow { position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }.brush-flow[hidden]{display:none;}
 .stage-next { font-family:inherit;font-size:22px;line-height:1.3; }
 .stage > .panel { display:none; }
 @media(prefers-reduced-motion:reduce){.brush-flow{display:none;}}
-.stage-back {background:#192f50;color:#e2efff;border:1px solid #a8c9e8;border-radius:14px 12px 15px 11px;box-shadow:0 3px 10px #07122680;font:34px/1 system-ui;cursor:pointer; }
-.stage-back[hidden] { display:none; }.stage-back:hover,.stage-back:focus-visible { background:#385c89;outline:2px solid #ffe5ad;outline-offset:3px; }
+.stage-back {background:#192f50;color:#e2efff;border:1px solid #a8c9e8;border-radius:14px 12px 15px 11px;box-shadow:0 3px 10px #07122680;font:34px/1 var(--font-ui);cursor:pointer; }
+.stage-back[hidden] { display:none; }.stage-back:hover,.stage-back:focus-visible { background:#385c89; }
 .observation-footer:empty { display:none; }
 .calculation-outline { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0; }
 .calculation-outline circle { fill:none; }
@@ -1058,7 +1044,7 @@ html, body {
   font: 500 14px/1.2 inherit;
   cursor: pointer;
 }
-.view-mode-tab > svg:not(.meridian-grain) {
+.view-mode-tab > svg {
   width: 23px;
   height: 23px;
   flex: none;
@@ -1074,7 +1060,7 @@ html, body {
   border-color: rgba(255, 227, 160, .28);
   background: rgba(47, 66, 105, .62);
 }
-.view-mode-tab[aria-selected="true"] > svg:not(.meridian-grain) {
+.view-mode-tab[aria-selected="true"] > svg {
   filter: drop-shadow(0 0 7px rgba(255, 219, 139, .42));
 }
 .view-mode-tab:focus-visible {
@@ -1088,7 +1074,6 @@ html, body {
 .meridian-selection{position:absolute;bottom:60px;transform:translateX(-50%);z-index:30;padding:18px 24px;background:#bcbbea;border:solid #827bac;border-width:0 2px 2px 0;border-radius:16px;color:#222445;font-size:14px;isolation:isolate}
 .meridian-selection[hidden]{display:none}
 .meridian-selection button{position:relative;isolation:isolate;min-height:44px;padding:8px 14px;border:solid #9a91b7;border-width:0 2px 2px 0;border-radius:25px;background:#e0def1;color:inherit;font:inherit;cursor:pointer}
-.meridian-selection :is(button:focus-visible,.meridian-stepper-field:focus-within){outline:2px solid #6252a2;outline-offset:2px}
 .meridian-stepper{display:flex;align-items:center;gap:6px}
 .meridian-stepper button:not([hidden]){
   display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;
@@ -1102,9 +1087,6 @@ html, body {
   font-variant-numeric:tabular-nums;
 }
 .meridian-stepper-field input{width:5ch;min-height:40px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:right;outline:none}
-.meridian-grain-defs{position:absolute;width:0;height:0;overflow:hidden}
-.meridian-grain{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none;opacity:.1}
-@media(forced-colors:active){.meridian-grain{display:none}}
 .meridian-selection p{margin:0;font-size:18px}
 
 
@@ -1119,7 +1101,6 @@ html, body {
 #longitude-error{position:absolute;left:0;bottom:calc(100% + 8px);padding:8px 12px;border-radius:8px;background:#15243d;color:#ffddd5;white-space:nowrap}
 .meridian-selection button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.stage[data-meridian-state="pending"] .prime-meridian{animation:none;opacity:.55}}
-.stage .calculation-distance-tip{translate:0 0!important;left:64px!important;max-width:670px}
 .simple-calculation [data-angle]:disabled{opacity:1;cursor:default}
 .simple-calculation .central-equation{display:none}
 

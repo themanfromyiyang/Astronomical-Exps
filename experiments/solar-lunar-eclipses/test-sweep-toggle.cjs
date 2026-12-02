@@ -1,7 +1,44 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const out=path.resolve(__dirname,'../../artifacts/eclipse-sweep-toggle-20261117');fs.mkdirSync(out,{recursive:true});
-(async()=>{const b=await chromium.launch();try{const p=await b.newPage({viewport:{width:1920,height:1080},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(process.env.ECLIPSE_URL||((process.env.TEST_ORIGIN||'http://127.0.0.1:9951')+'/experiments/solar-lunar-eclipses/?event=annular'));await p.evaluate(()=>document.fonts.ready);const read=()=>p.locator('#scene').evaluate(e=>({...e.dataset})),hash=()=>p.locator('#scene').evaluate(e=>{const d=e.getContext('2d').getImageData(0,0,e.width,e.height).data;let h=2166136261;for(let i=0;i<d.length;i+=4){h=Math.imul(h^d[i],16777619);h=Math.imul(h^d[i+1],16777619);h=Math.imul(h^d[i+2],16777619);}return h>>>0;});
-const toggle=async value=>{await p.locator('#sweepToggle').click();await p.waitForFunction(value=>document.querySelector('#scene').dataset.sweepVisible===String(value),value);assert.equal(await p.locator('#sweepToggle').getAttribute('aria-pressed'),String(value));};const results=[];
-for(const kind of ['total','annular']){await p.locator(`[data-event=${kind}]`).click();await p.locator('#observerCandidates button').first().click();await p.locator('#moon').evaluate(e=>{e.value=180;e.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForFunction(()=>document.querySelector('#scene').dataset.cameraTransition==='false');await p.waitForTimeout(100);assert.equal(await p.locator('#sweepToggle').getAttribute('aria-pressed'),'true');const baseline=await read(),onHash=await hash(),uploads=JSON.parse(baseline.surfaceRenderer).sweepUploads;await toggle(false);const off=await read(),offHash=await hash();assert.notEqual(offHash,onHash);for(const key of ['phi','contacts','observerGround','observerSky','referenceStatus','selectedMarker','sweepCoverage'])assert.equal(off[key],baseline[key],key+' changed by overlay toggle');assert.equal(await p.locator('#sweepLegend').isVisible(),false);assert.equal(await p.locator('#shadowLegend').isVisible(),false);assert(await p.locator('#observer').isVisible());assert.equal(JSON.parse(off.surfaceRenderer).sweepUploads,uploads);if(kind==='annular')await p.screenshot({path:path.join(out,'annular-off.png')});await toggle(true);assert.equal(await hash(),onHash);assert.equal(JSON.parse((await read()).surfaceRenderer).sweepUploads,uploads);if(kind==='annular')await p.screenshot({path:path.join(out,'annular-on.png')});for(let i=0;i<10;i++){await toggle(false);await toggle(true);}assert.equal(JSON.parse((await read()).surfaceRenderer).sweepUploads,uploads);results.push({kind,onHash,offHash,uploads});}
-await p.locator('#sweepToggle').focus();await p.locator('#sweepToggle').press('Space');await p.waitForFunction(()=>document.querySelector('#scene').dataset.sweepVisible==='false');assert.equal(await p.locator('#continuousPlay').getAttribute('aria-pressed'),'false');await p.locator('[data-category=lunar]').click();assert.equal(await p.locator('#sweepToggle').isVisible(),false);await p.locator('#solarCategory').click();assert.equal(await p.locator('#sweepToggle').getAttribute('aria-pressed'),'false');assert.equal(await p.locator('#sweepLegend').isVisible(),false);await p.locator('#observerCandidates button').first().click();assert.equal(await p.locator('#observationSpeed').count(),0);await p.locator('#continuousPlay').click();const contacts=JSON.parse((await read()).contacts);await p.waitForFunction(phi=>+document.querySelector('#scene').dataset.phi===phi&&document.querySelector('#continuousPlay').getAttribute('aria-pressed')==='false',contacts[0].phi);await p.locator('#continuousPlay').click();await toggle(true);await toggle(false);await p.waitForTimeout(100);const moving=await read();assert(+moving.phi>contacts[0].phi);if(+moving.phi<contacts[1].phi-1e-7){assert.equal(await p.locator('#continuousPlay').getAttribute('aria-pressed'),'true');assert.equal(+await p.locator('#stage').getAttribute('data-phase-target'),contacts[1].phi);await p.locator('#continuousPlay').click();}else{assert.equal(+moving.phi,contacts[1].phi);assert.equal(await p.locator('#continuousPlay').getAttribute('aria-pressed'),'false');}
-for(const [width,height] of [[1920,1080],[1366,768],[1280,1024]]){await p.setViewportSize({width,height});await p.waitForFunction(({width,height})=>Math.abs(document.querySelector('#stage').getBoundingClientRect().width-Math.min(width,height*16/9))<1,{width,height});const box=await p.locator('#sweepToggle').boundingBox();assert(box.x>=0&&box.x+box.width<=width);assert.equal(await p.locator('#observationCameras').isVisible(),true);}
-assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({pass:true,results},null,2));console.log('PASS two solar event types: visible pixels change and restore, geometry/contacts/sky unchanged, no texture reupload over 40 toggles; keyboard operation, lunar hiding/preference retention, uninterrupted playback and 3 viewport layouts.');}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
+    const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:9951';
+    await page.goto(process.env.ECLIPSE_URL || origin + '/experiments/solar-lunar-eclipses/');
+    const sweep = visible => page.locator(`#scene[data-sweep-visible="${visible}"]`).waitFor();
+    await sweep(true);
+    const reference = page.getByRole('button', { name: '日食扫掠参考' });
+    const tip = page.getByRole('dialog', { name: '日食扫掠示意' });
+    const initialBox = await reference.boundingBox();
+    await reference.click();
+    await tip.waitFor();
+    const link = tip.getByRole('link', { name: /NADC/ });
+    assert.equal(await link.getAttribute('href'), 'https://nadc.china-vo.org/eclipse/detail?date=2027%208%202&mode=3d');
+    assert.equal(await link.getAttribute('target'), '_blank');
+    await tip.getByRole('button', { name: '关闭扫掠参考' }).click();
+    await tip.waitFor({ state: 'hidden' });
+    assert.deepEqual(await reference.boundingBox(), initialBox);
+    await reference.click();
+    await tip.waitFor();
+    await page.keyboard.press('Escape');
+    await tip.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('#sweepToggle, #sweepLegend').count(), 0);
+    await page.locator('[data-event=annular]').click();
+    await page.locator('#scene[data-reference-case="annular"][data-sweep-visible="true"]').waitFor();
+    await page.locator('#whatIfToggle').click();
+    await sweep(false);
+    await page.getByRole('button', { name: '关闭说明' }).click();
+    await page.getByRole('button', { name: '我知道了' }).press('Enter');
+    await page.locator('#whatIfToggle').click();
+    await sweep(true);
+    await page.locator('[data-category=lunar]').click();
+    await sweep(false);
+    await page.locator('#solarCategory').click();
+    await sweep(true);
+    console.log('PASS default solar sweep, no controls, isolated from hypothetical and lunar views.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

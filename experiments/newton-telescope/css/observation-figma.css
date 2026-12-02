@@ -64,8 +64,8 @@
 .observation-section-mode .observation-display-mode{left:875px;top:214px}
 .observation-section-mode .observation-section-caption{left:480px;top:590px;padding:6px 10px;border-radius:8px;background:#102b48e6}
 .observatory[data-stage=observation] #sky,.observatory[data-stage=observation] .landscape,.observatory[data-stage=observation] #viewport,.observatory[data-stage=observation] .console{visibility:hidden;pointer-events:none}
-.observatory[data-stage=observation] .introduction{z-index:30;left:52.8px;top:45px;display:flex;flex-direction:column;gap:12px}
-.observatory[data-stage=observation] .introduction h1{order:0;font-size:50.88px;line-height:61.056px;letter-spacing:4px;font-weight:700;color:#dbe8ff;background:none;text-shadow:none}
+.observatory[data-stage=observation] .introduction{z-index:30;inset:calc(48 * var(--type-unit)) auto auto calc(48 * var(--type-unit));display:flex;flex-direction:column;gap:calc(12 * var(--type-unit))}
+.observatory[data-stage=observation] .introduction h1{order:0;color:var(--brand-on)}
 .observatory[data-stage=observation] .title-rule{order:-1;margin:0;width:59px;height:3px;box-shadow:none}
 .observatory[data-stage=observation] .english-title{order:2;margin:0;font-size:17.6px;letter-spacing:4.928px;line-height:22.5px}
 .observatory[data-stage=observation] #course-progress{left:auto;right:48px;top:48px}
@@ -82,7 +82,6 @@
 .observation-slider label{position:absolute;top:221px;left:30px;width:76px;font-size:17px;line-height:24px;font-weight:700;color:#dbe8ff;white-space:nowrap}
 .observation-slider output{position:absolute;top:250px;left:29px;width:76px;font:500 16px/28px var(--font-ui);color:#f4e1b8;background:#142b48cc;border:1px solid #829ab342;border-radius:6px}
 .observation-slider output span{font-size:12px;color:#adc2db}
-.observation-slider:focus-within .observation-slider-art{filter:drop-shadow(0 0 3px #ffdfa0)}
 .observation-launch{position:absolute;left:1240px;top:601px;display:grid;gap:15px;justify-items:center;pointer-events:auto}
 .observation-open{display:flex;align-items:center;justify-content:center;gap:18px;min-width:250px;min-height:58px;border:1px solid #ebd6ac;border-radius:8px;background:linear-gradient(#f7edd2,#ddc49b);color:#203b58;box-shadow:0 4px 0 #92734c,0 8px 20px #08132544;font-size:22px;font-weight:600}
 .observation-open span{font-size:27px}.observation-open:hover,.observation-open:focus-visible{background:#fff3d8}
@@ -110,14 +109,14 @@
 .observation-is-open .preview-heading{position:absolute;left:0;right:0;top:-43px;margin:0}
 .observation-is-open .preview-heading h2{font-size:22px;letter-spacing:2px}
 .observation-is-open .live-control{font-size:16px}
-.observation-is-open .planet-viewport{width:568px;height:568px;border-radius:50%;overflow:hidden;border:1px solid #6c8db166;background:#050a21;box-shadow:0 0 0 8px #08182b44,0 12px 35px #030a1d66}
+.observation-is-open .planet-viewport{width:568px;height:568px}
 .observation-aim-guide{position:absolute;inset:0;pointer-events:none;color:#efd9ad}
 .observation-aim-guide[hidden],.observation-aim-guide [hidden]{display:none!important}
 .observation-aim-reticle{position:absolute;left:50%;top:50%;width:28px;height:28px;border:1px solid #f0d5a766;border-radius:50%;transform:translate(-50%,-50%)}
 .observation-aim-reticle::before,.observation-aim-reticle::after{content:"";position:absolute;background:#f0d5a799;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:1px}
 .observation-aim-reticle::after{width:1px;height:42px}
 .observation-aim-direction{position:absolute;font-size:23px;color:#ffe3a5;text-shadow:0 0 9px #e1bd6877}
-.observation-aim-hint{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);padding:7px 14px;border-radius:18px;background:#0c1c38d9;font-size:14px;line-height:1.4;white-space:nowrap}
+.observation-aim-hint{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);line-height:1.4;white-space:nowrap}
 .observation-aim-guide[data-acquired=true]{color:#c7f7e0}
 .observation-aim-guide[data-acquired=true] .observation-aim-reticle{border-color:#b4edcf66}
 .observation-is-open .preview-badge{bottom:24px;right:auto;left:50%;transform:translateX(-50%);font-size:18px;color:#c9d9f2}
@@ -223,7 +222,6 @@
 .observation-targets button.is-completing .observation-completion-star{animation:newton-observation-complete 1.2s ease-out both}
 @keyframes newton-observation-complete{0%,100%{opacity:.48;transform:scale(1)}50%{opacity:1;transform:scale(1.333)}}
 @media(prefers-reduced-motion:reduce){.observation-targets button.is-completing .observation-completion-star{animation-name:newton-observation-complete-still;animation-duration:.6s}@keyframes newton-observation-complete-still{0%,90%{opacity:1}100%{opacity:.48}}}
-.observation-aim-hint{font-size:20px}
 
 .observation-photo-credit{position:absolute;top:660px;left:0;width:100%;margin:0;text-align:center;color:#bccbe0;font:400 11.667px/16px var(--font-ui);pointer-events:auto}
 .observation-photo-credit[hidden]{display:none!important}

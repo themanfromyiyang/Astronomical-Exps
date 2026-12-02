@@ -10,6 +10,7 @@
     "export": "python tools/export.py",
     "export:eight": "node tools/export-eight.cjs",
     "lint:layout": "node tools/lint-segmented-layout.cjs",
+    "lint:brand": "node tools/lint-segmented-layout.cjs --brand-colors",
     "lint:numeric-input": "python tools/lint_numeric_input.py",
     "lint:windows-keyboard": "npm run lint:numeric-input && node tools/lint-windows-keyboard.cjs"
   },

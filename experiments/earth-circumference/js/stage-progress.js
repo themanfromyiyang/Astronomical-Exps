@@ -3,12 +3,12 @@
 export function mountStageProgress(scene){
  const progress=document.createElement('nav');progress.className='astro-stage-progress';progress.setAttribute('aria-label','实验进度');
  const names=['选取观测点','观测正午夹角','计算地球周长'];
- progress.innerHTML='<ol>'+names.map((name,i)=>`<li><span class="step-number">${i+1}</span><span>${name}</span></li>`).join('')+'</ol>';
+ progress.innerHTML='<ol class="brand-stepper">'+names.map((name,i)=>`<li><span class="step-number">${i+1}</span><span>${name}</span></li>`).join('')+'</ol>';
  const notice=document.createElement('output');
  notice.className='step-entry-note';notice.hidden=true;progress.append(notice);
  let requested=null;
- const next=document.createElement('button');next.type='button';next.className='stage-next';next.textContent='下一步 →';next.hidden=true;
- const back=document.createElement('button');back.type='button';back.className='stage-back';back.innerHTML='<span aria-hidden="true">&#8592;</span>';back.hidden=true;
+ const next=document.createElement('button');next.type='button';next.className='stage-next';next.innerHTML='下一步 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14 3l9 9-9 9v-6H2V9h12Z"/></svg>';next.hidden=true;
+ const back=document.createElement('button');back.type='button';back.className='stage-back';back.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 3 1 12l9 9v-6h12V9H10Z"/></svg>';back.hidden=true;
  const actions=document.createElement('div');actions.className='earth-stage-actions';
  actions.setAttribute('role','group');actions.setAttribute('aria-label','实验阶段操作');
  actions.append(back,next);
@@ -50,8 +50,8 @@ export function mountStageProgress(scene){
    el.classList.toggle('current',shown===i);
    el.classList.toggle('complete',done);
    el.classList.toggle('step-done',done);
-   const marker=el.querySelector('.step-number'),text=done?'✓':String(i+1);
-   if(marker.textContent!==text)marker.textContent=text;
+   const marker=el.querySelector('.step-number'),content=done?'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 12 3-3 5 5 9-10 3 3-12 13Z"/></svg>':String(i+1);
+   if(done ? !marker.firstElementChild : marker.textContent!==content || marker.firstElementChild) marker.innerHTML=content;
    el.setAttribute('aria-label',names[i]+(i===shown?'，当前阶段':done?'，已完成':''));
    if(shown===i)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
   });

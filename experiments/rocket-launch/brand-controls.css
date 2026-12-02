@@ -1,0 +1,261 @@
+/* EXP-08 · Data 08. Fixed course controls share the crater control finish. */
+/* Use a stable outline across pressed, checked, focused and disabled states. */
+#app #rocket-part-tabs,
+#app #controls button,
+#app .launch-altitude-pages button {
+  color: var(--brand-ink);
+  border: 1px solid var(--brand);
+  background: var(--brand-60);
+}
+#app #page-actions button {
+  border: 1px solid var(--brand-60);
+  border-radius: 999px;
+}
+#app #page-actions button:where(:not(.primary, .rocket-comparison-play)) {
+  color: var(--brand-22);
+  background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 36%, var(--brand-surface)), var(--brand-surface));
+}
+#app #page-actions button:where(:not(.primary, .rocket-comparison-play)):is(:hover, :focus-visible):enabled {
+  background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 53%, var(--brand-surface)), var(--brand-surface));
+}
+#app[data-step="0"] #page-actions button.balloon-reset:enabled {
+  background: var(--brand-grain) var(--brand-surface);
+}
+#app[data-step="0"] #page-actions button.balloon-reset:is(:hover, :focus-visible):enabled {
+  color: var(--brand-ink);
+  background: var(--brand-grain) var(--brand-60);
+}
+#app #controls button:is(:hover, :focus-visible):enabled,
+#app .launch-altitude-pages button:is(:hover, :focus-visible):enabled {
+  background: var(--brand-40);
+  border-color: var(--brand-60);
+}
+#app #page-actions button:where(.primary, .rocket-comparison-play) {
+  color: var(--brand-ink);
+  background: var(--brand-highlight);
+  border-color: var(--brand-60);
+}
+#app #page-actions button:where(.primary, .rocket-comparison-play):is(:hover, :focus-visible):enabled {
+  border-color: var(--brand-ink);
+}
+#app #page-actions button:disabled,
+#app #controls button:disabled,
+#app .launch-altitude-pages button:disabled {
+  opacity: 1;
+  color: var(--brand-ink);
+  background: var(--brand-40);
+  border-color: var(--brand-60);
+  border-style: dashed;
+}
+#app #rocket-part-tabs:not([hidden]) { background: var(--brand); border-radius: 999px; }
+#app #rocket-part-tabs button { background: transparent; color: var(--brand-ink); border-radius: 999px; }
+#app #rocket-part-tabs button:is(:hover, [aria-selected="true"]) {
+  color: var(--brand-ink);
+  background: var(--brand-60);
+  border-color: var(--brand-60);
+}
+#app[data-step="2"] #controls legend { color: var(--brand-22); }
+#app[data-step="2"] #controls [data-segmented-control] {
+  background: transparent;
+  border-color: var(--brand-60);
+}
+#app[data-step="2"] #controls [data-segmented-control] button {
+  color: var(--brand-40);
+  background: transparent;
+  border-color: transparent;
+}
+#app[data-step="2"] #controls [data-segmented-control] button:is([aria-pressed="true"], :hover:not(:disabled)) {
+  color: var(--brand-ink);
+  background: var(--brand-60);
+  border-color: transparent;
+}
+#app[data-step="2"] #controls [data-segmented-control] button:disabled {
+  opacity: var(--brand-disabled-opacity);
+}
+@media (forced-colors:active) {
+  #app[data-step="2"] #controls [data-segmented-control] button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+#app #rocket-navigation .brand-stepper > li:is([aria-current="step"], [role="button"]:hover) {
+  color: var(--brand-ink);
+  background: var(--brand-60);
+}
+#app #velocity-preset-axis button {
+  --tip-bg: var(--brand-60);
+  border-radius: 999px;
+  color: var(--brand-ink);
+  border-color: var(--brand-60);
+}
+/* The 56 px icon shares the original 52 px row's centerline. */
+#app #velocity-preset-axis button:not(.is-revealed) {
+  width: 56px;
+  height: 56px;
+  margin-top: -2px;
+  padding: 0;
+  font-size: 0;
+  border-radius: 50%;
+}
+#app #velocity-preset-axis button:not(.is-revealed)::before { content: none; }
+#app #velocity-preset-axis button:not(.is-revealed)::after {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8a7 7 0 0 1 14 0c0 3.4-1.7 5.2-4 6.8-1.1.8-1.2 1.1-1.2 2.2h-4c0-2.8.7-4 2.9-5.6C14.4 10.2 15 9.3 15 8a3 3 0 0 0-6 0zM9.8 19h4v4h-4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#app #velocity-preset-axis button:is(:hover, [aria-pressed="true"]) {
+  --tip-bg: var(--brand-40);
+  color: var(--brand-ink);
+  background: var(--brand-40);
+}
+
+#app .balloon-reading,
+#app .balloon-reading-unit,
+#app #separation-progress,
+#app .launch-altitude-pages output,
+#app[data-step] .cannon-height-label { color: var(--brand-22); }
+#app .balloon-reading output,
+#app .rocket-launch-toast,
+#app #launch-altitude-detail {
+  color: var(--brand-ink);
+  background: var(--brand-22);
+  border-color: var(--brand-60);
+}
+#app .launch-record-point::before {
+  background: var(--brand-40);
+  border-color: var(--brand);
+}
+#app .launch-record-point:is(:hover, [aria-pressed="true"])::before {
+  background: var(--brand-13);
+  box-shadow: 0 0 0 4px var(--brand-60);
+}
+
+#app :is(#chapters, #page-actions, #controls, #rocket-part-tabs, #velocity-preset-axis, .launch-altitude-pages) button:focus-visible {
+  outline: 2px solid var(--brand-13);
+  outline-offset: 2px;
+}
+
+
+/* Swap text and gradient together so the old light label never crosses a light fill. */
+#app :is(#chapters, #controls, #page-actions, #rocket-part-tabs, #velocity-preset-axis) button {
+  transition-property: border-color;
+}
+#app .cannon-speed-input:focus-visible {
+  border-color: var(--brand-60);
+  outline: 2px solid var(--brand-13);
+}
+#app .cannon-speed-input:focus-visible::-webkit-slider-thumb {
+  background: var(--brand-13);
+}
+#app .rocket-3d-status button {
+  border-radius: 999px;
+  background: var(--brand-60);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+#app #controls legend { color: var(--brand-13); }
+#app footer #prompt { color: var(--brand-22); }
+
+
+#app .rocket-replay-icon svg { fill: currentColor; stroke: none; }
+#app :is(.rocket-launch-toast, #launch-altitude-detail) { border-radius: 999px; }
+#app .launch-altitude-pages { bottom: 0; }
+#app .launch-altitude-pages button { position: relative; }
+#app .launch-altitude-pages button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+}
+#app .launch-altitude-pages button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+}
+#app .launch-altitude-pages button::before { clip-path: polygon(18% 0, 96% 50%, 18% 100%); }
+#app .launch-altitude-pages button:first-child::before { transform: rotate(180deg); }
+
+.rocket-assembly-completion {
+  /* The dialog is outside the scaled 1600 x 900 scene. */
+  --type-unit: min(calc(100vw / 1920), calc(100vh / 1080));
+  --type-title: calc(48 * var(--type-unit));
+  --type-body: calc(24 * var(--type-unit));
+  --type-leading: calc(32 * var(--type-unit));
+  width: min(720px, calc(100vw - 56px));
+}
+.rocket-assembly-completion .completion-paper {
+  padding: 48px 40px 40px;
+  background: #F2F5F4;
+  border: 1px solid var(--brand-40);
+  color: var(--brand-ink);
+}
+.rocket-assembly-completion :is(.completion-clip, .completion-stamp, .completion-kicker:empty) {
+  display: none;
+}
+.rocket-assembly-completion .completion-paper::after {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--brand-60);
+  border-radius: 50%;
+  color: var(--brand);
+  content: '✓' / '';
+  font: 600 42px var(--font-ui, system-ui);
+}
+.rocket-assembly-completion .completion-paper .completion-title {
+  margin: 0 90px 24px 0;
+  color: inherit;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--type-unit);
+}
+.rocket-assembly-completion .completion-body {
+  border-top-color: color-mix(in srgb, var(--brand-60) 40%, transparent);
+  color: #3C5560;
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: var(--type-leading);
+  font-variant-numeric: tabular-nums;
+}
+.rocket-assembly-completion .completion-actions {
+  justify-content: center;
+}
+.rocket-assembly-completion .completion-actions .completion-confirm {
+  flex: 0 1 240px;
+  min-height: 64px;
+  padding: 0 20px;
+  background: var(--brand-ink);
+  border: 2px solid var(--brand-ink);
+  border-radius: 999px;
+  color: var(--brand-on);
+  box-shadow: none;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.rocket-assembly-completion .completion-actions .completion-confirm:is(:hover, :focus-visible) {
+  border-color: var(--brand-60);
+  filter: none;
+}
+@media (max-width: 650px) {
+  .rocket-assembly-completion .completion-paper { padding: 32px 24px; }
+  .rocket-assembly-completion .completion-paper::after { width: 52px; height: 52px; top: 24px; right: 24px; font-size: 30px; }
+  .rocket-assembly-completion .completion-paper .completion-title { margin-right: 64px; }
+}

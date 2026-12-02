@@ -4,7 +4,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const page=await browser.newPage({viewport:offline?{width:960,height:540}:{width:1600,height:900},reducedMotion:'reduce',offline});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(offline?require('node:url').pathToFileURL(path.resolve('dist/newton-telescope/index.html')).href:(process.env.EXPERIMENT_URL||'http://127.0.0.1:63865/experiments/newton-telescope/'));
  const goal=async()=>{await page.locator('.newton-objective[open] button').click();await page.waitForFunction(()=>!Newton.stageObjective.pending);};
- await goal();await page.locator('.newton-task-progress__toggle').click();await page.locator('[data-step=assembly]').click();await goal();
+ await goal();
+ await page.evaluate(()=>{
+  for(const type of ['plane','concave','convex'])Newton.course.mountMirror(type);
+  for(const type of ['concave','convex'])Newton.course.mountLens(type);
+ });
+ await page.locator('.newton-completion-confirm').click();
+ await goal();
  await page.locator('.assembly-telescope').first().evaluate(img=>img.decode());
  const install=async(type)=>{await page.locator('[data-assembly-mirror='+type+']').click();await page.locator('.assembly-slot.'+type).click();};
  await install('concave');assert.equal(await page.locator('.assembly-optical-path').count(),0,'no complete path with only one mirror');
@@ -27,6 +33,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await page.screenshot({path:path.join(out,'online-growing.png')});
  }
  await page.waitForFunction(()=>Newton.assemblyOptics.getState().progress===1);
+ const layers=await page.locator('.assembly-optical-path, .assembly-front').evaluateAll(elements=>Object.fromEntries(elements.map(element=>[element.classList.contains('assembly-front')?'front':'rays',Number(getComputedStyle(element).zIndex)])));
+ assert.ok(layers.rays>layers.front,'completed rays are drawn over the front of the tube');
  assert.equal(await page.locator('.newton-rotation').count(),0);
  await page.screenshot({path:path.join(out,(offline?'offline':'online')+'-complete.png')});
  await page.waitForSelector('.newton-rotation');

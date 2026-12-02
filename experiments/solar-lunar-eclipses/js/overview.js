@@ -1,17 +1,17 @@
-import {solarLimbRays,solarDragLimits} from './solar-geometry.mjs';
+import {solarLimbRays,solarDragLimits} from './solar-geometry.mjs?v=eclipse-wide-drag-20261202';
 import {centralPhotoAlignment,partialPhotoAlignment,solarPhotoFrame} from './solar-photo-sequence.mjs?v=partial-photo-20261120';
 import {fitObserverCamera} from './observer-camera-fit.mjs?v=solar-scale-20261120';
-import {buildSolarSweep} from './solar-sweep.mjs?v=solar-antumbra-20261117-7';
+import {buildSolarSweep} from './solar-sweep.mjs?v=solar-sweep-original-style-20261202';
 import {localSolarStages} from './local-solar-stages.mjs';
 import {createObserverTransition} from './observer-transition.mjs';
 import {observationCamera} from './observation-camera.mjs?v=solar-north-up-20261120';
 import {mountEclipseTimeline} from '../components/eclipse-timeline.js';
 import {drawEclipseStarfield} from '../components/eclipse-starfield.js';
-import {lunarGeometry,lunarScene,lunarContacts,lunarLocalView,selectLunarGroundPoint} from './lunar-scene.mjs';
-import {drawSunEdgeGlow,drawSunRays,disposeSunRays} from './sun-rays.mjs?v=solar-bloom-ellipse';
+import {lunarGeometry,lunarScene,lunarContacts,lunarLocalView,selectLunarGroundPoint} from './lunar-scene.mjs?v=eclipse-lunar-contacts-20261202';
+import {drawSunEdgeGlow,drawSunRays,disposeSunRays} from './sun-rays.mjs?v=eclipse-what-if-rays-20261202';
 import {groundCoordinates,groundPoint,observationTime,observerSky,SPIN_PER_PHASE,SYNODIC_DAYS} from './observer-frame.mjs';
 import {referenceScene} from './reference-scene.mjs?v=solar-antumbra-20261117-7';
-import {createShadowSurface} from './shadow-surface.js?v=smooth-sweep-20261120';
+import {createShadowSurface} from './shadow-surface.js?v=solar-sweep-original-style-20261202';
 import {createShadowLayout,shadowAxisVector} from './shadow-layout.mjs';
 import {createShadowVolume} from './shadow-volume.js';
 import {bodyBases,advanceSeasonal,calendarDay,dayAtOrbitAngle} from './body-orientation.mjs';
@@ -23,7 +23,7 @@ M.setTeachingInclination(10);
 const font=getComputedStyle(stage).fontFamily;
 const verifySolarSurface=new URLSearchParams(location.search).has('verifySolarSurface');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const state={day:0,phi:135*M.DEG,view:'observe',camera:'raised',observationCamera:'oblique',observationSplit:false,splitOverview:false,splitRatio:.5,mode:'solar',playing:false,speed:5,yearPlaying:false,zoom:1,earthSpin:.4,simDay:0,surfaceDetail:false,sweepVisible:true,referenceCase:'total',observerAnchor:null,observerEpoch:null,observerSpace:'world',observerChoice:0,observerSelected:false,phaseTarget:null,cameraTransition:null,cameraBlend:1,candidateAnchors:[]};
+const state={day:0,phi:135*M.DEG,view:'observe',camera:'raised',observationCamera:'oblique',observationSplit:false,splitOverview:false,splitRatio:.5,mode:'solar',playing:false,speed:5,yearPlaying:false,zoom:1,earthSpin:.4,simDay:0,surfaceDetail:false,referenceCase:'total',observerAnchor:null,observerEpoch:null,observerSpace:'world',observerChoice:0,observerSelected:false,phaseTarget:null,cameraTransition:null,cameraBlend:1,candidateAnchors:[]};
 let year=0,tip=null,raf=0,last=0,dirty=true,lastUI=0,disposed=false;
 let co=Math.cos(.75),si=Math.sin(.75),ce=Math.cos(.34),se=Math.sin(.34);
 function setCamera(){const side=state.view==='overview'&&state.camera==='level',top=state.view==='overview'&&state.camera==='overhead',yaw=.75,elevation=state.view==='observe'?.16:side?0:top?Math.PI/2:.34;co=Math.cos(yaw);si=Math.sin(yaw);ce=Math.cos(elevation);se=Math.sin(elevation);}
@@ -40,7 +40,7 @@ let lunarCache=null;
 function lunarGeometryAt(){if(!lunarCache||lunarCache.year!==year)lunarCache={year,geometry:lunarGeometry(M,observationVector)};return lunarCache.geometry;}
 function lunarAt(phi){return lunarScene(M,{phi,vector:observationVector,E:{x:570,y:435,depth:0},er:148*state.zoom,geometry:lunarGeometryAt()});}
 let adjustedSky=false, whatIf=false, distanceScale=1, moonDrag=null;
-let distanceReturn=null;
+let distanceReturn=null, whatIfReturn=null, moonMove=null;
 function dragBlend(){return Math.min(1,Math.abs(distanceScale-1)/.04);}
 function referenceAt(phi,unanchored=false,scale=distanceScale){if(state.referenceCase==='free'||state.mode!=='solar')return null;return referenceScene(M,{phi,preset:state.referenceCase,distanceScale:scale,vector:observationVector,E:{x:900,y:435,depth:0},er:148*state.zoom,year,observerAt:!unanchored&&state.observerAnchor&&state.observerSpace==='camera'?angle=>observerAt(angle,'camera'):undefined});}
 function startObserver(){
@@ -85,9 +85,9 @@ function eventStart(){return contacts.length?contacts[0].phi-(contacts.at(-1).ph
 function eventAngle(){const center=state.mode==='solar'?Math.PI:0;return center+Math.atan2(Math.sin(state.phi-center),Math.cos(state.phi-center));}
 function syncObservation(){
  $('referenceCase').value=state.referenceCase;if(state.observerAnchor)$('observerCoordinates').textContent='观察点 '+['A','B','C'][state.observerChoice]+' · 纬度 '+(state.observerAnchor.latitude/M.DEG).toFixed(1)+'° · 经度 '+(state.observerAnchor.longitude/M.DEG).toFixed(1)+'°（固定）';
- const visible=state.view==='observe';$('surfaceZoom').hidden=true;$('shadowLegend').hidden=!visible||state.surfaceDetail;$('surfaceDetail').hidden=true;$('surfaceZoom').setAttribute('aria-pressed',String(state.surfaceDetail));$('observationTools').hidden=!visible;$('observer').hidden=!visible||(state.mode==='solar'&&!state.observerSelected);$('stageRail').hidden=!visible||state.mode==='solar';$('observerCandidates').hidden=state.mode==='lunar';
+ const visible=state.view==='observe';$('surfaceZoom').hidden=true;$('shadowLegend').hidden=!visible||state.surfaceDetail;$('surfaceDetail').hidden=true;$('surfaceZoom').setAttribute('aria-pressed',String(state.surfaceDetail));$('observationTools').hidden=!visible;$('observerWorkspace').hidden=!visible;$('observer').hidden=!visible||(state.mode==='solar'&&!state.observerSelected&&!whatIf);$('stageRail').hidden=!visible||state.mode==='solar';$('observerCandidates').hidden=state.mode==='lunar';
  $('observationCameras').hidden=!visible;$('observationSolar').hidden=state.mode!=='solar';for(const [id,name] of [['observationSolar','solar'],['observationOblique','oblique'],['observationSide','level']])$(id).setAttribute('aria-pressed',String(state.observationCamera===name));stage.dataset.observationCamera=state.observationCamera;
- $('observerLabel').textContent=state.mode==='lunar'?'地面观测':'观察点 '+['A','B','C'][state.observerChoice];
+ $('observerLabel').textContent=!whatIf&&state.mode==='solar'&&state.observerSelected?['A','B','C'][state.observerChoice]+' 点观测视角':'地面视角';
  const playbackEnd=contacts.at(-1)?.phi??(state.mode==='solar'&&state.observerSelected?state.solarWindow?.end:undefined);$('continuousPlay').disabled=observerTransition.active||playbackEnd===undefined||(!state.playing&&eventAngle()>=playbackEnd-1e-7);$('restartEvent').disabled=state.mode==='solar'&&!state.observerSelected;$('continuousPlay').setAttribute('aria-label',state.playing?'暂停':'播放');$('continuousPlay').title=state.playing?'暂停':'播放';$('continuousPlay').setAttribute('aria-pressed',String(state.playing));
 
 document.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.event===(state.mode==='lunar'?'lunar':state.referenceCase))));
@@ -95,6 +95,7 @@ document.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-presse
  $('solarCategory').setAttribute('aria-expanded',String(isSolar));
  $('eventTypes').inert=!isSolar;
  stage.dataset.eclipseCategory=state.mode;
+ $('sweepReference').hidden=!isSolar||!visible;
  document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===state.mode)));
  if(!visible)return;
  const phi=eventAngle();let index=0;for(let i=0;i<contacts.length;i++)if(phi>=contacts[i].phi-1e-7)index=i;
@@ -110,13 +111,12 @@ document.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-presse
  document.querySelectorAll('[data-observation-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.observationMode===state.mode)));
  const localSky=skyForObserver(state.phi,null);let name=state.mode==='solar'?(localSky.altitude<=0?'太阳在地平线下':localSky.visibility<.001?'全食':localSky.visibility<.999?'偏食':'未发生日食'):({total:'全食',partial:'偏食',penumbra:'半影月食',none:'未发生月食'}[lunarGeometryAt().status(state.phi)]);
  const reference=referenceAt(state.phi);if(reference)name=({total:'日全食',annular:'日环食',partial:'日偏食',none:'未发生日食'})[reference.status];
- const localAppearance=name;
  $('referenceCase').value=state.referenceCase;document.querySelectorAll('.antumbra-key').forEach(e=>e.hidden=state.referenceCase!=='annular'||state.mode!=='solar');
- $('sweepLegend').hidden=state.mode!=='solar'||!state.sweepVisible;$('sweepToggle').hidden=!visible||state.mode!=='solar';$('sweepToggle').setAttribute('aria-pressed',String(state.sweepVisible));const sweepAction=distanceScale!==1?'显示原场景扫掠区域':'显示月影扫掠区域';$('sweepToggle').firstElementChild.textContent=sweepAction;$('sweepToggle').setAttribute('aria-label',sweepAction);$('sweepToggle').title=sweepAction;$('observationSummary').hidden=true;
+ $('observationSummary').hidden=true;
  $('eventOutcome').textContent=state.observerSelected?({'全食区':'日全食','环食区':'日环食','偏食区':'日偏食','无日食区':'无日食'}[state.candidateLabels?.[state.observerChoice]]||''):'';
  const exact=contacts.find(n=>Math.abs(n.phi-phi)<1e-6);if(exact)name=exact.name;if(state.mode==='solar'&&contacts.length&&phi<contacts[0].phi-1e-7)name='初亏前';if(state.mode==='solar'&&contacts.length&&phi>contacts.at(-1).phi+1e-7)name='复圆后';
  if(state.mode==='lunar'&&contacts.length&&phi<contacts[0].phi-1e-7)name='初亏前 · '+name;
- $('phaseName').textContent=adjustedSky?localAppearance:contacts.length?name:'无日食';$('currentObservation').textContent=contacts.length?name:'无日食';
+ $('currentObservation').textContent=contacts.length?name:'无日食';
 }
 
 const bg=document.createElement('canvas');bg.width=1600;bg.height=900;const b=bg.getContext('2d'),g=b.createRadialGradient(800,430,40,800,430,950);g.addColorStop(0,'#18243b');g.addColorStop(1,'#070c18');b.fillStyle=g;b.fillRect(0,0,1600,900);
@@ -196,25 +196,12 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
  }else{
   const halfWidth=Math.max(Math.abs(bounds.left),Math.abs(bounds.right)),halfHeight=Math.max(Math.abs(bounds.top),Math.abs(bounds.bottom));bounds.left=-halfWidth;bounds.right=halfWidth;bounds.top=-halfHeight;bounds.bottom=halfHeight;
  }
- const frame=focusBodies&&!paired?{x:state.mode==='lunar'?455:cameraName==='level'?475:420,y:245,width:state.mode==='lunar'?940:880,height:500}:panel;
+ const frame=focusBodies&&!paired?{x:state.mode==='lunar'?455:cameraName==='level'?(whatIf?575:475):420,y:245,width:state.mode==='lunar'?940:880,height:500}:panel;
  const targetScale=cameraName==='solar'?220:cameraName==='oblique'?(state.mode==='solar'?120:148)*state.zoom:Math.min(frame.width/(bounds.right-bounds.left),frame.height/(bounds.bottom-bounds.top)),targetCenter=cameraName==='solar'?{x:940,y:342}:cameraName==='oblique'?(state.mode==='solar'?{x:990,y:421}:{x:638,y:409}):{x:frame.x+frame.width/2-(bounds.left+bounds.right)*targetScale/2,y:frame.y+frame.height/2-(bounds.top+bounds.bottom)*targetScale/2};
  const scale=state.cameraTransition?state.cameraTransition.fromScale+(targetScale-state.cameraTransition.fromScale)*blend:targetScale,offset=state.cameraTransition?{x:state.cameraTransition.fromCenter.x+(targetCenter.x-state.cameraTransition.fromCenter.x)*blend,y:state.cameraTransition.fromCenter.y+(targetCenter.y-state.cameraTransition.fromCenter.y)*blend}:targetCenter;
  const project=p=>{const q=rawProject(p);return {x:offset.x+q.x*scale,y:offset.y+q.y*scale,depth:q.depth*scale};};
  const E=project(M.EARTH),P=project(mp),er=scale,sourceScreen=state.mode==='solar'?P:E,receiverScreen=state.mode==='solar'?E:P,receiverRadius=state.mode==='solar'?1:moonRadius;
- if(whatIf){
-  const handle=$('moonHandle'),diameter=Math.max(48,2*er*moonRadius);
-  Object.assign(handle.style,{left:(P.x-diameter/2)+'px',top:(P.y-diameter/2)+'px',width:diameter+'px',height:diameter+'px'});
-  const note=$('whatIfNote'),gap=diameter/2+14;
-  const beside=cameraName==='solar';
-  note.dataset.side=beside?'right':'above';
-  // Reserve the ground-view panel's right edge (468) and its 14px gutter.
-  const shift=beside?0:Math.max(0,482+153-P.x);
-  note.style.left=(beside?P.x+gap:P.x+shift)+'px';
-  note.style.setProperty('--tail-offset',-shift+'px');
-  const noteY=beside?Math.min(P.y,680):P.y-gap;
-  note.style.top=noteY+'px';
-  if(beside)note.style.setProperty('--tail-y',(P.y-noteY)+'px');
- }
+ if(whatIf)placeWhatIfControls(E,er,P,er*moonRadius);
  const layoutInput={origin,cone,receiver,receiverRadius,sourceScreen,receiverScreen,scale,vector,compression:1,horizontalScale:1},layout=createShadowLayout(layoutInput);
  const active=lunar?lunar.active:M.dot(origin,M.unit(M.mul(model.SUN,-1)))<0;
  shadowFrame={origin,cone,length,layoutInput,layout,model,active,project,projectGenerator:layout.projectGenerator,normalForGenerator:layout.normalForGenerator,vector,dpr:d,sourceBody:{...sourceScreen,r:er*(state.mode==='solar'?moonRadius:1)},receiver:{center:receiver,radius:receiverRadius},clipReceiver:{...receiverScreen,r:er*receiverRadius},bodies:[{...E,r:er},{...P,r:er*moonRadius}],showAntumbra:state.mode==='solar'&&(distanceScale!==1||state.referenceCase==='annular')};
@@ -223,8 +210,12 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
  const solarLight=state.cameraTransition?state.cameraTransition.fromSolarLight+(solarTarget-state.cameraTransition.fromSolarLight)*blend:solarTarget;
  if(solarLight>0)drawSunEdgeGlow(c,1600,900,lightDirection,solarLight);
  const blendRays=dragBlend();
- c.save();c.globalAlpha*=1-blendRays;
- const rayOpacity=blendRays===1?0:drawSunRays(c,1600,900,lightDirection,{edgeFade:solarLight});
+ const parallelAlpha=whatIf?1:1-blendRays;
+ c.save();c.globalAlpha*=parallelAlpha;
+ const rayOpacity=parallelAlpha===0?0:drawSunRays(c,1600,900,lightDirection,{
+  edgeFade:whatIf?Math.max(solarLight,.25):solarLight,
+  opacityBoost:whatIf?.34:0,
+ });
  c.restore();
  const limbRays=blendRays>0&&reference?solarLimbRays(M,reference,camera.front):[];
  const rayColor=kind=>kind==='umbra'?`rgba(255,211,136,${.8*blendRays})`:`rgba(142,217,235,${.73*blendRays})`;
@@ -241,10 +232,11 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
  canvas.dataset.earthShadow=JSON.stringify({source:E,axis:earthLayout.project(M.add(M.EARTH,earthCone.axis)),length:earthLength,sections:shadowVolume.getStats().sections});
  bodies.sort((a,b)=>a.depth-b.depth).forEach(body=>body.draw());
  if(active&&!lunar)shadowVolume.draw(c,shadowFrame);
- if(active)shadowSurface.draw(c,{layout,center:receiverScreen,radius:receiverRadius*er,model,mode:state.mode,dpr:d,shade:true,edges:true,sweep:state.mode==='solar'&&state.sweepVisible?state.sweep:null,basis:bases.earth});
+ const showSweep=!whatIf&&state.mode==='solar';
+ if(active)shadowSurface.draw(c,{layout,center:receiverScreen,radius:receiverRadius*er,model,mode:state.mode,dpr:d,shade:true,edges:true,sweep:showSweep?state.sweep:null,basis:bases.earth});
  for(const ray of limbRays)depthLine([project(ray.moon),project(ray.end)],rayColor(ray.kind),1.7,[],bodies);
  if(verifySolarSurface&&state.mode==='solar'&&active){const points=state.candidateAnchors.map(anchor=>{const p=groundPoint(anchor,bases.earth);const q=project(p),px=(Math.floor(q.x*d)+.5)/d,py=(Math.floor(q.y*d)+.5)/d;return {p,q,front:vector(p)[2]>=0,pixelInside:(px-E.x)**2+(py-E.y)**2<=er*er};}),pixels=shadowSurface.sampleProjected(points.map(p=>p.q),d);canvas.dataset.gpuSweepChecks=JSON.stringify(shadowSurface.sampleProjected(points.map(p=>p.q),d,2));canvas.dataset.gpuObserverChecks=JSON.stringify(points.map((p,i)=>({...pixels[i],front:p.front,pixelInside:p.pixelInside,observer:p.p})));}
- canvas.dataset.sweepVisible=String(state.mode==='solar'&&state.sweepVisible);canvas.dataset.sweepCoverage=JSON.stringify(state.mode==='solar'&&state.sweep?{partial:state.sweep.partial,central:state.sweep.central,samples:state.sweep.sampleCount}:null);
+ canvas.dataset.sweepVisible=String(showSweep);canvas.dataset.sweepCoverage=JSON.stringify(state.mode==='solar'&&state.sweep?{partial:state.sweep.partial,central:state.sweep.central,samples:state.sweep.sampleCount}:null);
  if(orbitOpacity>0){c.save();c.globalAlpha=orbitOpacity;depthLine(eclipticCircle,paths[0].color,2,paths[0].dash,bodies);depthLine(paths[1].points,paths[1].color,2,paths[1].dash,bodies);c.restore();}
  if(referenceOpacity>0){c.save();c.globalAlpha=referenceOpacity;depthLine(eclipticLine,'#8db0c5a8',2,[],bodies);c.restore();}
  const nodes=(cameraName==='solar'?[]:[-year,Math.PI-year]).map(phi=>project(canonical(M.moonAt(phi))));depthLine(nodes,'#a0c9cc99',1.5,[4,7],bodies);
@@ -253,7 +245,8 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
  if(active&&!state.surfaceDetail){
   const field=state.mode==='lunar'?{layout:earthLayout,cone:earthCone,origin:M.EARTH,length:earthLength}:shadowFrame;
   const start=field.layout.project(field.origin),one=field.layout.project(M.add(field.origin,field.cone.axis));
-  const preferred=M.clamp((1280-start.x)/(one.x-start.x||1),1,field.length*.9);
+  const labelX=whatIf?start.x+(receiverScreen.x-start.x)*.43:1280;
+  const preferred=M.clamp((labelX-start.x)/(one.x-start.x||1),1,field.length*.9);
   const labelSection=t=>{
    const section=r=>Array.from({length:48},(_,i)=>field.layout.projectGenerator(t,i*TAU/48,r,0));
    const span=points=>({top:Math.min(...points.map(p=>p.y)),bottom:Math.max(...points.map(p=>p.y))});
@@ -291,7 +284,7 @@ function drawObservationScene(cameraName=state.observationCamera,panel={x:365,y:
  canvas.dataset.teachingInclination=String(M.INCLINATION/M.DEG);canvas.dataset.visiblePlanes=JSON.stringify(['ecliptic','lunar-orbit']);canvas.dataset.lunarEllipseVisible=String(cameraName==='oblique');
  syncGroundObserver(reference,lunar,E,er,bases.earth,bases.moon,sun,lightDirection,p=>{const q=observationVector(p);return vector({x:q[0],y:q[1],z:q[2]});},vector);
  if(!paired)state.candidateHits=[];
- if(state.mode==='solar')state.candidateAnchors.forEach((anchor,i)=>{
+ if(!whatIf&&state.mode==='solar')state.candidateAnchors.forEach((anchor,i)=>{
   const p=groundPoint(anchor,bases.earth),v=vector(p),button=$('observerCandidates').children[i];if(!button)return;button.hidden=false;button.setAttribute('aria-pressed',String((state.observerSelected&&i===state.observerChoice)));
   if(v[2]>=0){const q=project(p);state.candidateHits.push({index:i,x:q.x,y:q.y,front:v[2]});c.beginPath();c.arc(q.x,q.y,8,0,TAU);c.strokeStyle='#091321';c.lineWidth=3;c.stroke();c.fillStyle=(state.observerSelected&&!observerTransition.active&&i===state.observerChoice)?'#ffe2a3':'#a8c4c6';c.fill();text(['A','B','C'][i],q.x+12,q.y+6,'#ffe2a3',18);}
  });
@@ -481,7 +474,14 @@ function frame(now){raf=0;if(disposed||document.hidden)return;const dt=last?Math
   const tr=distanceReturn,t=M.clamp((now-tr.start)/tr.duration,0,1);
   distanceScale=tr.from+(1-tr.from)*t*t*(3-2*t);
   dirty=true;
-  if(t===1){distanceScale=1;adjustedSky=false;distanceReturn=null;rebuildContacts();}
+  if(t===1){distanceScale=1;adjustedSky=false;distanceReturn=null;syncDistanceControls();rebuildContacts();}
+ }
+ if(moonMove){
+  const {from,target,start}=moonMove;
+  const t=M.clamp((now-start)/480,0,1);
+  updateDistance(t===1?target:from+(target-from)*t*t*(3-2*t));
+  if(t===1)stopMoonMove();
+  dirty=true;
  }
  if(observerTransition.active){const anchor=observerTransition.update(now);if(anchor)state.observerAnchor=anchor;skyKey='';dirty=true;}
  if(state.cameraTransition){const t=Math.min(1,Math.max(0,(now-state.cameraTransition.started)/1400));state.cameraBlend=t*t*(3-2*t);dirty=true;if(t===1)state.cameraTransition=null;}
@@ -492,7 +492,9 @@ function frame(now){raf=0;if(disposed||document.hidden)return;const dt=last?Math
  }
  if(state.yearPlaying){setYear(Math.min(TAU,year+dt*TAU/24000*state.speed),false);if(year>=TAU){state.yearPlaying=false;rebuildContacts();}dirty=true;}
 
- applyObservationTime();if(dirty)draw();if(now-lastUI>100||(!state.playing&&!state.yearPlaying)){sync();lastUI=now;}if(state.playing||state.yearPlaying||state.cameraTransition||observerTransition.active||distanceReturn)raf=requestAnimationFrame(frame);
+ applyObservationTime();
+ const introReady=stage.dataset.whatIfPhase==='enter'&&(motion.matches||now-whatIfIntroStarted>=520);
+ if(dirty||introReady)draw();if(now-lastUI>100||(!state.playing&&!state.yearPlaying)){sync();lastUI=now;}if(state.playing||state.yearPlaying||state.cameraTransition||observerTransition.active||distanceReturn||moonMove||stage.dataset.whatIfPhase==='enter')raf=requestAnimationFrame(frame);
 }
 function request(){applyObservationTime();dirty=true;sync();if(!raf&&!document.hidden)raf=requestAnimationFrame(frame);}
 function fit(){stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1600,innerHeight/900)})`;request();}
@@ -519,18 +521,18 @@ $('annualPlay').onclick=()=>{if(year>=TAU)setYear(0);state.playing=false;state.y
 function closeSurface(){state.surfaceDetail=false;request();$('surfaceZoom').focus();}
 $('surfaceZoom').onclick=()=>{if(state.mode==='lunar')return;if(state.yearPlaying)rebuildContacts();state.playing=false;state.yearPlaying=false;state.surfaceDetail=!state.surfaceDetail;$('observationOptions').open=false;request();};
 $('surfaceClose').onclick=closeSurface;
-$('sweepToggle').onclick=()=>{state.sweepVisible=!state.sweepVisible;request();};
 $('zoomShadow').onclick=()=>{state.zoom=state.zoom>1?1:1.2;request();};$('fitOrbit').onclick=()=>{state.zoom=1;request();};
 document.querySelectorAll('[data-observation-mode]').forEach(button=>button.onclick=()=>{state.surfaceDetail=false;state.referenceCase='free';state.mode=button.dataset.observationMode;state.phi=state.mode==='solar'?Math.PI:0;startObserver();rebuildContacts();state.phi=contacts[0]?.phi??(state.mode==='solar'?Math.PI:0);state.playing=false;state.yearPlaying=false;state.zoom=1;$('viewTitle').textContent=(state.mode==='solar'?'日食':'月食')+' · 地月观测';request();});
-document.addEventListener('keydown',e=>{if(whatIf&&e.key==='Escape'){toggleWhatIf();$('whatIfToggle').focus();return;}if(e.key==='Escape'&&state.view==='overview'&&state.splitOverview){toggleSplit();$('splitCameraToggle').focus();return;}if(e.key==='Escape'&&state.surfaceDetail){closeSurface();return;}if(state.view!=='observe'||['INPUT','SELECT','TEXTAREA','BUTTON','SUMMARY'].includes(e.target.tagName))return;if(e.key===' '){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'){e.preventDefault();}else if(e.key==='ArrowRight'){e.preventDefault();stepPhase(1);}});
+document.addEventListener('keydown',e=>{if(whatIf){if(e.key==='Escape'){e.preventDefault();if(stage.dataset.whatIfPhase==='info')finishWhatIfInfo();else{toggleWhatIf();$('whatIfToggle').focus();}}return;}if(e.key==='Escape'&&state.view==='overview'&&state.splitOverview){toggleSplit();$('splitCameraToggle').focus();return;}if(e.key==='Escape'&&state.surfaceDetail){closeSurface();return;}if(state.view!=='observe'||['INPUT','SELECT','TEXTAREA','BUTTON','SUMMARY'].includes(e.target.tagName))return;if(e.key===' '){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'){e.preventDefault();}else if(e.key==='ArrowRight'){e.preventDefault();stepPhase(1);}});
 
 function ready(){refreshMoonFront();skyKey='';sky.phaseKey='';earth.invalidate();moon.invalidate();request();}window.addEventListener('globe-texture-ready',ready);window.addEventListener('resize',fit);
 function visibility(){if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0;}else request();}document.addEventListener('visibilitychange',visibility);
 motion.addEventListener('change',()=>{if(motion.matches){state.playing=false;request();}});
-window.addEventListener('pagehide',e=>{cancelAnimationFrame(raf);raf=0;last=0;if(!e.persisted){disposed=true;earth.dispose();moon.dispose();moonFront.dispose();shadowVolume.dispose();shadowSurface.dispose();disposeSunRays();observerTransition.dispose();}});window.addEventListener('pageshow',()=>{if(!disposed)request();});
+window.addEventListener('pagehide',e=>{cancelAnimationFrame(raf);raf=0;last=0;if(!e.persisted){disposed=true;earth.dispose();moon.dispose();moonFront.dispose();shadowVolume.dispose();shadowSurface.dispose();disposeSunRays();observerTransition.dispose();moonTip.destroy();moonOutline.destroy();}});window.addEventListener('pageshow',()=>{if(!disposed)request();});
 
 
 function enterEvent(kind){
+ closeSweepReference();
  if(whatIf)toggleWhatIf();
  distanceReturn=null;distanceScale=1;adjustedSky=false;
  observerTransition.cancel();state.solarCameraFit=null;
@@ -608,7 +610,7 @@ function rebuildObserverCamera(){
 
 function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,lightDirection,viewVector,cameraVector=p=>[p.x,p.y,p.z]){
   const observer=observerAt(state.phi),v=state.observerSpace==='camera'?cameraVector(observer):viewVector(observer),q={x:E.x+v[0]*er,y:E.y-v[1]*er,depth:E.depth+v[2]*er};
-  if(state.mode==='solar'&&state.observerSelected){const back=q.depth<E.depth;c.save();c.strokeStyle='#ffe2a3';c.lineWidth=3;c.setLineDash(back?[5,4]:[]);c.beginPath();c.arc(q.x,q.y,12,0,TAU);c.stroke();c.setLineDash([]);const label='观察点 '+['A','B','C'][state.observerChoice]+(back?'（背面投影）':''),x=q.x+22,y=q.y-22;c.font='500 20px '+font;const w=c.measureText(label).width;c.fillStyle='#060a13ee';c.fillRect(x-8,y-23,w+16,34);c.fillStyle='#ffe2a3';c.fillText(label,x,y);c.restore();canvas.dataset.selectedMarker=JSON.stringify({...q,visible:true,back,label});}else canvas.dataset.selectedMarker='';
+  if(!whatIf&&state.mode==='solar'&&state.observerSelected){const back=q.depth<E.depth;c.save();c.strokeStyle='#ffe2a3';c.lineWidth=3;c.setLineDash(back?[5,4]:[]);c.beginPath();c.arc(q.x,q.y,12,0,TAU);c.stroke();c.setLineDash([]);const label='观察点 '+['A','B','C'][state.observerChoice]+(back?'（背面投影）':''),x=q.x+22,y=q.y-22;c.font='500 20px '+font;const w=c.measureText(label).width;c.fillStyle='#060a13ee';c.fillRect(x-8,y-23,w+16,34);c.fillStyle='#ffe2a3';c.fillText(label,x,y);c.restore();canvas.dataset.selectedMarker=JSON.stringify({...q,visible:true,back,label});}else canvas.dataset.selectedMarker='';
   const observed=skyForObserver(state.phi,reference);canvas.dataset.observerGround=JSON.stringify(state.observerAnchor);canvas.dataset.observerPosition=JSON.stringify(observer);canvas.dataset.observerScreen=JSON.stringify(q);canvas.dataset.observerSky=JSON.stringify(observed);
   const key=[adjustedSky,distanceScale,state.mode,state.phi,year,state.earthSpin,state.referenceCase,state.observerSelected,state.observerChoice,observerTransition.active,state.observerAnchor?.latitude,state.observerAnchor?.longitude,devicePixelRatio].join('|');if(key!==skyKey){skyKey=key;
    delete sky.canvas.dataset.solarPhotoFrame;
@@ -616,7 +618,7 @@ function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,light
    if(lunar){
     sky.setup();const local=lunarLocalView(M,{scene:lunar,observer:observed.P,width:sky.w,height:sky.h}),basis={axis:local.vector({x:lunarBasis.axis[0],y:lunarBasis.axis[1],z:lunarBasis.axis[2]}),e2:local.vector({x:lunarBasis.e2[0],y:lunarBasis.e2[1],z:lunarBasis.e2[2]}),e3:local.vector({x:lunarBasis.e3[0],y:lunarBasis.e3[1],z:lunarBasis.e3[2]})};
     localSun=local.sun;moonFront.draw(-1000,-1000,1,basis,localSun);
-    sky.renderLunarScene({visible:observed.moonAltitude>0,texture:moonFront.canvas,shadow:(ctx,target)=>shadowSurface.draw(ctx,{layout:local.layout,center:local.center,radius:local.radius,model:lunar.model,mode:'lunar',...target,shade:true,edges:false,lunarAppearance:true})});
+    sky.renderLunarScene({visible:observed.moonAltitude>0,texture:moonFront.canvas,radius:local.radius,shadow:(ctx,target)=>shadowSurface.draw(ctx,{layout:local.layout,center:local.center,radius:local.radius,model:lunar.model,mode:'lunar',...target,shade:true,edges:false,lunarAppearance:true})});
    }else{
     const partialSite=state.observerSelected&&state.observerChoice===1&&contacts[1]?.kind==='teaching';
     const centralSite=state.observerSelected&&state.observerChoice===0&&
@@ -636,64 +638,210 @@ function syncGroundObserver(reference,lunar,E,er,earthBasis,lunarBasis,sun,light
      sky.renderSolarComparison(aligned,photo,1-mix);
     }else sky.renderObserved(state,observed);
    }
-   $('solarPhotoLabel').hidden=!sky.canvas.hasAttribute('data-solar-photo-frame');
    canvas.dataset.localSunDirection=JSON.stringify(localSun);canvas.dataset.lightFrame=JSON.stringify({sun:lunar?.model.SUN||reference?.model.SUN||M.SUN,sunRadius:lunar?.model.SUN_R||reference?.model.SUN_R||M.SUN_R,modelSpace:lunar?'camera':state.observerSpace,background:lightDirection,globeSun:sun,observerSun:observed.sunDirection,space:state.observerSpace});
   }
 }
 
-canvas.addEventListener('click',event=>{if(state.mode!=='solar')return;const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*1600/rect.width,y=(event.clientY-rect.top)*900/rect.height,hit=state.candidateHits?.find(p=>Math.hypot(p.x-x,p.y-y)<=22);if(hit)$('observerCandidates').children[hit.index].click();});
-// Map the teaching preset to the mean center-to-center Earth–Moon distance.
-const meanMoonDistanceKm=384400;
-let dragLimits={min:1,max:1};
-function setDistance(value){
- const next=M.clamp(value,dragLimits.min,dragLimits.max);
- if(whatIf && next!==distanceScale)adjustedSky=true;
- distanceScale=next;
- const percent=Math.round(distanceScale*100);
- const range=$('distanceRange');
- const km=Math.round(distanceScale*meanMoonDistanceKm);
- range.value=String(km);
- $('distanceValue').textContent=km.toLocaleString('en-US')+' km';
- const span=dragLimits.max-dragLimits.min;
- $('distanceSteps').style.setProperty('--fill',(span?(next-dragLimits.min)/span*100:0)+'%');
- for(const button of distanceButtons){
-  button.disabled=Number(button.dataset.step)<0?next<=dragLimits.min:next>=dragLimits.max;
+canvas.addEventListener('click',event=>{if(whatIf||state.mode!=='solar')return;const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*1600/rect.width,y=(event.clientY-rect.top)*900/rect.height,hit=state.candidateHits?.find(p=>Math.hypot(p.x-x,p.y-y)<=22);if(hit)$('observerCandidates').children[hit.index].click();});
+const moonControl=$('moonControl'), moonHandle=$('moonHandle');
+const moonLeft=$('moonLeft'), moonRight=$('moonRight');
+const moonOutline=new ExperimentHints.AffordanceHint(moonHandle,{
+ contour:{viewBox:'0 0 100 100',path:'M0 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0'},
+ overlayRoot:moonHandle,
+});
+const sweepReferenceButton=$('sweepReference'), sweepReferenceHost=$('sweepReferenceTip');
+const sweepReferenceTip=new ExperimentUI.InfoTooltip(sweepReferenceHost,{
+ closeLabel:'关闭扫掠参考',onClose:()=>closeSweepReference(true),
+});
+const sweepReferenceLink=document.createElement('a');
+sweepReferenceLink.href='https://nadc.china-vo.org/eclipse/detail?date=2027%208%202&mode=3d';
+sweepReferenceLink.target='_blank';
+sweepReferenceLink.rel='noopener noreferrer';
+sweepReferenceLink.textContent='查看 NADC 日食路径图 ↗';
+function closeSweepReference(restoreFocus=false){
+ sweepReferenceTip.hide();
+ sweepReferenceLink.remove();
+ sweepReferenceButton.setAttribute('aria-expanded','false');
+ if(restoreFocus)sweepReferenceButton.focus({preventScroll:true});
+}
+sweepReferenceButton.onclick=()=>{
+ if(!sweepReferenceHost.hidden){closeSweepReference();return;}
+ sweepReferenceTip.show('日食扫掠示意',
+  '橙色窄带表示中心食扫掠，青色宽区表示半影扫掠。参考图可查看 2027 年 8 月 2 日的日食路径。');
+ sweepReferenceHost.append(sweepReferenceLink);
+ sweepReferenceButton.setAttribute('aria-expanded','true');
+ sweepReferenceHost.focus({preventScroll:true});
+};
+sweepReferenceHost.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){
+  event.stopPropagation();
+  closeSweepReference(true);
  }
- $('moonHandle').setAttribute('aria-valuenow',String(percent));
- $('moonHandle').setAttribute('aria-valuetext',km+' 千米');
+});
+const infoHost=$('whatIfInfo');
+const whatIfInfo=new ExperimentUI.InfoTooltip(infoHost,{onClose:finishWhatIfInfo});
+const longLine=$('whatIfLongLine'), shortLine=$('whatIfShortLine');
+const verticalGuides=$('whatIfVerticalGuides');
+const longReading=$('whatIfLongReading'), shortReading=$('whatIfShortReading'), whatIfRatio=$('whatIfRatio');
+const earthCutout=$('whatIfEarthCutout'), moonCutout=$('whatIfMoonCutout');
+const whatIfToggle=$('whatIfToggle');
+const moonGuideText='选中月球并左右拖动，或点击两侧箭头移动';
+let moonTipAcknowledged=false, whatIfIntroStarted=0;
+const moonTip=new ExperimentUI.OperationTip(stage,{
+ target:moonHandle,icon:'drag',spotlight:'eclipse-moon-drag',
+ spotlightBounds:target=>({...target.getBoundingClientRect().toJSON(),shape:'circle'}),
+ onAcknowledge:()=>{moonTipAcknowledged=true;moonTip.hide();},
+});
+const moonStep=.03;
+function placeWhatIfControls(earth,earthRadius,moon,moonRadius){
+ const size=Math.max(56,2*moonRadius);
+ Object.assign(moonControl.style,{
+  left:moon.x+'px',top:moon.y+'px',width:size+'px',height:size+'px',
+ });
+ if(state.cameraTransition)return;
+ const shortY=earth.y-earthRadius-8;
+ const longY=shortY-88;
+ const tick=(x,y)=>`M${x-10} ${y-10}l20 20`;
+ longLine.setAttribute('d',`M0 ${longY}H${earth.x+14} ${tick(earth.x,longY)}`);
+ shortLine.setAttribute('d',`M${moon.x-14} ${shortY}H${earth.x+14} ${tick(moon.x,shortY)} ${tick(earth.x,shortY)}`);
+ verticalGuides.setAttribute('d',`M${earth.x} ${longY-18}V${earth.y} M${moon.x} ${shortY-18}V${moon.y}`);
+ for(const [text,x,y] of [[longReading,earth.x*.6,longY],[shortReading,(moon.x+earth.x)/2,shortY]]){
+  text.setAttribute('x',x);
+  text.setAttribute('y',y-11);
+ }
+ whatIfRatio.textContent=String(Math.round(400/distanceScale));
+ if(stage.dataset.whatIfPhase!=='enter'||(!motion.matches&&performance.now()-whatIfIntroStarted<520))return;
+ for(const [circle,body,radius] of [[earthCutout,earth,earthRadius],[moonCutout,moon,moonRadius]]){
+  circle.setAttribute('cx',body.x);
+  circle.setAttribute('cy',body.y);
+  circle.setAttribute('r',radius);
+ }
+ const left=Math.max(392,moon.x-130);
+ infoHost.style.left=left+'px';
+ infoHost.style.top=(moon.y+moonRadius+28)+'px';
+ infoHost.style.setProperty('--info-pointer-x',(moon.x-left)+'px');
+ if(motion.matches)showWhatIfInfo();
+ else stage.dataset.whatIfPhase='measure';
+}
+function showWhatIfInfo(){
+ if(!whatIf||!['enter','measure'].includes(stage.dataset.whatIfPhase))return;
+ stage.dataset.whatIfPhase='info';
+ whatIfToggle.inert=true;
+ whatIfInfo.show('两个 400 倍',
+  '太阳直径约是月球直径的 400 倍。当地球到太阳的距离 l 约为地球到月球的距离 d 的 400 倍时，从地面看，太阳和月球才显得大小相近。');
+ infoHost.setAttribute('aria-modal','true');
+ infoHost.focus({preventScroll:true});
+}
+shortReading.addEventListener('animationend',showWhatIfInfo);
+function finishWhatIfInfo(){
+ whatIfInfo.hide();
+ infoHost.removeAttribute('aria-modal');
+ whatIfToggle.inert=false;
+ stage.dataset.whatIfPhase='ready';
+ moonControl.hidden=false;
+ if(!moonTipAcknowledged)moonTip.show(moonGuideText);
+ else moonHandle.focus({preventScroll:true});
+}
+function selectMoon(){
+ moonControl.dataset.selected='true';
+ moonOutline.setEnabled(true);
+}
+function stopMoonMove(){
+ moonMove=null;
+ delete moonControl.dataset.moving;
+}
+function nudgeMoon(direction){
+ if(moonDrag)return;
+ // The level view puts the Moon to the left of Earth. Moving left increases the ratio.
+ selectMoon();
+ const target=M.clamp((moonMove?.target??distanceScale)-direction*moonStep,dragLimits.min,dragLimits.max);
+ if(motion.matches||Math.abs(target-distanceScale)<1e-8){
+  stopMoonMove();
+  setDistance(target);
+  return;
+ }
+ moonMove={from:distanceScale,target,start:performance.now()};
+ moonControl.dataset.moving='true';
+ syncDistanceControls();
  request();
 }
+let dragLimits={min:1,max:1};
+function updateDistance(value){
+ const next=M.clamp(value,dragLimits.min,dragLimits.max);
+ if(whatIf&&next!==distanceScale)adjustedSky=true;
+ distanceScale=next;
+ syncDistanceControls();
+}
+function setDistance(value){
+ updateDistance(value);
+ request();
+}
+function syncDistanceControls(){
+ const percent=String(Math.round(distanceScale*100));
+ const target=moonMove?.target??distanceScale;
+ moonLeft.disabled=target>=dragLimits.max-1e-8;
+ moonRight.disabled=target<=dragLimits.min+1e-8;
+ moonHandle.setAttribute('aria-valuenow',percent);
+ moonHandle.setAttribute('aria-valuetext','基准地月距离的 '+percent+'%');
+}
+const normalObservationUI=stage.querySelectorAll('[data-hide-in-what-if]');
 function toggleWhatIf(){
- const handle=$('moonHandle');
- if(moonDrag&&handle.hasPointerCapture(moonDrag.id))handle.releasePointerCapture(moonDrag.id);
+ closeSweepReference();
+ stopMoonMove();
+ if(moonDrag&&moonHandle.hasPointerCapture(moonDrag.id))moonHandle.releasePointerCapture(moonDrag.id);
  moonDrag=null;
  whatIf=!whatIf;
  if(whatIf){
+  distanceReturn=null;distanceScale=1;adjustedSky=false;
+  whatIfReturn={camera:state.observationCamera,mode:state.mode,referenceCase:state.referenceCase,contacts,phi:state.phi,observerAnchor:state.observerAnchor,observerEpoch:state.observerEpoch,observerSpace:state.observerSpace,observerChoice:state.observerChoice,observerSelected:state.observerSelected};
+  // The hypothetical view always starts at new moon: the Moon, Earth and Sun
+  // share the model's central axis, and the observer sits on Earth's sunlit axis.
+  state.mode='solar';state.referenceCase='total';
+  state.phi=Math.PI;
+  state.observerChoice=0;state.observerSelected=false;
+  startObserver();
+  rebuildContacts();
+  changeObservationCamera('level');
   dragLimits=solarDragLimits(M,referenceAt(state.phi),distanceScale);
-  $('distanceRange').min=String(Math.round(dragLimits.min*meanMoonDistanceKm));
-  $('distanceRange').max=String(Math.round(dragLimits.max*meanMoonDistanceKm));
-  handle.setAttribute('aria-valuemin',String(Math.round(dragLimits.min*100)));
-  handle.setAttribute('aria-valuemax',String(Math.round(dragLimits.max*100)));
+  moonHandle.setAttribute('aria-valuemin',String(Math.round(dragLimits.min*100)));
+  moonHandle.setAttribute('aria-valuemax',String(Math.round(dragLimits.max*100)));
+ }else{
+  const restore=whatIfReturn;
+  if(restore){state.mode=restore.mode;state.referenceCase=restore.referenceCase;contacts=restore.contacts;rail.setStages(contacts,state.mode);state.phi=restore.phi;state.observerAnchor=restore.observerAnchor;state.observerEpoch=restore.observerEpoch;state.observerSpace=restore.observerSpace;state.observerChoice=restore.observerChoice;state.observerSelected=restore.observerSelected;}
+  changeObservationCamera(restore?.camera||'oblique');
+  whatIfReturn=null;
  }
  state.playing=false;state.yearPlaying=false;state.phaseTarget=null;
  stage.dataset.whatIf=String(whatIf);
+ stage.dataset.whatIfPhase=whatIf?'enter':'idle';
+ if(whatIf)whatIfIntroStarted=performance.now();
  $('whatIfToggle').setAttribute('aria-pressed',String(whatIf));
- $('whatIfNote').hidden=handle.hidden=!whatIf;
- $('distanceSteps').hidden=!whatIf;
+ for(const element of normalObservationUI)element.inert=whatIf;
+ $('whatIfNote').inert=!whatIf;
+ if(!whatIf){
+  moonTip.hide();
+  whatIfInfo.hide();
+  infoHost.removeAttribute('aria-modal');
+  whatIfToggle.inert=false;
+  if(moonControl.contains(document.activeElement))$('whatIfToggle').focus();
+ }
+ moonControl.hidden=true;
+ moonControl.dataset.selected='false';
+ moonOutline.setEnabled(false);
  distanceReturn=!whatIf&&distanceScale!==1?{from:distanceScale,start:performance.now(),duration:motion.matches?120:600}:null;
  if(!whatIf && !distanceReturn)adjustedSky=false;
  setDistance(distanceScale);
 
 }
 $('whatIfToggle').onclick=toggleWhatIf;
-const distanceButtons=$('distanceSteps').querySelectorAll('button');
-for(const button of distanceButtons){
- button.onclick=()=>setDistance((Math.round(distanceScale*meanMoonDistanceKm)+Number(button.dataset.step))/meanMoonDistanceKm);
-}
-$('distanceRange').oninput=e=>setDistance(Number(e.target.value)/meanMoonDistanceKm);
-const moonHandle=$('moonHandle');
+moonLeft.onclick=()=>nudgeMoon(-1);
+moonRight.onclick=()=>nudgeMoon(1);
 moonHandle.onpointerdown=e=>{
- if(!whatIf||moonDrag||e.button!==0)return;
+ if(!whatIf||state.cameraTransition||moonDrag||e.button!==0)return;
+ stopMoonMove();
+ syncDistanceControls();
+ selectMoon();
+ moonHandle.focus({preventScroll:true});
  state.playing=false;state.phaseTarget=null;
  const earth=JSON.parse(canvas.dataset.earthCenter),moon=JSON.parse(canvas.dataset.moonCenter),rect=canvas.getBoundingClientRect();
  const dx=(moon.x-earth.x)*rect.width/1600/distanceScale,dy=(moon.y-earth.y)*rect.height/900/distanceScale;
@@ -707,11 +855,16 @@ moonHandle.onpointermove=e=>{
 };
 moonHandle.onlostpointercapture=()=>{moonDrag=null;if(whatIf)request();};
 moonHandle.onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMoon();}
  if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+  selectMoon();
   e.preventDefault();
   e.stopPropagation();
-  setDistance(e.key==='Home'?dragLimits.min:e.key==='End'?dragLimits.max:distanceScale+(e.key==='ArrowRight'?.01:-.01));
-  request();
+  if(e.key==='Home'||e.key==='End'){
+   stopMoonMove();
+   setDistance(e.key==='Home'?dragLimits.min:dragLimits.max);
+  }
+  else nudgeMoon(e.key==='ArrowLeft'?-1:1);
  }
 };
 let selectedSolarEvent='total';

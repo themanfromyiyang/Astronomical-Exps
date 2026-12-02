@@ -47,14 +47,14 @@ export function solarDragLimits(M,scene,currentScale=1){
   return {outer,core:cone.umbraRadiusAt(surfaceDepth)/MOON_R};
  }
  let min=100,max=100;
- // The near reference shows a core about one quarter the Moon's diameter.
- while(min>60 && footprint(min-1).core<=.25)min--;
- // The far reference shows a small antumbra (~11% of the lunar diameter).
+ // Let the near endpoint show a substantially wider umbra.
+ while(min>60 && footprint(min-1).core<=.42)min--;
+ // Let the far endpoint show a wider antumbra while retaining the Earth footprint.
  // An annular preset can already start with a wider antumbra.
- const limitCore=footprint(100).core>-.11;
- while(max<112){
+ const limitCore=footprint(100).core>-.27;
+ while(max<130){
   const next=footprint(max+1);
-  if(next.outer>=1 || (limitCore && next.core<-.11))break;
+  if(next.outer>=1 || (limitCore && next.core<-.27))break;
   max++;
  }
  return {min:min/100,max:max/100};

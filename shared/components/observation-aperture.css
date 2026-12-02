@@ -1,0 +1,9 @@
+/* Circular optical viewport. Hosts own its diameter and the rendering inside. */
+.observation-aperture {
+  aspect-ratio: 1;
+  border: 1px solid #6c8db166;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #050a21;
+  box-shadow: 0 0 0 8px #08182b44, 0 12px 35px #030a1d66;
+}

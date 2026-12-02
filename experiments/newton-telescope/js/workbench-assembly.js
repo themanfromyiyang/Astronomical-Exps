@@ -4,7 +4,7 @@
  const stage=document.querySelector('.observatory'),tray=document.querySelector('.assembly-mirror-tray'),caption=document.querySelector('.assembly-caption');
  caption.innerHTML='<strong>组装牛顿望远镜</strong><span role="status" aria-live="polite"></span><small></small><button type="button" class="assembly-reset">重新组装</button><button type="button" class="assembly-next">进入观测 →</button>';
  const message=caption.querySelector('[role=status]'),progress=caption.querySelector('small'),next=caption.querySelector('.assembly-next');
- message.className='assembly-placement-feedback';message.hidden=true;stage.append(message);
+ message.className='assembly-placement-feedback experiment-compact-toast';message.hidden=true;stage.append(message);
  function feedback(text){message.textContent=text;message.hidden=false;}
  function clearFeedback(){message.textContent='';message.hidden=true;}
  const hint=document.createElement('p');hint.className='assembly-placement-hint';hint.setAttribute('aria-live','polite');stage.append(hint);
@@ -14,7 +14,7 @@
  let drag=null;const slots=[{type:'concave',label:'主镜',x:1078.671875,y:430.8984375,w:76,h:132,rx:29,ry:58,angle:14},{type:'plane',label:'副镜',x:566.375,y:286.4453125,w:76,h:100,rx:15.5,ry:39.4,angle:-40}];
  const layer=document.createElement('div');layer.className='assembly-targets';stage.append(layer);
  slots.forEach(slot=>{
-  const el=document.createElement('button');el.type='button';el.className='assembly-slot '+slot.type;el.style.cssText=`left:${slot.x-slot.w/2}px;top:${slot.y-slot.h/2}px;width:${slot.w}px;height:${slot.h}px`;el.innerHTML=`<svg class="assembly-slot-outline" viewBox="0 0 ${slot.w} ${slot.h}" aria-hidden="true"><g transform="rotate(${slot.angle} ${slot.w/2} ${slot.h/2})"><ellipse class="assembly-slot-glow" cx="${slot.w/2}" cy="${slot.h/2}" rx="${slot.rx}" ry="${slot.ry}"/><ellipse class="assembly-slot-dashes" cx="${slot.w/2}" cy="${slot.h/2}" rx="${slot.rx}" ry="${slot.ry}"/></g></svg><span>${slot.label}</span><i class="mounted-surface"></i>`;slot.el=el;layer.append(el);
+  const el=document.createElement('button');el.type='button';el.className='assembly-slot '+slot.type;el.dataset.roundedShape='optical-ellipse';el.style.cssText=`left:${slot.x-slot.w/2}px;top:${slot.y-slot.h/2}px;width:${slot.w}px;height:${slot.h}px`;el.innerHTML=`<svg class="assembly-slot-outline" viewBox="0 0 ${slot.w} ${slot.h}" aria-hidden="true"><g transform="rotate(${slot.angle} ${slot.w/2} ${slot.h/2})"><ellipse class="assembly-slot-glow" cx="${slot.w/2}" cy="${slot.h/2}" rx="${slot.rx}" ry="${slot.ry}"/><ellipse class="assembly-slot-dashes" cx="${slot.w/2}" cy="${slot.h/2}" rx="${slot.rx}" ry="${slot.ry}"/></g></svg><span>${slot.label}</span><i class="mounted-surface"></i>`;slot.el=el;layer.append(el);
   el.addEventListener('click',()=>{if(selectedMirror)place(selectedMirror,slot);else feedback('先选择桌面镜片，再选择安装位置');});
  });
  const buttons=[...tray.querySelectorAll('img')].map((img,i)=>{

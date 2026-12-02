@@ -31,7 +31,11 @@ if(captures)fs.mkdirSync(captures,{recursive:true});
   const date=await page.evaluate(()=>window.__globe.observationDate);
   const datePill=page.locator('.orbit-viewport .orbit-current-date');
   const stageBox=await page.locator('#stage').boundingBox();
-  const pillInset=async()=>Math.round(((await datePill.boundingBox()).y-stageBox.y)*1600/stageBox.width);
+  const pillInset=async()=>{
+   await datePill.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)));
+   const {y,height}=await datePill.boundingBox();
+   return Math.round((stageBox.y+stageBox.height-y-height)*1600/stageBox.width);
+  };
   assert.equal(await datePill.textContent(),`当前日期：${date}`);
   assert.equal(await page.evaluate(()=>window.__globe.selectedMeridian),0);
   const centreLongitude=await page.evaluate(()=>{
@@ -44,13 +48,11 @@ if(captures)fs.mkdirSync(captures,{recursive:true});
   const earthTab=page.getByRole('tab',{name:'自转观测'});
   await orbitTab.click();
   assert.equal(await orbitTab.getAttribute('aria-selected'),'true');
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.orbit-current-date')).top==='24px');
   assert.equal(await pillInset(),24);
   await orbitTab.press('ArrowRight');
   assert.equal(await earthTab.getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#orbitCurrent').isVisible(),true);
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.orbit-current-date')).top==='279px');
-  assert.equal(await pillInset(),279);
+  assert.equal(await pillInset(),149);
   const checkSunlight=async()=>{
    assert.equal(await page.locator('#earth-sunlight').isVisible(),true);
    const light=await page.locator('#earth-sunlight').evaluate(canvas=>{
@@ -165,7 +167,7 @@ if(captures)fs.mkdirSync(captures,{recursive:true});
   assert.notEqual(await stem.getAttribute('d'),previousStem);
   assert.match(await angle.getAttribute('d'),/^M.+A/);
   await page.locator('.stage-next').click();
-  await page.waitForFunction(()=>document.querySelector('.meridian-measure-host').dataset.phase==='pickStart');
+  await page.waitForFunction(()=>document.querySelector('.meridian-measure-host').dataset.phase==='pickEnd');
   assert.deepEqual(await page.evaluate(()=>{
    const {centre,radius}=window.__globe.camera();
    return [centre.x,centre.y,radius].map(Math.round);
@@ -175,9 +177,8 @@ if(captures)fs.mkdirSync(captures,{recursive:true});
   await checkSunlight();
   assert.ok((await page.locator('.angle-arc').getAttribute('d')).length>30);
   assert.equal(await page.locator('[data-calculate]').isEnabled(),false);
-  await page.locator('.geo-subsolar').press('Enter');
-  assert.equal(await page.locator('.meridian-measure-host').getAttribute('data-phase'),'pickStart');
   await page.locator('.geo-selected').press('Enter');
+  assert.equal(await page.locator('.meridian-measure-host').getAttribute('data-phase'),'pickEnd');
   await page.locator('.geo-subsolar').press('Enter');
   if(reducedMotion==='no-preference'){
    await page.waitForTimeout(300);
@@ -211,6 +212,16 @@ if(captures)fs.mkdirSync(captures,{recursive:true});
   await page.locator('[data-longitude-step="-1"]').click();
   assert.equal(await confirm.isEnabled(),false);
   assert.equal(await page.locator('#stage').getAttribute('data-meridian-state'),'confirmed');
+  const latitudeTip=page.locator('.earth-pick-hint').filter({hasText:'点击选择观测点纬度'});
+  await latitudeTip.waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>window.__globe.camera().gridOnly),0);
+  const globeTarget=page.locator('.globe-hint-target');
+  assert.equal(await globeTarget.getAttribute('data-operation-target'),await latitudeTip.getAttribute('id'));
+  assert.equal(await page.locator('#globe').getAttribute('data-operation-target'),null);
+  const [tipBox,globeBox,footerBox]=await Promise.all(
+   [latitudeTip,globeTarget,page.locator('.meridian-stepper')].map(locator=>locator.boundingBox()));
+  assert.ok(tipBox.y+tipBox.height<globeBox.y);
+  assert.ok(tipBox.y+tipBox.height<footerBox.y);
   await longitude.fill('-70');
   await page.locator('.meridian-selection [data-apply-meridian]').click();
   await page.waitForFunction(()=>document.querySelector('#stage').dataset.meridianState==='confirmed');
@@ -223,7 +234,7 @@ if(captures)fs.mkdirSync(captures,{recursive:true});
   assert.match(await angle.getAttribute('d'),/^M.+A/);
   await capture('observation-other-side');
   await page.locator('.stage-next').click();
-  await page.waitForFunction(()=>document.querySelector('.meridian-measure-host').dataset.phase==='pickStart');
+  await page.waitForFunction(()=>document.querySelector('.meridian-measure-host').dataset.phase==='pickEnd');
   assert.equal(await page.locator('.calculation-result').innerText(),'');
   assert.equal(await page.evaluate(()=>window.__globe.measureArc().selLon),-70);
   // The displayed-precision zero case must not expose an unusable calculate button.

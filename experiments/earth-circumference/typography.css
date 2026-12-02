@@ -1,8 +1,12 @@
 /* PR66 Alibaba PuHuiTi 3.0; final design reference: 1920 x 1080.
    Existing scene coordinates remain 1600 x 900; 1.2x fit gives the reference sizes. */
-:root { --type-unit: .8333333333px; }
+:root {
+  --type-unit: .8333333333px;
+  --earth-font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", math;
+}
 body { font-family:var(--font-ui);font-size:var(--type-body);font-weight:400; }
 button,input,select,textarea { font-family:var(--font-ui); }
+var,.math-variable { font-family:var(--earth-font-math);font-style:italic; }
 
 .experiment-heading h1 {font-size:var(--type-title);font-weight:500;line-height:1.2;letter-spacing:1px}
 .time-mode-label,.time-mode-button>span {font-size:var(--type-body);font-weight:400}

@@ -2,10 +2,10 @@ import { mountCalculationDistance } from './calculation-distance.js';
 export function mountCalculation(scene){
  const panel=document.createElement('section');panel.className='calculation-panel simple-calculation';panel.hidden=true;
  panel.innerHTML=`<h2>计算地球周长</h2>
- <div class="calculation-inputs"><span>杆长 L <b data-rod-value>—</b></span><span>影长 s <b data-shadow-value>—</b></span></div>
+ <div class="calculation-inputs"><span>杆长 <var>L</var> <b data-rod-value>—</b></span><span>影长 <var>s</var> <b data-shadow-value>—</b></span></div>
  <ol class="calculation-steps">
- <li data-step="angle"><button type="button" data-angle><span class="calculation-step-title"><i>1</i> 正午夹角 θ</span><span class="angle-equation"><span>θ =</span><strong>—</strong></span><span class="central-equation">球心角 θ <b data-central-value>—</b></span></button></li>
- <li data-step="distance"><button type="button" id="meridian-distance"><span class="calculation-step-title"><i>2</i> 沿经线测量距离</span><span class="distance-equation">同经线距离 d <strong>点击测距</strong></span></button></li>
+ <li data-step="angle"><button type="button" data-angle><span class="calculation-step-title"><i>1</i><span>正午夹角 <var>θ</var></span></span><span class="angle-equation"><span><var>θ</var> =</span><strong>—</strong></span><span class="central-equation">球心角 <var>θ</var> <b data-central-value>—</b></span></button></li>
+ <li data-step="distance"><button type="button" id="meridian-distance"><span class="calculation-step-title"><i>2</i> 沿经线测量距离</span><span class="distance-equation"><span>同经线距离 <var>d</var></span><strong>点击测距</strong></span></button></li>
  <li data-step="formula"><button type="button" data-calculate><span class="calculation-step-title"><i>3</i> 计算地球周长</span><span class="circumference-formula" aria-live="polite"><var>C</var><span class="formula-value"><span class="formula-expression">≈ <span class="math-fraction"><span>360°</span><span data-slot="angle">θ</span></span> · <span data-slot="distance">d</span></span><output class="calculation-result"></output></span></span></button></li>
  </ol><p class="formula-tip" role="status"></p>
  `;
@@ -13,7 +13,7 @@ export function mountCalculation(scene){
  const host=document.createElement('div');
  host.className='meridian-measure-host earth-measure-soft';
  scene.stage.append(host);
- function mark(step,done){const row=q(`[data-step="${step}"]`);row.dataset.complete=String(done);row.querySelector('.calculation-step-check').textContent=done?'✓':'';row.querySelector('.calculation-step-check').setAttribute('aria-label',done?'已完成':'未完成');}
+ function mark(step,done){const row=q(`[data-step="${step}"]`);row.dataset.complete=String(done);row.querySelector('.calculation-step-check').innerHTML=done?'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 12 3-3 5 5 9-10 3 3-12 13Z"/></svg>':'';row.querySelector('.calculation-step-check').setAttribute('aria-label',done?'已完成':'未完成');}
  function refreshValue(element){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)element.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:646});}
  let formulaTimers=[],angleDone=false;
  function resetFormula(){
@@ -92,8 +92,8 @@ export function mountCalculation(scene){
   clearResult();focusStep('formula');panel.dataset.nextStep='';
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   function later(delay,action){if(reduced)action();else formulaTimers.push(setTimeout(action,delay*1.7));}
-  later(250,()=>{panel.dataset.formulaPhase='angle';q('[data-slot="angle"]').textContent=`${angle.toFixed(2)}°`;refreshValue(q('[data-slot="angle"]'));});
-  later(950,()=>{panel.dataset.formulaPhase='distance';q('[data-slot="distance"]').textContent=`${distance.toFixed(0)} km`;refreshValue(q('[data-slot="distance"]'));});
+  later(250,()=>{panel.dataset.formulaPhase='angle';q('[data-slot="angle"]').textContent=`${angle.toFixed(2)}°`;});
+  later(950,()=>{panel.dataset.formulaPhase='distance';q('[data-slot="distance"]').textContent=`${distance.toFixed(0)} km`;});
   later(1650,()=>{
    formulaTimers=[];
    panel.dataset.formulaPhase='result';

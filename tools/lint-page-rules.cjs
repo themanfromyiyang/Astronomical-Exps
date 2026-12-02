@@ -126,8 +126,12 @@ const scenarios = {
         Math.abs(right(latitude.box) - right(metrics.at(-1)?.box ?? latitude.box)) > tolerance) {
       problems.push('当前纬度应完整显示在三列读数上方并与两端对齐');
     }
-    if (buttons.some(button => bottom(button.box) > data.group.y + tolerance)) {
-      problems.push('地球仪旋转按钮应位于读数面板上方');
+    if (buttons.some(button => button.box.y < bottom(data.group) - tolerance)) {
+      problems.push('地球仪旋转按钮应位于读数面板下方');
+    }
+    const expectedPanelTop = frame.y + frame.width * 48 / 1920;
+    if (Math.abs(data.group.y - expectedPanelTop) > tolerance) {
+      problems.push('读数面板应对齐舞台顶部安全线');
     }
     record({ rule: 'readout-panel', state, latitude, buttons, problems });
     for (const [id, name, latitudeValue] of [['singapore', '新加坡', '1.35'], ['south', '南极', '90.00']]) {
@@ -135,6 +139,9 @@ const scenarios = {
       await page.waitForFunction(value => document.querySelector('#observationLatitude').textContent === value &&
         document.querySelector('#precessionReadout').getAttribute('aria-busy') === 'false', latitudeValue);
       const sample = await measureReadouts();
+      if (['x', 'y', 'width', 'height'].some(key => Math.abs(sample.group[key] - data.group[key]) > tolerance)) {
+        record({ rule: 'readout-panel', state: name, problems: ['切换地点后读数面板应保持位置和尺寸'] });
+      }
       checkAlignedRow(record, {
         state: name, group: sample.group, items: sample.items.slice(1), tolerance,
         expected: ['偏转周期', '偏转速度', '单摆周期']
@@ -145,16 +152,26 @@ const scenarios = {
           const box = canvas.getBoundingClientRect();
           const { width, height } = canvas;
           const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
-          for (let y = height - 1; y >= 0; y--) {
+          let first = height;
+          let last = -1;
+          for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
-              if (pixels[(y * width + x) * 4 + 3] > 12) return box.top + (y + 1) * box.height / height;
+              if (pixels[(y * width + x) * 4 + 3] <= 12) continue;
+              first = Math.min(first, y);
+              last = y;
+              break;
             }
           }
-          return null;
+          if (last === -1) return null;
+          return {
+            top: box.top + first * box.height / height,
+            bottom: box.top + (last + 1) * box.height / height
+          };
         });
         record({
-          rule: 'miniature-clearance', state: name, paintedBottom: painted, panelTop: sample.group.y,
-          problems: painted === null || painted + 4 > sample.group.y ? ['小傅科摆未绘制或下方留白不足'] : []
+          rule: 'miniature-clearance', state: name, painted, panelBottom: bottom(sample.group),
+          problems: !painted || painted.top < bottom(sample.group) + 4 || painted.bottom > bottom(frame) - 4
+            ? ['小傅科摆应完整显示在读数面板与舞台底边之间'] : []
         });
       }
     }
@@ -168,12 +185,27 @@ const scenarios = {
     }
     for (let index = 0; index < 2; index++) {
       await toggle.click();
-      await tips.first().waitFor();
+      await page.waitForFunction(() => {
+        const cities = [...document.querySelectorAll('.city[data-id]')];
+        const visiblePreviews = [...document.querySelectorAll('.city-trail-tips:not([display="none"]) .city-trail-tip:not([display="none"])')];
+        return cities.length > 0 && cities.every(city => !city.classList.contains('hidden') &&
+          visiblePreviews.some(preview => preview.dataset.city === city.dataset.id));
+      });
       const front = await page.locator('.city:not(.hidden)').evaluateAll(nodes => nodes.map(node => node.dataset.id).sort());
-      const previews = await tips.evaluateAll(nodes => nodes.map(node => node.dataset.city).sort());
+      const placements = await tips.evaluateAll(nodes => nodes.map(node => {
+        const city = document.querySelector(`.city[data-id="${node.dataset.city}"] .dot`);
+        const marker = city.getBoundingClientRect();
+        const disc = node.querySelector('.city-trail-disc').getBoundingClientRect();
+        const offset = disc.left + disc.width / 2 - marker.left - marker.width / 2;
+        return { city: node.dataset.city, offset };
+      }));
+      const previews = placements.map(placement => placement.city).sort();
+      if (placements.some(placement => Math.abs(placement.offset) > tolerance)) {
+        overviewProblems.push('轨迹圆窗应与各自地点点位纵向对齐');
+      }
       if (front.join('|') !== previews.join('|') || await miniature.isVisible() ||
           await toggle.getAttribute('aria-checked') !== 'true') {
-        overviewProblems.push('总览应为每个正面地点显示一张轨迹提示');
+        overviewProblems.push('进入总览应为所有地点显示一张轨迹提示');
       }
       if (index === 0) {
         const northTip = tips.filter({ has: page.locator('.city-trail-bob') }).and(page.locator('[data-city="north"]'));
@@ -208,10 +240,29 @@ const scenarios = {
   'solar-lunar-eclipses': async (page, tolerance, record) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#solarCategory').click();
+    let firstWindow;
     for (const event of ['total', 'annular', 'lunar']) {
       await page.locator(`[data-event="${event}"]`).click();
       if (event !== 'lunar') await page.locator('#observerCandidates button').nth(1).click();
       await page.locator('#observer').waitFor();
+      const windowGeometry = await page.locator('#observer .observation-aperture').evaluate(aperture => {
+        const frame = aperture.getBoundingClientRect();
+        const canvas = aperture.querySelector('canvas').getBoundingClientRect();
+        const style = getComputedStyle(aperture);
+        return { x: frame.x, y: frame.y, width: frame.width, height: frame.height, canvasWidth: canvas.width,
+          canvasHeight: canvas.height, radius: style.borderRadius, overflow: style.overflow };
+      });
+      const { width, height, canvasWidth, canvasHeight, radius, overflow } = windowGeometry;
+      const problems = [];
+      if (Math.abs(width - height) > tolerance || Math.abs(canvasWidth - canvasHeight) > tolerance ||
+          radius !== '50%' || overflow !== 'hidden' || Math.max(canvasWidth - width, canvasHeight - height) > tolerance) {
+        problems.push('The ground observation aperture and its canvas must be square with circular clipping.');
+      }
+      firstWindow ??= windowGeometry;
+      if (['x', 'y', 'width', 'height'].some(key => Math.abs(windowGeometry[key] - firstWindow[key]) > tolerance)) {
+        problems.push('The ground observation aperture moved or resized between eclipse categories.');
+      }
+      record({ rule: 'ground-observation-aperture', state: event, geometry: windowGeometry, problems });
       for (const [id, camera] of [['observationOblique', 'oblique'], ['observationSide', 'level']]) {
         await page.locator('#' + id).click();
         const scene = page.locator(`#scene[data-observation-camera="${camera}"][data-camera-transition="false"]`);
@@ -274,8 +325,41 @@ const scenarios = {
   }
 };
 
+async function checkButtonTextPadding(record, { state, button, minimum }) {
+  await button.waitFor({ state: 'visible' });
+  const measured = await button.evaluate(element => {
+    const outer = element.getBoundingClientRect();
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const bounds = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      range.selectNodeContents(node);
+      bounds.push(...Array.from(range.getClientRects()).filter(rect => rect.width && rect.height));
+    }
+    if (!bounds.length) return null;
+    return {
+      left: Math.min(...bounds.map(rect => rect.left)) - outer.left,
+      right: outer.right - Math.max(...bounds.map(rect => rect.right)),
+      top: Math.min(...bounds.map(rect => rect.top)) - outer.top,
+      bottom: outer.bottom - Math.max(...bounds.map(rect => rect.bottom))
+    };
+  });
+  const problems = [];
+  if (!measured) problems.push('未测得按钮文字');
+  else {
+    for (const side of ['left', 'right']) {
+      if (measured[side] < minimum - 1) {
+        problems.push(side + ' 文字留白 ' + measured[side].toFixed(1) + ' px，小于 ' + minimum + ' px');
+      }
+    }
+    if (measured.top < -1 || measured.bottom < -1) problems.push('文字超出按钮上下边界');
+  }
+  record({ rule: 'button-text-padding', state, measured, minimum, problems });
+}
+
 async function inspectPageRules(page, experiment, tolerance, record) {
   await scenarios[experiment]?.(page, tolerance, record);
 }
 
-module.exports = { checkRecovery, inspectPageRules };
+module.exports = { checkButtonTextPadding, checkRecovery, inspectPageRules };

@@ -1,0 +1,63 @@
+/* Analysis 05 for course controls. Blue and violet identify comparison groups. */
+#story { --brand-unit: 1px; --line: var(--brand-60); }
+#story button:not(#start) {
+  border-color: var(--brand-60);
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+#story button:not(#start):focus-visible {
+  outline: 2px solid var(--brand-13);
+  outline-offset: 3px;
+}
+#story button:not(#start):is(:hover:not(:disabled), [aria-selected="true"]),
+#story :is(#fire, #continue-experiment):enabled {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  box-shadow: none;
+}
+#story button:disabled:not(#start) { opacity: .55; }
+#story :is(#fire, #back, #retry, #continue-experiment) {
+  border-radius: 999px;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+#story :is(#settings, #observations, #result-views, #result-view-status, .observed-readouts) {
+  border-color: var(--brand-60);
+  background-color: var(--brand-surface);
+}
+#story #result-views button { border: 1px solid transparent; }
+#story #result-views button[aria-selected="true"] { border-color: var(--brand-60); }
+#story #assign [data-side],
+#story #options .option { border-radius: 999px; }
+#story .option[data-owner], #story #assign [data-side] {
+  border-color: var(--side);
+  color: var(--side);
+}
+#story .option[data-owner], #story .option[data-owner]:hover {
+  background: color-mix(in srgb, var(--side) 16%, var(--brand-surface));
+  color: var(--brand-13);
+}
+#story #assign [data-side]:is(:hover, [aria-pressed="true"]) {
+  background: var(--side);
+  color: var(--brand-ink);
+  box-shadow: none;
+}
+
+#story #result-view-status {
+  bottom: 155px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#story #fire svg { margin-inline-start: 10px; vertical-align: middle; }
+#story #retry { width: 74px; height: 74px; }
+#story #factors .factor-button { border-radius: 999px; }
+
+#story #start { color: var(--brand-13); }
+
+#story #selection-toast {
+  border-color: var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-22);
+  color: var(--brand-ink);
+}

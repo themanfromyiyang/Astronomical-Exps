@@ -7,14 +7,15 @@ if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw Error('需要支持浮�
 gl.disable(gl.DITHER);
 const labels={'public-pair':'公共建筑亮度','residential':'住宅窗灯','public':'公共建筑','commercial-windows':'商业窗灯','commercial-screens':'商业屏幕','billboard':'广告牌','stadium':'体育场','distant':'远景城市照明'};
 // These two window channels now belong exclusively to the fixed master.
+const buildingControls=Object.keys(labels).filter(key=>key!=='stadium');
 const rasterChannels=Object.keys(labels).filter(k=>k!=='residential'&&k!=='public');
 const names={road:'路灯',path:'步道灯',wall:'住宅墙灯',parking:'停车场地灯'};
 const shades={open:'无遮挡',cap:'顶罩',half:'半遮光',full:'全遮光'};
 const profiles={open:{mode:0,spill:1,ground:.60,width:1.8},cap:{mode:1,spill:.75,ground:.66,width:1.6},half:{mode:2,spill:.32,ground:.76,width:1.25},full:{mode:3,spill:.015,ground:.85,width:.68,beam:.65}};
 const stadiumMaxGain=1;
-const state={gains:Object.fromEntries(Object.keys(labels).map(k=>[k,k==='stadium'?stadiumMaxGain:2])),groups:Object.fromEntries(Object.keys(names).map(k=>[k,{shade:'open',useTiled:false,gain:2,spread:1,halo:.85}])),distantSearchlights:true,media:{time:0,paused:false},traffic:{gain:1,glare:.65,speed:1,paused:false,beam:'high'},stadium:{overnight:true},park:{gain:1},pair:{warmth:.5,shade:'open'},view:'scene',time:0};
+const state={gains:Object.fromEntries(Object.keys(labels).map(k=>[k,k==='stadium'?stadiumMaxGain:2])),groups:Object.fromEntries(Object.keys(names).map(k=>[k,{shade:'open',useTiled:false,gain:2,spread:1,halo:.85}])),distantSearchlights:true,media:{time:0,paused:false},traffic:{gain:1,glare:.65,speed:1,paused:false,beam:'high'},stadium:{overnight:true,perimeter:0},park:{gain:1},pair:{warmth:.5,shade:'open'},view:'scene',time:0};
 // Editable visual demonstration gains; not photometric calibration.
-const haloDefaults=Object.freeze({total:1.5,stadium:.88,commercial:.48,billboard:.40,road:.80});
+const haloDefaults=Object.freeze({total:1.5,stadium:.88,commercial:.48,billboard:.40,road:.80,roadFixture:.77});
 const haloStorage='city-night-halo-v1';
 state.halo={...haloDefaults};
 try{const saved=JSON.parse(localStorage.getItem(haloStorage));for(const k in haloDefaults)if(Number.isFinite(saved?.[k]))state.halo[k]=Math.max(0,Math.min(3,saved[k]));}catch{}
@@ -33,7 +34,7 @@ const timings=[];
 function buildingPercent(value){return Math.round(value*100)+'%'}
 function range(id,label,min,max,value,step=1){return `<label>${label}<output id="o-${id}">${buildingPercent(value)}</output><input id="${id}" aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`}
 $('fixtures').innerHTML=Object.entries(names).map(([k,n])=>`<section><div class="section-title"><b>${n}</b>${k==='parking'?'':`<select id="shade-${k}" aria-label="${n}灯罩">${Object.entries(shades).map(([v,l])=>`<option value="${v}" ${state.groups[k].shade===v?'selected':''}>${l}</option>`).join('')}</select>`}</div>${range(k+'-gain',n+'亮度',0,2,state.groups[k].gain,.01)}<div class="twins">${range(k+'-spread','范围',.45,1.8,1,.01)}${range(k+'-halo','光晕',0,1.5,.85,.01)}</div></section>`).join('');
-$('buildings').innerHTML=Object.entries(labels).map(([k,n])=>k==='distant'?'<label>远景城市照明<select id="gain-distant"><option value="0">关灯</option><option value="1">仅必要照明</option><option value="2" selected>全亮</option></select></label>':range('gain-'+k,n,0,k==='stadium'?stadiumMaxGain:2,state.gains[k],.01)).join('');
+$('buildings').innerHTML=buildingControls.map(k=>k==='distant'?'<label>远景城市照明<select id="gain-distant"><option value="0">关灯</option><option value="1">仅必要照明</option><option value="2" selected>全亮</option></select></label>':range('gain-'+k,labels[k],0,2,state.gains[k],.01)).join('');
 function syncRoadControls(){for(const id of ['road','path']){for(const key of ['gain','spread','halo']){$(id+'-'+key).value=state.groups.road[key];$('o-'+id+'-'+key).value=Math.round(state.groups.road[key]*100)+'%'}$('shade-'+id).value=state.groups.road.shade}}
 syncRoadControls();
 function changed(){dirty=true;request()}
@@ -42,7 +43,7 @@ for(const k of Object.keys(names)){
  for(const p of ['gain','spread','halo'])$(k+'-'+p).oninput=e=>{state.groups[k][p]=+e.target.value;$('o-'+k+'-'+p).value=Math.round(+e.target.value*100)+'%';if(k==='road'||k==='path')syncRoadControls();changed()};
 }
 function setBuildingGain(id,value){const linked=id==='residential'||id==='public'?['residential','public']:[id];for(const k of linked){state.gains[k]=value;$('gain-'+k).value=state.gains[k];if(k!=='distant')$('o-gain-'+k).value=buildingPercent(value)}changed()}
-for(const k of Object.keys(labels))$('gain-'+k).oninput=e=>setBuildingGain(k,+e.target.value);
+for(const k of buildingControls)$('gain-'+k).oninput=e=>setBuildingGain(k,+e.target.value);
 $('beam').onchange=e=>{state.traffic.beam=e.target.checked?'high':'low';changed()};
 $('view').onchange=e=>{state.view=e.target.value;request()};
 for(const id of ['fixtures','buildings'])$('tab-'+id).onclick=()=>{for(const n of ['fixtures','buildings']){$(n).hidden=n!==id;$('tab-'+n).setAttribute('aria-pressed',String(n===id))}};
@@ -57,7 +58,15 @@ function program(body,vertexSource=vert){function sh(type,s){const v=gl.createSh
 const screenMasks=window.CITY_SCREENS.map((screen,i)=>`vec2 screenUV${i}(vec2 at){vec3 q=mat3(${screen.inverseH.map(n=>Number(n).toExponential(12)).join(',')})*vec3(at,1.);return q.xy/q.z;}`).join('');
 const screenInside=`float insideScreen(vec2 q){vec2 px=max(fwidth(q),vec2(.00001));vec2 d=min(q,1.-q)/px;return smoothstep(-3.5,-2.5,min(d.x,d.y));}`;
 const screenChannelMask=channel=>window.CITY_SCREENS.map((screen,i)=>screen.channel===channel?`*(1.-insideScreen(screenUV${i}(world)))`:'').join('');
-const staticP=program(`${screenMasks}${screenInside}uniform sampler2D base;uniform sampler2D cleanSky;uniform sampler2D distantBase;uniform float skyPollution;${rasterChannels.map((k,i)=>`uniform sampler2D l${i};uniform float g${i};`).join('')}uniform vec3 pairTint;void main(){vec4 sky=texture(cleanSky,uv);vec3 c=mix(lin(texture(base,uv).rgb),lin(sky.rgb),sky.a);vec4 city=texture(distantBase,uv);c=mix(c,lin(city.rgb),city.a);c+=(1.-smoothstep(.155,.245,uv.y))*skyPollution*vec3(.055,.035,.018)*(.4+.6*uv.y);${rasterChannels.map((k,i)=>`c+=lin(texture(l${i},uv).rgb)*g${i}${k==='public-pair'?'*pairTint':''}${screenChannelMask(k)};`).join('')}frag=vec4(c,1);}`);
+const staticP=program(`${screenMasks}${screenInside}uniform sampler2D base;uniform sampler2D cleanSky;uniform sampler2D distantBase;uniform float skyPollution;uniform float stadiumPerimeter;${rasterChannels.map((k,i)=>`uniform sampler2D l${i};uniform float g${i};`).join('')}uniform vec3 pairTint;
+float stadiumFacadeMask(vec2 at){
+ vec2 scene=at*vec2(${W},${H});
+ // Follow the front edge of the bowl so the existing façade windows can glow independently.
+ float side=(scene.x-815.)/395.;
+ float lip=692.+105.*sqrt(max(0.,1.-side*side));
+ return smoothstep(lip,lip+8.,scene.y);
+}
+void main(){vec4 sky=texture(cleanSky,uv);vec3 c=mix(lin(texture(base,uv).rgb),lin(sky.rgb),sky.a);vec4 city=texture(distantBase,uv);c=mix(c,lin(city.rgb),city.a);c+=(1.-smoothstep(.155,.245,uv.y))*skyPollution*vec3(.055,.035,.018)*(.4+.6*uv.y);${rasterChannels.map((k,i)=>`c+=lin(texture(l${i},uv).rgb)*${k==='stadium'?`max(g${i},stadiumPerimeter*stadiumFacadeMask(uv))`:`g${i}`}${k==='public-pair'?'*pairTint':''}${screenChannelMask(k)};`).join('')}frag=vec4(c,1);}`);
 const starP=program(`in float starAlpha;in float starLum;in vec2 starTint;void main(){if(starAlpha<=.02)discard;float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.05,1.,r))*starAlpha;frag=vec4(vec3(starTint.x,starTint.y,1.)*a*starLum*.8,0.);}`,`#version 300 es
 precision highp float;layout(location=0)in vec4 star;layout(location=1)in vec2 tint;uniform vec4 camera;uniform float limit;uniform float starTime;uniform float twinkleGain;out vec2 uv;out vec2 world;out float starAlpha;out float starLum;out vec2 starTint;void main(){world=star.xy;uv=vec2(0);starAlpha=clamp((limit-star.z)/.008,0.,1.);starTint=tint;float phase=star.z*721.3+star.x*.037;float speed=.8+fract(star.z*173.7)*2.3;float flicker=.68+.23*sin(starTime*speed+phase)+.09*sin(starTime*speed*1.71+phase*.73);float twinkle=mix(1.,flicker*1.35,twinkleGain);starLum=(.2+.8*pow(1.-star.z,4.))*twinkle;gl_PointSize=star.w*(.72+.28*(1.-star.z))*mix(1.,twinkle,.26);gl_Position=vec4((star.x-camera.x)/camera.z*2.-1.,1.-(star.y-camera.y)/camera.w*2.,0,1);}`);
 let skyVertices=new Float32Array(0),skyVAO=null,skyBuffer=null,skyReadout={pollution:1,bortle:9,visibleStars:0,limit:.01};
@@ -100,7 +109,7 @@ uniform vec4 camera;uniform vec2 groundPivot;uniform vec4 groundBasis;uniform fl
 out vec2 uv;out vec2 world;out vec3 materialColor;
 void main(){uv=paintUV;materialColor=faceColor;world=groundPivot+worldScale*vec2(groundBasis.x*position.x+groundBasis.y*position.z,groundBasis.z*position.x+groundBasis.w*position.z+heightY*position.y);float depth=cos(viewAngles.y)*(sin(viewAngles.x)*position.x+cos(viewAngles.x)*position.z)+sin(viewAngles.y)*position.y;gl_Position=vec4((world.x-camera.x)/camera.z*2.-1.,1.-(world.y-camera.y)/camera.w*2.,-depth/20.,1.);}`);
 const lightP=program(`uniform sampler2D receivers;uniform vec3 color;uniform float gain;uniform float kind;uniform float channel;uniform float cutoff;uniform vec2 direction;
-void main(){vec2 p=uv*2.-1.;float a=0.;if(kind<.5){float r=length(p);a=cutoff>1.5?exp(-5.5*r*r)*(1.-smoothstep(.72,1.,r)):cutoff>.5?exp(-1.35*r*r)*(1.-smoothstep(.76,1.,r)):exp(-3.8*r*r)*pow(max(0.,1.-r*r),.7);vec2 at=world/vec2(${W},${H});
+void main(){vec2 p=uv*2.-1.;float a=0.;if(kind<.5){float r=length(p);a=cutoff>1.5?exp(-5.5*r*r)*(1.-smoothstep(.72,1.,r)):cutoff>.5?exp(-.85*r*r)*(1.-smoothstep(.84,1.,r)):exp(-3.8*r*r)*pow(max(0.,1.-r*r),.7);vec2 at=world/vec2(${W},${H});
  vec4 m=texture(receivers,at);
  // Diffuse spill blends across curb and verge boundaries. Geometry occlusion remains sharp.
  if(cutoff>1.5)m.rgb=textureLod(receivers,at,4.8).rgb;
@@ -111,7 +120,18 @@ else if(kind<3.5){float y=direction.y<0.?1.-uv.y:uv.y;float width=.10+.85*y;floa
 else if(kind<4.5){float r=length(p);float rays=0.;float axes=direction.x;for(int i=0;i<3;i++){if(float(i)>=axes)break;float angle=.30+float(i)*3.14159265/axes;vec2 axis=vec2(cos(angle),sin(angle));float along=abs(dot(p,axis));float side=abs(p.x*axis.y-p.y*axis.x);float width=.008+.016*pow(max(0.,1.-along),2.);float column=exp(-pow(side/width,2.))+.16*exp(-pow(side/(width*2.8),2.));rays+=column*pow(max(0.,1.-along),1.8);}a=exp(-900.*r*r)*.65+exp(-70.*r*r)*.30+rays*.44; a*=1.-smoothstep(.82,1.,r);}
 else if(kind<5.5){float t=uv.y;float center=mix(direction.x,direction.y,t);float sigma=.012+.19*pow(t,.92);float side=(uv.x-center)/sigma;float veil=exp(-.5*side*side);float core=exp(-2.5*side*side);a=(veil*.65+core*.35)*exp(-1.35*t)*smoothstep(0.,.022,t)*(1.-smoothstep(.60,1.,t));a*=texture(receivers,world/vec2(${W},${H})).a;}
 else if(kind<6.5){vec2 dir=normalize(direction);float along=dot(p,dir);float side=abs(p.x*dir.y-p.y*dir.x);a=exp(-2.8*dot(p,p))*smoothstep(0.,.08,along)*(1.-smoothstep(.06+.30*along,.14+.52*along,side))*pow(max(0.,1.-dot(p,p)),1.3);}
-else if(kind<7.5){float t=uv.y;float depth=t/max(direction.x,.01);float x=uv.x-.5;float sigma=.009+.105*pow(max(depth,0.),.86);float core=exp(-.5*pow(x/sigma,2.));float veil=exp(-.5*pow(x/(sigma*1.85+.012),2.));float distanceFade=exp(-1.65*depth);float floorFade=1.-smoothstep(direction.x-direction.y*.45,direction.x+direction.y*1.35,t);float aperture=smoothstep(0.,.018,t);float edgeFade=1.-smoothstep(.43,.5,abs(x));float coneWidth=mix(max(.006,cutoff),.29,max(depth,0.));float feather=.012+.020*max(depth,0.);float inside=1.-smoothstep(coneWidth-feather,coneWidth+feather,abs(x));float rim=exp(-.5*pow((abs(x)-coneWidth)/(feather*.65),2.))*smoothstep(.015,.10,depth)*(1.-smoothstep(.98,1.08,depth));a=((core*.28+veil*.08)*distanceFade+(.16*inside+.26*rim)*exp(-.65*depth))*floorFade*aperture*edgeFade;}
+else if(kind<7.5){
+ float t=uv.y,depth=t/max(direction.x,.01),x=abs(uv.x-.5)*3.;
+ float width=mix(cutoff,1.,min(depth,1.));
+ float feather=mix(.035,.09,min(depth,1.));
+ float inside=1.-smoothstep(width-feather,width+feather,x);
+ float rim=exp(-.5*pow((x-width)/(feather*.65),2.));
+ // End the beam on the front half of the same ellipse as the ground light.
+ float floorY=max(0.,(t-direction.x)/direction.y);
+ float floorFade=1.-smoothstep(.86,1.04,length(vec2(x,floorY)));
+ float aperture=smoothstep(0.,.025,depth);
+ a=(.23*inside+.24*rim)*exp(-.85*depth)*floorFade*aperture;
+}
 else if(kind<8.5){float t=uv.y;float spread=.055+.42*pow(t,.7);float side=(uv.x-.5)/spread;a=exp(-2.8*side*side)*exp(-2.4*t)*smoothstep(0.,.045,t)*(1.-smoothstep(.65,1.,t));a*=texture(receivers,world/vec2(${W},${H})).b;}
 else if(kind<9.5){float r=length(p);
  float radial=(.65*exp(-4.*r*r)+.35*exp(-70.*r*r))*pow(max(0.,1.-r*r),1.5);
@@ -235,7 +255,7 @@ function fixture(group,x,y,s,groundX,groundY){lamps.push({id:group+'-'+lamps.len
 for(const family of ['wall'])for(const a of window.SCENE_LIGHT_LAYOUT[family]){fixture(family,...a.slice(0,5));if(a.length>5)lamps[lamps.length-1].receiver=a[5]}
 const parking=window.SCENE_LIGHT_LAYOUT.parking;
 function drawAirBeam(x,y,gx,gy,radius,color,gain){if(gain<=0)return;const left=Math.min(x,gx)-radius*1.8,right=Math.max(x,gx)+radius*1.8;use(lightP);bind(lightP,'receivers',textures.receivers);v(lightP,'color',color);v(lightP,'direction',[(x-left)/(right-left),(gx-left)/(right-left)]);f(lightP,'gain',gain);f(lightP,'kind',5);f(lightP,'channel',0);f(lightP,'cutoff',0);gl.blendFunc(gl.ONE,gl.ONE);quad(lightP,[left,y,right-left,gy-y]);}
-function drawDownCone(ex,ey,footY,rx,ry,color,gain,openingHalfWidth){if(gain<=0)return;const length=footY+ry*1.5-ey;use(lightP);bind(lightP,'receivers',textures.receivers);v(lightP,'color',color);v(lightP,'direction',[(footY-ey)/length,ry/length]);f(lightP,'gain',gain);f(lightP,'kind',7);f(lightP,'channel',0);f(lightP,'cutoff',openingHalfWidth/(rx*3));gl.blendFunc(gl.ONE,gl.ONE);quad(lightP,[ex-rx*1.5,ey,rx*3,length]);}
+function drawDownCone(ex,ey,footY,rx,ry,color,gain,openingHalfWidth){if(gain<=0)return;const length=footY+ry*1.5-ey;use(lightP);bind(lightP,'receivers',textures.receivers);v(lightP,'color',color);v(lightP,'direction',[(footY-ey)/length,ry/length]);f(lightP,'gain',gain);f(lightP,'kind',7);f(lightP,'channel',0);f(lightP,'cutoff',openingHalfWidth/rx);gl.blendFunc(gl.ONE,gl.ONE);quad(lightP,[ex-rx*1.5,ey,rx*3,length]);}
 
 function fixtureShade(lamp){
  const group=state.groups[lamp.group];
@@ -243,8 +263,8 @@ function fixtureShade(lamp){
  return group.useTiled?lamp.defaultShade:group.shade;
 }
 const trafficOccluders=[];
-// Half-widths sampled at the shade lips in the 2048-pixel fixture frames.
-const fullShadeOpeningHalfWidth=157;
+// The full-cutoff shade flares to its outer lip at y=300 in the fixture frame.
+const fullShadeLip={y:300,halfWidth:254};
 function renderLamps(){
  trafficOccluders.length=0;
  // Draw distant fixtures first so a nearer halo can illuminate their silhouettes.
@@ -260,7 +280,7 @@ function renderLamps(){
  const height=footY-ey,rx=height*.72*a.spread*p.width,ry=rx*.32;
  // Vertical fixture axis and floor projection coincide. Legacy side-arm targets are not used.
  // Full cutoff shares a footprint between the cone and the projected ground ellipse.
- if(shade==='full')drawDownCone(ex,ey+sz,footY,rx,ry,c,g*p.beam*.65,fullShadeOpeningHalfWidth*w/2048);
+ if(shade==='full')drawDownCone(ex,y+fullShadeLip.y*h/2048,footY,rx,ry,c,g*p.beam*.65,fullShadeLip.halfWidth*w/2048);
  if(shade==='full'){
   light(footX,footY,rx,ry,c,g*p.ground*.48,0,l.receiver,1);
  }else{
@@ -268,8 +288,11 @@ function renderLamps(){
  }
  sprite(head,bodyRect,{flip,occlude:1});
  const radius=(road?120:85)*sz*a.spread*(.45+p.spill)*(shade==='half'?1.35:1);
- light(ex,ey,radius,radius,c,g*a.halo*p.spill*.32,9,0,p.mode);
- light(ex,ey,16*sz,16*sz,c,g*a.halo*.18,1,0,p.mode);
+ const haloGain=g*a.halo*(road?state.halo.roadFixture:1);
+ if(haloGain>0){
+  light(ex,ey,radius,radius,c,haloGain*p.spill*.32,9,0,p.mode);
+  light(ex,ey,16*sz,16*sz,c,haloGain*.18,1,0,p.mode);
+ }
  const aperture={open:[8,8],cap:[7,5],half:[6,3],full:[5,1.5]}[shade];light(ex,ey,aperture[0]*sz,aperture[1]*sz,c,g*(shade==='full'?.65:1),2);
  }
  // Building fixtures and all their received light belong to generated neighborhood fields.
@@ -309,7 +332,7 @@ function renderBuildingWalls(){
   f(neighborhoodP,'shield',shield[shade]);f(neighborhoodP,'gain',gain);v(neighborhoodP,'tint',tint);gl.blendFunc(gl.ONE,gl.ONE);quad(neighborhoodP,meta[family+'-wall-open'].sceneRect);
  }
 }
-function rebuild(){gl.bindFramebuffer(gl.FRAMEBUFFER,cached.fb);gl.disable(gl.BLEND);use(staticP);v(staticP,'pairTint',pairTint());bind(staticP,'base',textures.base);bind(staticP,'cleanSky',textures['sky-clean'],rasterChannels.length+1);bind(staticP,'distantBase',textures['distant-base'],rasterChannels.length+2);const sky=CitySkyModel.evaluate(state);f(staticP,'skyPollution',sky.starPollution);rasterChannels.forEach((k,i)=>{bind(staticP,'l'+i,textures[k==='distant'&&state.gains.distant===1?'distant-essential':k],i+1);f(staticP,'g'+i,(k==='stadium'?stadiumGain()*1.35:k==='distant'?Number(state.gains.distant>0):state.gains[k]))});quad(staticP,[0,0,W,H]);gl.enable(gl.BLEND);drawDistantSearchlights(false);renderResidentFixed();renderPark();renderBuildingWalls();renderLamps();renderAmbient();renderCityHalo(sky.factors.distant);updateSkyReadout();dirty=false;staticDraws++}
+function rebuild(){gl.bindFramebuffer(gl.FRAMEBUFFER,cached.fb);gl.disable(gl.BLEND);use(staticP);v(staticP,'pairTint',pairTint());bind(staticP,'base',textures.base);bind(staticP,'cleanSky',textures['sky-clean'],rasterChannels.length+1);bind(staticP,'distantBase',textures['distant-base'],rasterChannels.length+2);const sky=CitySkyModel.evaluate(state);f(staticP,'skyPollution',sky.starPollution);f(staticP,'stadiumPerimeter',state.stadium.perimeter);rasterChannels.forEach((k,i)=>{bind(staticP,'l'+i,textures[k==='distant'&&state.gains.distant===1?'distant-essential':k],i+1);f(staticP,'g'+i,(k==='stadium'?stadiumGain()*1.35:k==='distant'?Number(state.gains.distant>0):state.gains[k]))});quad(staticP,[0,0,W,H]);gl.enable(gl.BLEND);drawDistantSearchlights(false);renderResidentFixed();renderPark();renderBuildingWalls();renderLamps();renderAmbient();renderCityHalo(sky.factors.distant);updateSkyReadout();dirty=false;staticDraws++}
 const vehicleGeometry=new Map();
 const trafficLayers={body:true,ground:true,shadows:true,lamps:true};
 function prepareVehicles(manifest){for(const mesh of manifest.vehicleMeshes){const data=new Float32Array(mesh.vertices),vao=gl.createVertexArray(),buffer=gl.createBuffer();vehicleBuffers.push({vao,buffer});gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);for(const [index,size,offset] of [[0,3,0],[1,2,12],[2,3,20]]){gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,size,gl.FLOAT,false,32,offset)}vehicleGeometry.set(mesh.id,{vao,count:data.length/8});}gl.bindVertexArray(null);}
@@ -345,7 +368,7 @@ window.addEventListener('pagehide',()=>{dead=true;cancelAnimationFrame(pending);
 window.scenePreview={sky:()=>({...skyReadout}),stars:()=>Array.from({length:skyVertices.length/6},(_,i)=>Array.from(skyVertices.slice(i*6,i*6+6))),setTrafficOptions:options=>{for(const k of ['gain','glare','speed','paused'])if(k in options)state.traffic[k]=options[k];last=0;request()},setTrafficLayers:layers=>{Object.assign(trafficLayers,{body:true,ground:true,shadows:true,lamps:true},layers);request()},state:()=>JSON.parse(JSON.stringify(state)),camera:()=>views[state.view].slice(),poses:()=>poses(),lampPoints:()=>poses().map(c=>({id:c.id,points:carLampPoints(c)})),screenEffects:()=>({emission:screenEmissionGain,bloom:screenBloomGain,effectiveBloom:effectiveScreenBloom(),glitch:screenGlitchGain}),setScreenGlitch:gain=>{if(Number.isFinite(gain)){screenGlitchGain=Math.max(0,Math.min(1,gain));request()}},setScreenEmission:gain=>{if(Number.isFinite(gain)){screenEmissionGain=Math.max(0,Math.min(2,gain));request()}},setScreenBloom:gain=>{if(Number.isFinite(gain)){screenBloomGain=Math.max(0,Math.min(1,gain));request()}},setMediaOptions:options=>{if("paused" in options)state.media.paused=!!options.paused;last=0;request()},screens:()=>JSON.parse(JSON.stringify(window.CITY_SCREENS)),setMediaTime:t=>{if(Number.isFinite(t)){state.media.time=t;state.media.paused=true;request()}},setTime:t=>{state.time=t;last=0;request()},stats:()=>({screenTextureBytes:14*2032*1152*4,liveScreenTextures:Object.entries(textures).filter(([name,t])=>name.startsWith("screen-")&&gl.isTexture(t)).length,frames,staticDraws,uploads,canvas:[W,H],errors:gl.getError(),frameCpuMs:timings.slice(),skyBufferBytes:skyVertices.byteLength,liveSkyBuffer:!!skyBuffer&&gl.isBuffer(skyBuffer),fixtureCount:lamps.filter(l=>l.x<2000).length+2+window.SCENE_LIGHT_LAYOUT.wholeFixtures.length+window.SCENE_LIGHT_LAYOUT.parkBollards.length,parkCount:window.SCENE_LIGHT_LAYOUT.parkBollards.length,parkingCount:parking.length,textureCount:textureList.length,vehicleBufferCount:vehicleBuffers.length,vehicleVertexBytes:[...vehicleGeometry.values()].reduce((n,m)=>n+m.count*32,0),vehicleDepthBytes:W*H*2,liveVehicleBuffers:vehicleBuffers.filter(({buffer})=>gl.isBuffer(buffer)).length,liveVehicleDepth:depthBuffers.filter(b=>gl.isRenderbuffer(b)).length}),fixtures:()=>window.SCENE_LIGHT_LAYOUT.wholeFixtures.map(l=>{const m=meta['whole-road-'+fixtureShade(l)],[x,y,w,h]=l.rect;return {id:l.id,group:l.group,rect:l.rect.slice(),sourceScale:l.sourceScale,foot:[x+w*.5,y+h*1900/2048],emitter:[x+(l.flip?2048-m.emitterFrame[0]:m.emitterFrame[0])*w/2048,y+m.emitterFrame[1]*h/2048]}}),layout:()=>JSON.parse(JSON.stringify(window.SCENE_LIGHT_LAYOUT)),pixel:(x,y)=>{const p=new Uint8Array(4);gl.readPixels(x,H-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return Array.from(p)}};
 async function load(){const manifest=await getManifest();prepareVehicles(manifest);for(const r of manifest.runtime){let im=new Image();im.src=window.EMBEDDED?.[r.name]||(r.path+'?v='+r.sha256.slice(0,16));await im.decode();if(r.uploadCrop){const b=await createImageBitmap(im,...r.uploadCrop,{premultiplyAlpha:'none',colorSpaceConversion:'none'});textures[r.name]=texture(b);b.close()}else textures[r.name]=texture(im,r.name==='receivers');meta[r.name]=r;}prepareSky();cached=target();frame=target();const depth=gl.createRenderbuffer();depthBuffers.push(depth);gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);gl.bindFramebuffer(gl.FRAMEBUFFER,frame.fb);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('车辆深度缓冲不完整');ready=true;tick(performance.now());$('loading').hidden=true;document.body.dataset.ready='true'}
 async function getManifest(){return window.BUNDLE||fetch('runtime-manifest.json',{cache:'no-store'}).then(r=>r.json())}
-load().catch(e=>{$('loading').textContent=e.message;console.error(e)});
+load().catch(e=>{const alert=$('loading');alert.textContent=e.message;alert.hidden=false;console.error(e)});
 
 
 
@@ -369,6 +392,8 @@ const filledIcons={
  traffic:'<path fill-rule="evenodd" d="m7 6-4 9H1v10h3a5 5 0 0 0 10 0h5a5 5 0 0 0 10 0h2V15h-4l-5-9H7Zm2 4h11l3 6H6l3-6ZM6 23a3 3 0 1 0 6 0 3 3 0 0 0-6 0Zm15 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/>'
 };
 const schemeIcons={"road": "M8 21h9a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2Zm3 0V8a5 5 0 0 1 5-5h3a3 3 0 0 1 3 3v2h-8V7h2a2 2 0 0 0-2 2v12Z", "park": "M11 2a1 1 0 0 1 2 0l7 12a1 1 0 0 1-1 2h-5v4h5a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2h5v-4H5a1 1 0 0 1-1-2Z", "public": "M3 8l8-5a2 2 0 0 1 2 0l8 5a1 1 0 0 1-1 2H4a1 1 0 0 1-1-2Zm2 4h3v7H5Zm5 0h4v7h-4Zm6 0h3v7h-3ZM3 20h18v2H3Z", "parking": "M5 15l2-3h10l2 3a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3Zm2 4h10v2H7Zm4-15h2v5h-2ZM4 6l2-1 2 4-2 1Zm16 0-2-1-2 4 2 1Z", "residential": "M2 10l9-7a2 2 0 0 1 2 0l9 7-2 2-2-1v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9l-2 1Zm8 3v5h4v-5Z", "commercial-windows": "M5 4h14l3 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2Zm0 10h14v7H5Zm3 2v3h4v-3Zm6 0v5h3v-5Z", "billboard": "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4v3h-2v-3h-4v3H8v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 10h14l-4-5-3 4-2-2Z", "stadium": "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm7 2v10h2V7ZM4 9v6h3V9Zm13 0v6h3V9Z", "distant": "M3 10h5V5h7v3h6v13H3Zm2 3v2h2v-2Zm5-5v2h3V8Zm0 4v2h3v-2Zm0 4v2h3v-2Zm7-5v2h2v-2Zm0 4v2h2v-2Z", "traffic": "M6 6h12l2 5 2 2v5h-2v3h-3v-3H7v3H4v-3H2v-5l2-2Zm2 2-1 3h10l-1-3Zm-3 5v2h3v-2Zm11 0v2h3v-2Z", "open": "M4 7h16v2H4Zm3 2h10a5 5 0 1 1-10 0Zm4 8h2v4h-2Zm-6 0 2 1-2 3-2-1Zm14 0 2 3-2 1-2-3Z", "cap": "M4 8l3-4h10l3 4v2H4Zm4 3h8a4 4 0 1 1-8 0Zm3 6h2v4h-2Zm-6 0 2 1-2 3-2-1Zm14 0 2 3-2 1-2-3Z", "half": "M4 8l3-4h10l3 4v2H4Zm2 2h6v4H6Zm7 1h4a4 4 0 0 1-4 4Zm-2 6h2v4h-2Zm6 0 2-1 2 4-2 1Z", "full": "M4 11l3-7h10l3 7v2H4Zm5 3h6a3 3 0 0 1-6 0Zm2 4h2v3h-2Z", "off": "M4 8l3-4h10l3 4v2h-6L6 18l-2-2 6-6H4Zm12 3h1a5 5 0 0 1-5 5h-1ZM3 21 21 3l1 1L4 22Z", "global": "M9 10a3 3 0 1 1 6 0ZM11 2h2v2h-2ZM5 6l1-2 2 2-1 1Zm14 0-2 1-1-1 2-2ZM3 15h5v-3h8v2h5v7H3Zm2 2v2h2v-2Zm5-3v2h2v-2Zm0 4v2h2v-2Zm5-2v3h2v-3Z"};
+schemeIcons.close = 'M5.4 2.6 12 9.2l6.6-6.6 2.8 2.8L14.8 12l6.6 6.6-2.8 2.8L12 14.8l-6.6 6.6-2.8-2.8L9.2 12 2.6 5.4Z';
+schemeIcons.complete = 'M2 12.5 5.5 9l4.2 4.2L18.8 4l3.4 3.5L9.7 20Z';
 const schemeIcon=key=>'<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="'+schemeIcons[key]+'"/></svg>';
 const icon=id=>schemeIcons[id]?schemeIcon(id):filledIcons[id]?'<svg class="ui-icon filled-icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">'+filledIcons[id]+'</svg>':'<img class="ui-icon" alt="" aria-hidden="true" src="'+(window.UI_ICONS?.[id]||'assets/ui/'+id+'.png')+'">';
 const categoryIcons={'总览':'home','灯具':'road','建筑':'residential','商业':'commercial-windows','体育场':'stadium','远景':'distant','车流':'traffic'};
@@ -391,7 +416,7 @@ function markerPositions(){return Object.fromEntries(items.map(i=>[i[0],[i[4],i[
 
 const markers=document.querySelector('.markers'),panel=document.querySelector('aside'),body=$('panel-body'),layout=document.querySelector('.layout');
 const objectChannels={'residential':['residential','wall'],'commercial-windows':['commercial-windows','commercial-screens']};
-const controls={};for(const id of [...Object.keys(names),...Object.keys(labels),'traffic']){
+const controls={};for(const id of [...Object.keys(names),...buildingControls,'traffic']){
  if(id==='traffic'){controls[id]=document.querySelector('.traffic');continue}
  if(names[id]){controls[id]=$(id+'-gain').closest('section');continue}
  const label=$('gain-'+id).closest('label');
@@ -404,7 +429,7 @@ const controls={};for(const id of [...Object.keys(names),...Object.keys(labels),
 for(const id of ['road','wall','parking'])document.querySelector('.legacy-controls').append(controls[id].querySelector('.twins'));
 for(const [id,channels] of Object.entries(objectChannels)){const group=document.createElement('section');group.className='object-controls';for(const channel of channels)group.append(controls[channel]);controls[id]=group;document.querySelector('.legacy-controls').append(group)}
 
-const stadiumControls=document.createElement('section');stadiumControls.append(controls.stadium);stadiumControls.insertAdjacentHTML('beforeend','<label class="beam-toggle"><span>使用时打开</span><input id="stadium-schedule" type="checkbox" role="switch" aria-label="通宵打开" checked><span class="beam-track" aria-hidden="true"></span><span>通宵打开</span></label>');controls.stadium=stadiumControls;document.querySelector('.legacy-controls').append(stadiumControls);$('stadium-schedule').onchange=e=>{state.stadium.overnight=e.target.checked;changed();markComplete('stadium')};
+const stadiumControls=document.createElement('section');stadiumControls.insertAdjacentHTML('beforeend','<label class="beam-toggle"><span>使用时打开</span><input id="stadium-schedule" type="checkbox" role="switch" aria-label="通宵打开" checked><span class="beam-track" aria-hidden="true"></span><span>通宵打开</span></label>');controls.stadium=stadiumControls;document.querySelector('.legacy-controls').append(stadiumControls);$('stadium-schedule').onchange=e=>{state.stadium.overnight=e.target.checked;state.gains.stadium=e.target.checked?stadiumMaxGain:0;changed();markComplete('stadium')};
 const parkControls=document.createElement('section');parkControls.innerHTML=range('park-gain','公园亮度',0,1,state.park.gain,.01);document.querySelector('.legacy-controls').append(parkControls);controls.park=parkControls;$('park-gain').oninput=e=>{state.park.gain=+e.target.value;$('o-park-gain').value=Math.round(+e.target.value*100)+'%';changed()};
 const pairControls=document.createElement('section');pairControls.append(controls['public-pair']);pairControls.insertAdjacentHTML('beforeend',range('pair-warmth','冷暖',0,1,.5,.01));const warmthInput=pairControls.querySelector('#pair-warmth');
 const warmthLabel=warmthInput.closest('label');
@@ -478,7 +503,7 @@ controls.distant.querySelector('label').hidden=true;
 controls.distant.append(distantSteps.group);
 const brightnessCaptions={'gain-residential':'窗灯','wall-gain':'墙灯','gain-commercial-windows':'窗灯','gain-commercial-screens':'屏幕'};
 const brightnessControls=[];
-for(const id of ['road-gain','wall-gain','parking-gain','park-gain',...Object.keys(labels)
+for(const id of ['road-gain','wall-gain','parking-gain','park-gain',...buildingControls
  .filter(id=>id!=='distant'&&id!=='public').map(id=>'gain-'+id)]){
  const input=$(id);
  const label=input.closest('label');
@@ -533,7 +558,7 @@ function reduced(id){
  case 'residential':return state.gains.residential<2||group('wall');
  case 'public-pair':return state.gains['public-pair']<2||state.pair.shade!=='open';
  case 'commercial-windows':return state.gains['commercial-windows']<2||state.gains['commercial-screens']<2;
- case 'stadium':return !state.stadium.overnight||state.gains.stadium<stadiumMaxGain;
+ case 'stadium':return !state.stadium.overnight;
  case 'distant':return state.gains.distant<2||!state.distantSearchlights;
  case 'traffic':return state.traffic.beam==='low';
  default:return state.gains[id]<2;
@@ -600,15 +625,15 @@ function positionPanel(){if(panel.hidden||!selected)return;const r=layout.getBou
 new ResizeObserver(positionPanel).observe(layout);new ResizeObserver(positionPanel).observe(panel);
 const panelTitles={"road": "路灯调节", "park": "公园照明", "public-pair": "公共建筑墙灯", "parking": "停车场地灯", "residential": "住宅照明", "commercial-windows": "商场照明", "billboard": "广告牌亮度", "stadium": "体育场照明", "distant": "远景照明", "traffic": "车灯模式"};
 function choose(id){setGlobalDimming(false);if(id==='path')id='road';if(id==='wall'||id==='public')id='residential';if(id==='commercial-screens')id='commercial-windows';const item=items.find(i=>i[0]===id);if(!item)return;selected=id;zoom=false;state.view=zoom?'detail':'scene';$('view').value='scene';$('detail').textContent=zoom?'返回全景':'查看局部';$('detail').hidden=id!=='residential'&&id!=='road';for(const child of [...body.children])document.querySelector('.legacy-controls').append(child);body.replaceChildren(controls[id]);panel.hidden=false;$('panel-title').innerHTML=icon(id==='public-pair'?'public':id)+panelTitles[id];render();sync();positionPanel();request()}
-function render(){markers.replaceChildren();for(const i of items){const b=document.createElement('button');b.className='marker';b.dataset.id=i[0];b.style.left=i[4]+'%';b.style.top=i[5]+'%';b.hidden=zoom;b.innerHTML='<span aria-hidden="true">'+icon(i[0]==='public-pair'?'public':i[0])+'</span>'+(completed.has(i[0])?'<span class="completion" aria-hidden="true">✓</span>':'');b.setAttribute('aria-label',i[1]+'调节'+(completed.has(i[0])?'，已完成':''));b.setAttribute('aria-pressed',String(i[0]===selected&&!panel.hidden));b.setAttribute('aria-expanded',String(i[0]===selected&&!panel.hidden));b.onclick=event=>{if(!laneEditing&&!lampEditing&&(!markerEditing||event.detail===0))choose(i[0])};markers.append(b)}}
+function render(){markers.replaceChildren();for(const i of items){const b=document.createElement('button');b.className='marker';b.dataset.id=i[0];b.style.left=i[4]+'%';b.style.top=i[5]+'%';b.hidden=zoom;b.innerHTML='<span aria-hidden="true">'+icon(i[0]==='public-pair'?'public':i[0])+'</span>'+(completed.has(i[0])?'<span class="completion" aria-hidden="true">'+schemeIcon('complete')+'</span>':'');b.setAttribute('aria-label',i[1]+'调节'+(completed.has(i[0])?'，已完成':''));b.setAttribute('aria-pressed',String(i[0]===selected&&!panel.hidden));b.setAttribute('aria-expanded',String(i[0]===selected&&!panel.hidden));b.onclick=event=>{if(!laneEditing&&!lampEditing&&(!markerEditing||event.detail===0))choose(i[0])};markers.append(b)}}
 $('close-panel').onclick=()=>{panel.hidden=true;state.view='scene';zoom=false;render();request()};cv.addEventListener('click',()=>{if(!panel.hidden)$('close-panel').click()});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('close-panel').click()});
 $('detail').onclick=()=>{if(selected!=='residential'&&selected!=='road')return;zoom=!zoom;state.view=zoom?'detail':'scene';$('detail').textContent=zoom?'返回全景':'查看局部';render();positionPanel();request()};
 const dimmingButton=$('global-dimming'),dimmingPanel=$('global-dimming-panel');
 // Classroom presets use the existing visual gains. The dark preset also turns off moving light sources.
 const lightingPresets=[
- {buildings:2,decorative:2,road:2,stadium:stadiumMaxGain,distant:2,traffic:1},
- {buildings:1,decorative:0,road:1,stadium:0,distant:1,traffic:1},
- {buildings:0,decorative:0,road:0,stadium:0,distant:0,traffic:0}
+ {buildings:2,decorative:2,road:2,stadium:true,perimeter:0,distant:2,traffic:1},
+ {buildings:1,decorative:0,road:1,stadium:false,perimeter:.18,distant:1,traffic:1},
+ {buildings:0,decorative:0,road:0,stadium:false,perimeter:0,distant:0,traffic:0}
 ];
 const globalSteps=createSteps('照明档位',['极亮','必要照明','全暗'],applyLightingPreset);
 $('global-lighting-steps').append(globalSteps.group);
@@ -635,9 +660,9 @@ $('close-global-dimming').onclick=closeGlobalDimming;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dimmingPanel.hidden)closeGlobalDimming()});
 function applyLightingPreset(index){
  const preset=lightingPresets[index];
- for(const id of Object.keys(labels)){
+ for(const id of buildingControls){
   if(id==='public')continue;
-  const gain=id==='distant'?preset.distant:id==='stadium'?preset.stadium:
+  const gain=id==='distant'?preset.distant:
    id==='billboard'||id==='commercial-screens'?preset.decorative:preset.buildings;
   setBuildingGain(id,gain);
  }
@@ -646,6 +671,10 @@ function applyLightingPreset(index){
   input.value=gain;
   input.dispatchEvent(new Event('input'));
  }
+ const schedule=$('stadium-schedule');
+ schedule.checked=preset.stadium;
+ state.stadium.perimeter=preset.perimeter;
+ schedule.dispatchEvent(new Event('change'));
  state.traffic.gain=preset.traffic;
  completed.clear();
  render();
@@ -723,14 +752,21 @@ const lampDefaults=window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group==='
 const retiredFixtureIds=new Set(window.SCENE_LIGHT_LAYOUT.retiredFixtureIds);
 const lampDock=document.createElement('div');lampDock.className='lane-dev lamp-dev';lampDock.innerHTML='<div id="lamp-edit-bar" hidden><span id="lamp-edit-status">拖动圆点移动路灯</span><button type="button" id="lamp-add">增加路灯</button><button type="button" id="lamp-delete">删除选中</button><button type="button" id="lamp-reset">恢复默认</button><button type="button" id="lamp-finish">收起</button></div>';layout.append(lampDock);
 const lampBar=$('lamp-edit-bar');
-const lampLayer=document.createElement('div');lampLayer.className='lane-editor';lampLayer.hidden=true;lampLayer.innerHTML='<svg viewBox="0 0 2736 1536" preserveAspectRatio="none"></svg>';layout.append(lampLayer);
+const lampLayer=document.createElement('div');lampLayer.className='lane-editor lamp-editor';lampLayer.hidden=true;lampLayer.innerHTML='<svg viewBox="0 0 2736 1536" preserveAspectRatio="none"></svg>';layout.append(lampLayer);
 function uprightLamps(){return window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group==='road'||f.group==='path')}
 function roadLamps(){return uprightLamps()}
 function clampFoot(x,y){return [Math.max(16,Math.min(2720,x)),Math.max(600,Math.min(1520,y))]}
 function placeFixture(source,ground,flip){const policy=window.SCENE_LIGHT_LAYOUT.fixturePerspective,[x,y]=clampFoot(ground[0],ground[1]),depth=y-policy.horizonY,size=policy.heightPerDepth*depth*policy.frameSize/(policy.footFrameY-policy.referenceEmitterY),facing=flip===0||flip===1?flip:source.group==='path'?source.flip:x>=1368?1:0;return {id:source.id,group:source.group,rect:[x-size/2,y-size*policy.footFrameY/policy.frameSize,size,size],flip:facing,ground:[x,y],receiver:source.receiver||0,sourceScale:size/policy.referenceRectSize,tileGid:source.group==='path'?source.tileGid:(facing?2147483651:3),defaultShade:source.defaultShade||(source.group==='path'?'full':'half')}}
 function commitUpright(lamps){const others=window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group!=='road'&&f.group!=='path');window.SCENE_LIGHT_LAYOUT.wholeFixtures=lamps.concat(others);demonstrationLampId=demonstrationLamp()?.id;changed();if(lampEditing)drawLampEditor()}
 function rememberLamps(){try{localStorage.setItem(lampStorage,JSON.stringify({version:2,fixtures:uprightLamps().map(f=>({id:f.id,group:f.group,ground:f.ground.slice(),flip:f.flip}))}));$('lamp-edit-status').textContent='路灯位置已记在本机';return true}catch{$('lamp-edit-status').textContent='本机存储不可用，本次仍生效';return false}}
-function drawLampEditor(){const svg=lampLayer.querySelector('svg'),ns='http://www.w3.org/2000/svg';svg.replaceChildren();for(const lamp of uprightLamps().slice().sort((a,b)=>a.ground[1]-b.ground[1])){const handle=document.createElementNS(ns,'circle');handle.dataset.role='handle';handle.dataset.id=lamp.id;handle.setAttribute('role','button');handle.setAttribute('aria-label','路灯 '+lamp.id);handle.setAttribute('cx',lamp.ground[0]);handle.setAttribute('cy',lamp.ground[1]);handle.setAttribute('r',Math.max(16,Math.min(34,lamp.sourceScale*46)));handle.setAttribute('fill',lamp.id===lampSelected?'#263f68':'#f7f9ff');handle.setAttribute('stroke','#f0c36a');if(lamp.id===lampSelected||lamp.id===lampDrag?.id)handle.classList.add('is-active');svg.append(handle)}}
+function drawLampEditor(){const svg=lampLayer.querySelector('svg'),ns='http://www.w3.org/2000/svg';svg.replaceChildren();for(const lamp of uprightLamps().slice().sort((a,b)=>a.ground[1]-b.ground[1])){const handle=document.createElementNS(ns,'circle');handle.dataset.role='handle';handle.dataset.id=lamp.id;handle.setAttribute('role','button');handle.setAttribute('aria-label','路灯 '+lamp.id);handle.setAttribute('cx',lamp.ground[0]);handle.setAttribute('cy',lamp.ground[1]);handle.setAttribute('r',Math.max(16,Math.min(34,lamp.sourceScale*46)));
+ const ring=document.createElementNS(ns,'circle');
+ ring.classList.add('lamp-placement-ring');
+ ring.setAttribute('cx',lamp.ground[0]);
+ ring.setAttribute('cy',lamp.ground[1]);
+ ring.setAttribute('r',Math.max(9,Math.min(16,lamp.sourceScale*23)));
+ if(lamp.id===lampSelected||lamp.id===lampDrag?.id)handle.classList.add('is-active');
+ svg.append(handle,ring)}}
 function stopLampPointer(){window.removeEventListener('pointermove',onLampMove);window.removeEventListener('pointerup',onLampUp);window.removeEventListener('pointercancel',onLampCancel)}
 function onLampMove(e){const d=lampDrag;if(!d||e.pointerId!==d.pointerId)return;e.preventDefault();const p=lanePoint(e);if(Math.hypot(p[0]-d.start[0],p[1]-d.start[1])>2)d.moved=true;const lamp=uprightLamps().find(f=>f.id===d.id);if(!lamp)return;Object.assign(lamp,placeFixture(lamp,[d.origin[0]+p[0]-d.start[0],d.origin[1]+p[1]-d.start[1]],lamp.group==='path'?d.flip:undefined));changed();drawLampEditor()}
 function onLampUp(e){if(!lampDrag||e.pointerId!==lampDrag.pointerId)return;const moved=lampDrag.moved;lampDrag=null;stopLampPointer();if(moved)rememberLamps();drawLampEditor()}
@@ -748,14 +784,14 @@ function savedFixtureOk(item){return item&&typeof item.id==='string'&&Array.isAr
 try{const saved=JSON.parse(localStorage.getItem(lampStorage));if(saved?.version===2&&Array.isArray(saved.fixtures)&&saved.fixtures.every(savedFixtureOk)){const known=new Map(lampDefaults.map(f=>[f.id,f]));commitUpright(saved.fixtures.filter(item=>!retiredFixtureIds.has(item.id)).slice(0,lampLimit).map(item=>placeFixture(known.get(item.id)||{id:item.id,group:item.group==='path'?'path':'road',receiver:0,tileGid:item.group==='path'?4:3,defaultShade:item.group==='path'?'full':'half',flip:item.flip},migratedFixtureGround(item,known.get(item.id)),item.flip)));}else if(saved?.version===1&&Array.isArray(saved.fixtures)&&saved.fixtures.every(savedFixtureOk)){const paths=window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(f=>f.group==='path');const roads=saved.fixtures.filter(item=>!retiredFixtureIds.has(item.id)).slice(0,Math.max(0,lampLimit-paths.length)).map(item=>placeFixture({id:item.id,group:'road',receiver:0,tileGid:item.flip?2147483651:3,defaultShade:'half',flip:item.flip},migratedFixtureGround(item,lampDefaults.find(f=>f.id===item.id)),item.flip));commitUpright(roads.concat(paths))}}catch{}
 lampLayer.addEventListener('pointerdown',e=>{if(!lampEditing||e.button!==0||!e.isPrimary)return;const node=e.target.closest('[data-id]');if(!node)return;e.preventDefault();if(lampDrag)onLampCancel({pointerId:lampDrag.pointerId});const lamp=uprightLamps().find(f=>f.id===node.dataset.id);if(!lamp)return;lampSelected=lamp.id;lampDrag={id:lamp.id,pointerId:e.pointerId,origin:lamp.ground.slice(),flip:lamp.flip,start:lanePoint(e),moved:false};window.addEventListener('pointermove',onLampMove);window.addEventListener('pointerup',onLampUp);window.addEventListener('pointercancel',onLampCancel);drawLampEditor()});
 $('lamp-add').onclick=addRoadLamp;$('lamp-delete').onclick=deleteRoadLamp;$('lamp-reset').onclick=()=>{if(lampDrag)onLampCancel({pointerId:lampDrag.pointerId});lampSelected=null;commitUpright(lampDefaults.map(f=>JSON.parse(JSON.stringify(f))));rememberLamps()};$('lamp-finish').onclick=()=>editLamps(false);
-$('close-panel').innerHTML=icon('close');window.lightingUI={markerLayout:{positions:markerPositions,defaults:()=>JSON.parse(JSON.stringify(markerDefaults)),export:()=>JSON.parse(JSON.stringify(markerLayoutData())),edit:editMarkerLayout,editing:()=>markerEditing,save:saveMarkerLayout,reset:resetMarkerLayout},trafficPaths:{paths:()=>CITY_TRAFFIC.paths(),defaults:()=>CITY_TRAFFIC.defaults(),set:paths=>{applyLanes(paths);rememberLanes()},reset:()=>{$('lane-reset').click()},edit:editLanes,editing:()=>laneEditing},roadLamps:{fixtures:()=>uprightLamps().map(f=>({id:f.id,group:f.group,ground:f.ground.slice(),flip:f.flip})),defaults:()=>lampDefaults.map(f=>({id:f.id,group:f.group,ground:f.ground.slice(),flip:f.flip})),edit:editLamps,editing:()=>lampEditing,add:addRoadLamp,remove:deleteRoadLamp,reset:()=>{$('lamp-reset').click()}},select:choose,close:()=>$('close-panel').click(),items:()=>items.map(i=>({id:i[0],name:i[1],category:i[2],markerPosition:[i[4],i[5]],channels:objectChannels[i[0]]||[i[0]]})),selected:()=>selected,bounds:()=>items.find(i=>i[0]===selected)?.[6].slice(),detailBounds:()=>detailSubject().slice(),completed:()=>[...completed]};panel.hidden=true;render();sync();
+window.lightingUI={markerLayout:{positions:markerPositions,defaults:()=>JSON.parse(JSON.stringify(markerDefaults)),export:()=>JSON.parse(JSON.stringify(markerLayoutData())),edit:editMarkerLayout,editing:()=>markerEditing,save:saveMarkerLayout,reset:resetMarkerLayout},trafficPaths:{paths:()=>CITY_TRAFFIC.paths(),defaults:()=>CITY_TRAFFIC.defaults(),set:paths=>{applyLanes(paths);rememberLanes()},reset:()=>{$('lane-reset').click()},edit:editLanes,editing:()=>laneEditing},roadLamps:{fixtures:()=>uprightLamps().map(f=>({id:f.id,group:f.group,ground:f.ground.slice(),flip:f.flip})),defaults:()=>lampDefaults.map(f=>({id:f.id,group:f.group,ground:f.ground.slice(),flip:f.flip})),edit:editLamps,editing:()=>lampEditing,add:addRoadLamp,remove:deleteRoadLamp,reset:()=>{$('lamp-reset').click()}},select:choose,close:()=>$('close-panel').click(),items:()=>items.map(i=>({id:i[0],name:i[1],category:i[2],markerPosition:[i[4],i[5]],channels:objectChannels[i[0]]||[i[0]]})),selected:()=>selected,bounds:()=>items.find(i=>i[0]===selected)?.[6].slice(),detailBounds:()=>detailSubject().slice(),completed:()=>[...completed]};panel.hidden=true;render();sync();
 })();
 
 // City-night developer controls, sharing the original Ctrl-hold convention.
 (()=>{
  const layout=document.querySelector('.layout'),box=document.createElement('section');box.id='city-halo-dev';box.hidden=true;box.setAttribute('aria-label','开发者模式：城市光晕');
  const style=document.createElement('style');style.textContent='#city-halo-dev{position:absolute;z-index:12;right:2%;top:12%;width:27%;padding:1.2cqw;background:#112136f5;border:1px solid #607694;border-radius:1cqw;color:#ecf1f9}#city-halo-dev h2{font-size:1.25cqw;margin:0 0 1cqw}#city-halo-dev label{font-size:.9cqw;margin:.7cqw 0}#city-halo-dev input{width:100%;accent-color:#edc68d}#city-halo-dev button{font-size:.85cqw;min-height:2cqw}#city-halo-dev .dev-actions{display:flex;gap:.4cqw;flex-wrap:wrap}#city-halo-dev p{font-size:.8cqw;margin:.6cqw 0 0}';document.head.append(style);
- const titles={total:'总强度',stadium:'体育场',commercial:'商业综合体',billboard:'独立广告牌',road:'道路路灯'};
+ const titles={total:'总强度',stadium:'体育场',commercial:'商业综合体',billboard:'独立广告牌',road:'道路扩散光',roadFixture:'前景路灯光晕'};
  box.innerHTML='<h2>开发者模式</h2><div class="dev-actions"><button id="lane-edit" type="button">调整行驶轨迹</button><button id="lamp-edit" type="button">摆放路灯</button><button id="marker-edit">拖动气泡位置</button><button id="marker-reset">恢复默认位置</button><button id="marker-export">导出气泡位置</button></div>'+Object.entries(titles).map(([k,t])=>range('city-halo-'+k,t,0,3,state.halo[k],.01)).join('')+'<div class="dev-actions"><button id="halo-save">保存参数</button><button id="halo-reset">恢复默认</button><button id="halo-export">导出参数</button><button id="halo-close">关闭</button></div><p id="halo-status" role="status">视觉演示参数</p>';layout.append(box);
  function sync(){for(const k in titles){$('city-halo-'+k).value=state.halo[k];$('o-city-halo-'+k).value=Math.round(state.halo[k]*100)+'%';}}
  for(const k in titles)$('city-halo-'+k).oninput=e=>{state.halo[k]=+e.target.value;sync();$('halo-status').textContent='未保存';changed()};

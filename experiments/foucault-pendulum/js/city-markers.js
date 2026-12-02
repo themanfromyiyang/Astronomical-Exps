@@ -3,7 +3,7 @@
 // selected/default states are expressed in CSS classes. A selected city also
 // highlights its latitude with a ring, and latitude degree labels follow the
 // visible latitude arcs.
-import { createMiniatureTrail } from './globe-observatory.js?v=20261129-live-trails';
+import { createMiniatureTrail, miniatureTrailStrokes } from './globe-observatory.js?v=20261202-trail-strokes';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -136,8 +136,7 @@ export function createCityMarkers(svg) {
 
   const tipLayer = el('g', { class: 'city-trail-tips', 'aria-hidden': 'true', display: 'none' });
   svg.insertBefore(tipLayer, items[0].g);
-  const tipSize = 68;
-  const tipHalf = tipSize / 2;
+  const tipRadius = 34;
   const trailTips = new Map();
   let tickBoxes;
   let tipsVisible = false;
@@ -149,7 +148,8 @@ export function createCityMarkers(svg) {
     tip.bob.setAttribute('cx', x.toFixed(2));
     tip.bob.setAttribute('cy', z.toFixed(2));
     if (trailTime >= tip.nextPathRefresh) {
-      tip.path.setAttribute('d', tip.motion.path(trailTime));
+      const geometry = tip.motion.path(trailTime);
+      for (const path of tip.paths) path.setAttribute('d', geometry);
       tip.nextPathRefresh = trailTime + pathRefreshInterval;
     }
   }
@@ -187,33 +187,39 @@ export function createCityMarkers(svg) {
       if (!tip) {
         const group = el('g', { class: 'city-trail-tip', 'data-city': it.c.id });
         const pointer = el('polygon', {});
-        const card = el('rect', { x:-tipHalf, y:-tipHalf, width:tipSize, height:tipSize, rx:8 });
-        const path = el('path', {});
+        const card = el('circle', { class: 'city-trail-disc', r: tipRadius });
+        const paths = miniatureTrailStrokes.map(({ color, width }) =>
+          el('path', { stroke: color, 'stroke-width': width }));
         const bob = el('circle', { class: 'city-trail-bob', r: 4 });
-        group.append(pointer, card, path, bob);
+        group.append(pointer, card, ...paths, bob);
         tipLayer.append(group);
-        tip = {group, pointer, path, bob, motion: createMiniatureTrail(it.c.lat), nextPathRefresh: 0};
+        tip = {group, pointer, paths, bob, motion: createMiniatureTrail(it.c.lat), nextPathRefresh: 0};
         trailTips.set(it.c.id, tip);
       }
       let best;
       const preferred = it.c.id === 'north' ? 1 : -1;
-      for (const side of [preferred, -preferred]) {
-        for (const dx of [0, -28, 28, -55, 55, -82, 82]) {
-          const x = Math.max(tipHalf + 32, it.x + dx);
-          const y = it.y + side * (tipHalf + 16);
-          const box = {x1:x-tipHalf, y1:y-tipHalf, x2:x+tipHalf, y2:y+tipHalf};
-          const overlap = blocked.reduce((sum, other) => sum +
-            Math.max(0, Math.min(box.x2 + PAD, other.x2) - Math.max(box.x1 - PAD, other.x1)) *
-            Math.max(0, Math.min(box.y2 + PAD, other.y2) - Math.max(box.y1 - PAD, other.y1)), 0);
-          const score = overlap * 10 + Math.abs(x - it.x) + (side !== preferred ? 18 : 0);
-          if (!best || score < best.score) best = {x, y, side, box, score};
+      const sides = it.c.id === 'south' ? [-1] : [preferred, -preferred];
+      for (const side of sides) {
+        for (let distance = tipRadius + 12; distance <= 170; distance += 6) {
+          const placementCost = distance + (side !== preferred ? 3 : 0);
+          if (best && placementCost >= best.score) break;
+          const x = it.x;
+          const y = it.y + side * distance;
+          const box = {x1:x-tipRadius, y1:y-tipRadius, x2:x+tipRadius, y2:y+tipRadius};
+          const overlap = blocked.reduce((sum, other) => {
+            const dx = Math.max(other.x1 - x, 0, x - other.x2);
+            const dy = Math.max(other.y1 - y, 0, y - other.y2);
+            return sum + Math.max(0, tipRadius + PAD - Math.hypot(dx, dy));
+          }, 0);
+          const score = overlap * 20 + placementCost;
+          if (!best || score < best.score) best = {x, y, box, score};
         }
       }
       blocked.push(best.box);
-      const ax = it.x - best.x;
-      const edge = -best.side * (tipHalf - 1);
-      const base = Math.max(-tipHalf + 11, Math.min(tipHalf - 11, ax));
-      tip.pointer.setAttribute('points', `${base-8},${edge} ${base+8},${edge} ${ax},${it.y-best.y+best.side*7}`);
+      const direction = Math.sign(it.y - best.y);
+      const baseY = direction * (tipRadius - 2);
+      const tipY = direction * Math.min(tipRadius + 11, Math.abs(it.y - best.y) - 7);
+      tip.pointer.setAttribute('points', `-8,${baseY} 8,${baseY} 0,${tipY}`);
       tip.group.setAttribute('transform', `translate(${best.x},${best.y})`);
       tip.group.setAttribute('display', 'inline');
       drawTrailTip(tip);

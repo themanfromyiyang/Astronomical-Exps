@@ -1,0 +1,79 @@
+/* Data 08 for fixed controls. */
+.fp-demo-speed {
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-60);
+  color: var(--brand-13);
+}
+#paramButton { background: var(--brand-surface); color: var(--brand-13); filter: none; }
+#paramButton .badge-shell { fill: var(--brand-surface); stroke: var(--brand-60); }
+#paramButton .badge-ring { stroke: var(--brand-40); }
+#paramButton .badge-cable { fill: var(--brand-13); stroke: none; }
+#paramButton .badge-swing { stroke: var(--brand-13); }
+#paramButton .badge-arrows { fill: var(--brand-13); }
+#paramButton:is(:hover, [aria-expanded="true"]) .badge-shell {
+  fill: var(--brand);
+  stroke: var(--brand-13);
+}
+#paramButton .parameter-button-label { color: var(--brand-13); }
+.fp-parameter-dialog {
+  background: var(--brand-22);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+  box-shadow: 0 24px 64px #02060bb3;
+}
+.fp-parameter-dialog header {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+.fp-parameter-dialog :is(.fp-formula, .fp-observation-note, legend small) { color: var(--brand-ink); }
+.fp-parameter-dialog .fp-blueprint { border-color: var(--brand-ink); }
+.fp-demo-speed button {
+  border: 1px solid var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+.fp-demo-speed button:is(:hover, [aria-pressed="true"]) {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+.fp-parameter-dialog :is(.fp-options button, footer button) {
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-40);
+  color: var(--brand-ink);
+}
+.fp-parameter-dialog footer button:hover {
+  background: var(--brand-60);
+}
+.fp-parameter-dialog :is(.fp-options button:is(:hover, [aria-pressed="true"]), footer [data-apply]) {
+  background: var(--brand-ink);
+  color: var(--brand-13);
+}
+.fp-parameter-settings footer button, .fp-parameter-settings footer [data-apply] {
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.fp-parameter-dialog .fp-formula {
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--brand-13);
+}
+
+#stage .stage-next {
+  border-color: var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+#stage .stage-back {
+  border-color: var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+
+#stage .stage-next svg { vertical-align: middle; }

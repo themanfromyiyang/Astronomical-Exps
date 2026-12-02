@@ -8,8 +8,11 @@
   <link rel="stylesheet" href="storyboard.css?v=2">
   <link rel="stylesheet" href="storyboard-results.css?v=13">
   <link rel="stylesheet" href="storyboard-course-hud.css?v=6">
+<link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
+<link rel="stylesheet" href="controls-brand.css">
 </head>
-<body>
+<body data-brand-theme="analysis">
   <main id="story" class="comparison-layout" data-stage="intro" data-loading>
     <div id="stars" aria-hidden="true"></div>
     <svg class="condition-filter" width="0" height="0" aria-hidden="true">
@@ -38,7 +41,7 @@
     </svg>
     <header id="story-header" hidden>
       <h1>陨石坑撞击实验</h1>
-      <ol class="story-stage-progress" aria-label="任务阶段">
+      <ol class="story-stage-progress brand-stepper" aria-label="任务阶段">
         <li data-step="factors"><b>1</b><span>选择研究因素</span></li>
         <li data-step="settings"><b>2</b><span>设置对比参数</span></li>
         <li data-step="observe"><b>3</b><span>观察结果</span></li>
@@ -62,11 +65,9 @@
     <div id="selection-toast" role="status" aria-atomic="true"></div>
     <div id="launch-actions" role="group" aria-label="参数设置操作" hidden>
       <button type="button" id="back" aria-label="返回研究因素">
-        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 12H4m7-7-7 7 7 7"/>
-        </svg>
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 3 1 12l9 9v-6h12V9H10Z"/></svg>
       </button>
-      <button id="fire" hidden disabled><b>发射</b> <span aria-hidden="true">↗</span></button>
+      <button id="fire" hidden disabled><b>发射</b> <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 3h11v11h-4V10L6 21l-3-3L14 7h-4Z"/></svg></button>
     </div>
     <section id="fixed-comparison" aria-label="实验对照" hidden>
       <h2></h2>
@@ -121,9 +122,7 @@
       <p id="comparison-factor"></p>
       <div class="observation-actions" role="group" aria-label="观察结果操作">
         <button id="retry" type="button" aria-label="返回对比参数设置">
-          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 12H4m7-7-7 7 7 7"/>
-          </svg>
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 3 1 12l9 9v-6h12V9H10Z"/></svg>
         </button>
         <button id="continue-experiment" type="button">继续实验</button>
       </div>

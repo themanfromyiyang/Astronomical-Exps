@@ -21,8 +21,8 @@ a{color:#d2cdfa;text-underline-offset:5px}button{cursor:pointer}
 .settings output,.subtitle{color:var(--muted)}
 .reset{min-height:44px;border:1px solid #726a9c;border-radius:10px;background:#272849;color:inherit;font-size:17px}
 .specimen-sections{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:25px}
-.specimen-sections button{font-size:16px;min-height:44px;border:1px solid #585577;border-radius:10px;background:#282b49;color:#efeefe;padding:8px 12px}
-.specimen-sections button[aria-pressed=true]{background:#bcbbea;color:#222445;border-color:#bcbbea}
+.specimen-sections button{font-size:16px;min-height:44px;border:1px solid var(--brand-60);border-radius:10px;background:var(--brand-22);color:var(--brand-ink);padding:8px 12px}
+.specimen-sections button[aria-pressed=true]{background:var(--brand-highlight);color:var(--brand-ink);border-color:var(--brand-60)}
 .card{min-width:0}.card h3{font-size:23px}.card .row{align-items:center}
 .field-shell{display:inline-flex;padding:2px;border-radius:9px;margin:2px 4px}
 .field-shell input,.field-shell select{min-height:36px;max-width:140px;border:0;background:transparent;color:#222445;padding:2px 6px;font:inherit}
@@ -308,9 +308,7 @@ input[type=file]{max-width:100%}
 .compact-demo h2{margin-bottom:10px}.compact-demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .compact-demo-cell{min-width:0;padding:12px;color:var(--compact-text)}
 .compact-demo-cell h3{font-size:16px;margin-bottom:8px}
-.compact-demo-tip{position:relative;min-height:58px}
-.compact-demo-tip .experiment-operation-tip{white-space:normal;width:max-content;max-width:100%;padding:7px 16px}
-.compact-demo-tip .experiment-operation-tip::after{content:"";position:absolute;left:calc(50% - 5px);bottom:-6px;width:10px;height:10px;background:var(--compact-surface);border-right:2px solid var(--compact-edge);border-bottom:2px solid var(--compact-edge);rotate:45deg}
+.compact-demo-tip{position:relative;display:grid;justify-items:center;align-items:end;min-height:116px}
 .compact-demo-cell .experiment-compact-toast{display:inline-block}
 .compact-demo-cell:last-child{grid-column:1/-1}
 .compact-demo-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
@@ -320,27 +318,14 @@ input[type=file]{max-width:100%}
 .brand-roles{padding-inline-start:20px;font-size:14px;color:var(--compact-text)}
 .brand-specimens{display:grid;gap:24px;padding:12px}.brand-specimens h3{font-size:16px;margin-bottom:8px}
 .brand-row{display:flex;align-items:center;gap:12px;overflow-x:auto;padding:5px 2px}
-.brand-action{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:10px;height:64px;min-width:128px;padding:0 22px;border:1px solid var(--compact-edge);border-radius:999px;background:var(--compact-surface);color:var(--compact-text);font:600 24px var(--font-ui)}
-.brand-action.brand-light{min-width:192px}.brand-action svg{width:24px;height:24px;flex:none}
-.brand-action:focus-visible,.brand-quantity input:focus-visible{outline:2px solid var(--compact-text);outline-offset:2px}
-.brand-light,.brand-stepper b,.brand-stepper [aria-current=step],.brand-quantity-fill{background:var(--compact-highlight);color:var(--compact-ink)}
-.brand-stepper{display:flex;align-items:center;gap:24px;list-style:none;margin:0;padding:0;font:600 24px var(--font-ui);white-space:nowrap;color:var(--compact-text)}
-.brand-stepper li{position:relative;display:flex;align-items:center;gap:9px;min-height:54px;padding:6px 11px 6px 7px;border-radius:999px}
-.brand-stepper li+li::before{content:"";position:absolute;inset-inline-start:-20px;width:16px;border-top:2px dashed var(--brand-40)}
-.brand-stepper b{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%}
-.brand-stepper [aria-current=step] b{background:var(--compact-surface);color:var(--compact-text)}
-.brand-quantity-group{display:flex;align-items:center;gap:6px}
+/* .brand-action, .brand-stepper, .brand-quantity live in shared/components/brand-controls.css. */
 .brand-quantity-group button{width:56px;height:56px;font:600 19px var(--font-ui)}
-.brand-quantity{position:relative;isolation:isolate;overflow:hidden;min-width:480px;height:56px;flex:1;padding:0;font:600 24px var(--font-ui)}
-.brand-quantity-face{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;height:100%;padding:0 18px;white-space:nowrap}
-.brand-quantity-caption{display:flex;align-items:center;gap:9px}.brand-quantity-caption svg{width:24px;height:24px}
-.brand-quantity-fill{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--fill,0%)) 0 0 round 999px);pointer-events:none}
-.brand-quantity input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
-.brand-quantity:focus-within{outline:2px solid var(--compact-text);outline-offset:2px}
+.brand-quantity{min-width:480px}
 .texture-study-title{margin:26px 0 4px}
 .brand-theme-selector{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.brand-theme-selector button{padding:6px 12px;border:1px solid var(--compact-edge);border-radius:999px;background:var(--compact-surface);color:var(--compact-text);font:inherit}.brand-theme-selector button[aria-pressed=true]{background:var(--compact-highlight);color:var(--compact-ink)}
 </style>
 <link rel="stylesheet" href="../../shared/components/brand-themes.css">
+<link rel="stylesheet" href="../../shared/components/brand-controls.css">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -364,17 +349,17 @@ input[type=file]{max-width:100%}
   </div>
   <ul class="brand-roles">
    <li>浅色渐变和细颗粒用于主操作、当前步骤、进度填充和增加按钮。浅底配深字。</li>
-   <li>深底和品牌浅描边用于次操作、减少按钮、提示及行内输入。暗背景上的紧凑控件以 2 px 为描边基准。</li>
+   <li>次操作、提示与行内输入用低强调表面：亮底上透明 + 细描边，暗场景才用主题深底，且只包住控件本身。深色底不是品牌主色，不铺大面积。</li>
    <li>主次操作文字统一 24 px／600。面性图标在前，文字在后。纯图标动作使用独立圆形按钮。</li>
   </ul>
   <p class="brand-scope"><a href="../../Visual-Spec/BRAND_COLOR_REFERENCES.md">品牌色板</a> · <a href="../../Visual-Spec/VISUAL_SPEC.md#控件与状态">控件规范</a></p>
   <div class="brand-specimens">
-   <div><h3>当页主次操作</h3><div class="brand-row"><button type="button" class="brand-action"><svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><mask id="layout-reset-cutout"><rect width="256" height="256" fill="white"/><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z" transform="translate(51.2 51.2) scale(.6)" fill="black"/></mask><circle cx="128" cy="128" r="104" mask="url(#layout-reset-cutout)"/></svg>重置</button><button type="button" class="brand-action brand-light"><svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>开始观测</button></div></div>
+   <div><h3>当页主次操作</h3><div class="brand-row"><button type="button" class="brand-action brand-action--secondary"><svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><mask id="layout-reset-cutout"><rect width="256" height="256" fill="white"/><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z" transform="translate(51.2 51.2) scale(.6)" fill="black"/></mask><circle cx="128" cy="128" r="104" mask="url(#layout-reset-cutout)"/></svg>重置</button><button type="button" class="brand-action brand-action--primary"><svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>开始观测</button></div></div>
    <div><h3>阶段 Stepper</h3><div class="brand-row"><ol class="brand-stepper" aria-label="实验进度"><li><b aria-hidden="true">✓</b>选择光照</li><li aria-current="step"><b aria-hidden="true">2</b>框出轮廓</li><li><b aria-hidden="true">3</b>标定测量点</li><li><b aria-hidden="true">4</b>计算高度差</li></ol></div></div>
    <div><h3>数量选择器</h3><div class="brand-row"><div class="brand-quantity-group" id="brand-quantity-demo"><button type="button" class="experiment-compact-icon" data-nudge="-5" aria-label="太阳高度角减少 5 度">−5°</button><button type="button" class="experiment-compact-icon" data-nudge="-1" aria-label="太阳高度角减少 1 度">−1°</button><label class="experiment-compact-field brand-quantity"><span class="brand-quantity-face"><span class="brand-quantity-caption"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>太阳高度角</span><output>58°</output></span><span class="brand-quantity-face brand-quantity-fill" aria-hidden="true"><span class="brand-quantity-caption"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>太阳高度角</span><output>58°</output></span><input aria-label="太阳高度角" type="range" min="35" max="70" value="58"></label><button type="button" class="experiment-compact-icon experiment-compact-icon--confirm" data-nudge="1" aria-label="太阳高度角增加 1 度">+1°</button><button type="button" class="experiment-compact-icon experiment-compact-icon--confirm" data-nudge="5" aria-label="太阳高度角增加 5 度">+5°</button></div></div></div>
   </div>
   <div class="compact-demo-grid">
-   <div class="compact-demo-cell"><h3>操作提示</h3><div class="compact-demo-tip" id="compact-demo-tip"></div></div>
+   <div class="compact-demo-cell"><h3>操作提示</h3><button type="button" class="brand-action" id="show-operation-tip">演示操作引导</button><div class="compact-demo-tip" id="compact-demo-tip"><button type="button" class="brand-action brand-action--primary">前往测量</button></div></div>
    <div class="compact-demo-cell"><h3>Toast</h3><p class="experiment-compact-toast" role="status">请先完成前置操作</p></div>
    <div class="compact-demo-cell"><h3>比例尺</h3><svg class="experiment-scale-mark" width="144" height="46" viewBox="0 0 144 46" role="img" aria-label="比例尺 20 千米"><path d="M14 32v6h116v-6" stroke-width="2.5" fill="none"/><text x="72" y="24" text-anchor="middle">20 km</text></svg></div>
    <div class="compact-demo-cell"><h3>行内测量输入</h3><div class="compact-demo-form"><button type="button" class="experiment-compact-icon" aria-label="实验记录"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM88,200a12,12,0,1,1,12-12A12,12,0,0,1,88,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,88,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,128,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,168,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,168,160Zm16-56a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z"/></svg></button><label class="experiment-compact-field">水平影长 <input type="number" inputmode="decimal" value="12" aria-label="水平影长"> cm</label><button type="button" class="experiment-compact-icon experiment-compact-icon--confirm" aria-label="确认影长"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,90.91l-128.4,128.4a16,16,0,0,1-22.62,0l-71.62-72a16,16,0,0,1,0-22.61l20-20a16,16,0,0,1,22.58,0L104,144.22l96.76-95.57a16,16,0,0,1,22.59,0l19.95,19.54A16,16,0,0,1,243.31,90.91Z"/></svg></button><button type="button" class="experiment-compact-icon" aria-label="取消测量"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div></div>
@@ -387,7 +372,7 @@ input[type=file]{max-width:100%}
   <label for="density">颗粒频率 <output id="density-value" for="density">0.72</output><input id="density" type="range" min="0.22" max="0.98" step="0.01" value="0.72"></label>
   <button class="reset" type="reset">恢复默认</button>
  </form>
- <nav id="specimen-sections" class="specimen-sections" aria-label="控件类型"></nav>
+ <nav id="specimen-sections" class="specimen-sections" data-brand-theme="data" aria-label="控件类型"></nav>
  <div class="comparison">
   <section class="column" data-method="svg"><div class="column-heading"><h2>SVG 程序纹理</h2><p class="subtitle">feTurbulence · 可调</p></div><div class="board"></div></section>
   <section class="column" data-method="png"><div class="column-heading"><h2>当前静态纹理</h2><p class="subtitle">共享 128 × 128 PNG</p></div><div class="board"></div></section>
@@ -404,7 +389,14 @@ input[type=file]{max-width:100%}
 </dialog>
 <script src="../../shared/components/operation-tip.js"></script>
 <script>
-  new ExperimentUI.OperationTip(document.getElementById('compact-demo-tip'), { top: '0px' }).show('角度合适，可前往测量！');
+  const operationPreview = document.getElementById('compact-demo-tip');
+  const measurementAction = operationPreview.querySelector('button');
+  const operationTip = new ExperimentUI.OperationTip(operationPreview, { target: measurementAction, icon: 'select', spotlight: true });
+  document.getElementById('show-operation-tip').addEventListener('click', () => {
+    operationTip.hide();
+    operationTip.show('开始测量');
+  });
+  measurementAction.addEventListener('click', () => operationTip.hide());
   const brandDemo = document.getElementById('compact-components');
   const brandOptions = [...brandDemo.querySelectorAll('[data-brand-option]')];
   for (const option of brandOptions) option.addEventListener('click', () => {

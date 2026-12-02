@@ -35,23 +35,25 @@ export function lunarLocalView(M,{scene,observer,width,height}){
  if(M.len(horizontal)<1e-6)horizontal=cross(forward,{x:0,y:1,z:0});
  horizontal=M.unit(horizontal);
  const vertical=M.unit(cross(horizontal,forward));
- // Keep the Moon in one ground-view framing for the entire event.
- // Only the schematic shadow uses the two illustrated contact directions.
- const ingressRoll=-28,egressRoll=22;
- function projection(degrees){
-  const roll=degrees*Math.PI/180,c=Math.cos(roll),s=Math.sin(roll);
+ // Keep the lunar texture fixed in the ground-view frame. Rotate only the
+ // projected shadow toward the illustrated contact directions.
+ function projection(roll){
+  const c=Math.cos(roll),s=Math.sin(roll);
   const right=M.sub(M.mul(horizontal,c),M.mul(vertical,s));
   const up=M.add(M.mul(horizontal,s),M.mul(vertical,c));
   return p=>[M.dot(p,right),M.dot(p,up),M.dot(p,toward)];
  }
- const vector=projection(ingressRoll);
- let rollDegrees=egressRoll;
- if(Math.sin(scene.phi)<0){
-  const depthAtMaximum=-scene.gap(0,true);
-  const t=depthAtMaximum>0?M.clamp(-scene.gap(scene.phi,true)/depthAtMaximum,0,1):0;
-  rollDegrees=ingressRoll+(egressRoll-ingressRoll)*t*t*(3-2*t);
- }
- const shadowVector=rollDegrees===ingressRoll?vector:projection(rollDegrees);
+ const vector=projection(-28*Math.PI/180);
+ const axisPoint=M.mul(scene.axis,M.dot(M.sub(scene.moon,scene.origin),scene.axis));
+ const towardShadow=M.sub(M.add(scene.origin,axisPoint),scene.moon);
+ const currentAngle=Math.atan2(M.dot(towardShadow,vertical),M.dot(towardShadow,horizontal));
+ const maximumDepth=-scene.gap(0,true);
+ const depth=maximumDepth>0?M.clamp(-scene.gap(scene.phi,true)/maximumDepth,0,1):0;
+ // Only turn between the two directions while the entire Moon is in the umbra.
+ const halfTurn=depth*depth*(3-2*depth);
+ const progress=Math.sin(scene.phi)<0?halfTurn/2:1-halfTurn/2;
+ const targetAngle=(145+(35-145)*progress)*Math.PI/180;
+ const shadowVector=projection(targetAngle-currentAngle);
  const radius=Math.min(width,height)*.44,scale=radius/M.RM,center={x:width/2,y:height/2,depth:0},project=p=>{const q=shadowVector(M.sub(p,scene.moon));return {x:center.x+q[0]*scale,y:center.y-q[1]*scale,depth:q[2]*scale};},layout=createShadowLayout({origin:scene.origin,cone:scene.cone,sourceScreen:project(scene.origin),scale,vector:shadowVector,compression:1,horizontalScale:1});
  return {vector,radius,center,layout,sun:vector(M.unit(M.sub(scene.model.SUN,scene.moon)))};
 }

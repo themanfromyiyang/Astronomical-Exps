@@ -1,0 +1,675 @@
+/*
+ * Newton telescope — Data 08 brand skin for 2D controls.
+ * Loaded last, after the experiment stylesheets. Palette tokens come from
+ * shared/components/brand-themes.css (data-brand-theme="data" on <body> and <main>).
+ * Scene art, 3D objects, light rays and drop-target/focus cues are untouched:
+ * warm gold stays reserved for optical and placement semantics.
+ */
+
+.observatory {
+  --brand-unit: 1px;
+  --newton-panel: color-mix(in srgb, var(--brand-surface) 92%, #0b0a18);
+  --newton-panel-soft: color-mix(in srgb, var(--brand-surface) 76%, transparent);
+  --newton-muted: color-mix(in srgb, var(--brand-on) 62%, var(--brand-surface));
+  --newton-faint: color-mix(in srgb, var(--brand-on) 42%, var(--brand-surface));
+  --course-panel-bg: linear-gradient(135deg, var(--newton-panel), color-mix(in srgb, var(--brand-surface) 88%, #05040f));
+  --course-border: color-mix(in srgb, var(--brand-60) 60%, transparent);
+  --course-accent: var(--brand-13);
+  --course-text: var(--brand-on);
+  --course-muted: var(--newton-muted);
+}
+
+/* ---- Focus ring ---- */
+.observatory :is(button, input, select, summary, [tabindex]):where(:not(.specimen-button, .table-lens-button)):focus-visible {
+  outline-color: var(--brand-focus);
+}
+
+/* ---- Page heading: shared 48/500/1.2/1 anchored to the 48px safe area ---- */
+.observatory[data-stage] .introduction {
+  inset: calc(48 * var(--type-unit)) auto auto calc(48 * var(--type-unit));
+  color: var(--brand-on);
+}
+.observatory[data-stage] .description-rule {
+  background: var(--brand-60);
+  box-shadow: none;
+}
+.observatory[data-stage] .introduction h1 {
+  margin: 0;
+  background: none;
+  color: inherit;
+  font-size: calc(48 * var(--type-unit));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: calc(1 * var(--type-unit));
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+/* ---- Stage progress: horizontal brand stepper (top-right) ---- */
+#course-progress {
+  --brand-unit: var(--type-unit);
+  position: absolute;
+  right: calc(48 * var(--type-unit));
+  top: calc(48 * var(--type-unit));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(10 * var(--type-unit));
+}
+.observatory:not([data-stage=mirrors]) #course-progress,
+.observatory[data-stage=observation] #course-progress {
+  left: auto;
+  right: calc(48 * var(--type-unit));
+  top: calc(48 * var(--type-unit));
+}
+#course-progress:focus,
+#course-progress:focus-visible { outline: none; }
+.newton-stepper > li { position: relative; }
+.newton-stepper > li::after {
+  content: "";
+  position: absolute;
+  inset: calc(-5 * var(--type-unit));
+}
+.newton-stepper > li[aria-disabled="true"] {
+  opacity: .55;
+  cursor: default;
+}
+#course-progress .course-restart {
+  margin: 0;
+  align-self: flex-end;
+  border: 0;
+  background: none;
+  color: var(--newton-muted);
+  font: 500 calc(16 * var(--type-unit)) / 1.2 var(--font-ui, system-ui, sans-serif);
+  cursor: pointer;
+}
+#course-progress .newton-objective-summary {
+  position: absolute;
+  left: auto;
+  right: 0;
+  top: calc(100% + calc(12 * var(--type-unit)));
+  width: auto;
+  max-width: calc(520 * var(--type-unit));
+  text-align: right;
+  transform: none;
+}
+
+
+/* ---- Five-lens install guide: group aperture ---- */
+.operation-spotlight:has(.newton-install-gesture) .operation-spotlight__aperture {
+  border-radius: min(1.25vw, 2.2222vh);
+}
+
+/* ---- Stage progress rail (left menu) ---- */
+.observatory .progress-rail {
+  border-color: var(--course-border);
+  background: var(--course-panel-bg);
+}
+.observatory .progress-steps button {
+  background: color-mix(in srgb, var(--brand-surface) 55%, transparent);
+  color: var(--brand-on);
+}
+.observatory .progress-steps button[aria-current="step"] {
+  border-color: var(--brand-60);
+  background: color-mix(in srgb, var(--brand-60) 24%, transparent);
+}
+.observatory .progress-steps small {
+  color: var(--newton-muted);
+}
+.observatory .step-marker {
+  border-color: color-mix(in srgb, var(--brand-60) 70%, transparent);
+}
+.observatory .task-prompt {
+  border-top-color: color-mix(in srgb, var(--brand-60) 34%, transparent);
+}
+.observatory .task-prompt p {
+  color: color-mix(in srgb, var(--brand-on) 86%, var(--brand-surface));
+}
+.observatory .component-eyebrow {
+  color: var(--newton-muted);
+}
+.observatory .quiet-button {
+  color: var(--newton-muted);
+  border-bottom-color: color-mix(in srgb, var(--brand-60) 45%, transparent);
+}
+.observatory .progress-rail__header button {
+  border-color: var(--course-border);
+  background: var(--brand-surface);
+  color: var(--brand-on);
+}
+
+/* ---- Part trays ---- */
+.observatory .part-button {
+  border-color: color-mix(in srgb, var(--brand-60) 60%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--brand-surface) 78%, #0b1530), color-mix(in srgb, var(--brand-surface) 92%, #05040f));
+  color: var(--brand-on);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--brand-13) 22%, transparent), 0 4px #0d0b1c;
+}
+.observatory .part-button[aria-pressed="true"] {
+  border-color: var(--brand-13);
+  background: linear-gradient(color-mix(in srgb, var(--brand-60) 34%, var(--brand-surface)), color-mix(in srgb, var(--brand-60) 18%, var(--brand-surface)));
+  box-shadow: inset 0 0 15px color-mix(in srgb, var(--brand-13) 18%, transparent), 0 4px #0d0b1c;
+}
+.observatory .part-button b {
+  color: var(--brand-13);
+}
+.observatory .part-button small,
+.observatory .part-button i {
+  color: var(--newton-muted);
+}
+/* ---- Primary / secondary actions ---- */
+.observatory .start-button,
+.observatory .newton-objective__confirm,
+.observatory .newton-completion-confirm,
+.observatory .assembly-next {
+  border: 2px solid var(--brand-60);
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--brand) 45%, #171426), 0 8px 18px #0003;
+  font-weight: 600;
+}
+.observatory .actions .start-button .icon {
+  color: var(--brand-ink);
+}
+.observatory .start-button:hover,
+.observatory .newton-objective__confirm:hover,
+.observatory .newton-completion-confirm:hover,
+.observatory .assembly-next:hover {
+  filter: brightness(1.06);
+}
+.observatory :is(.start-button, .newton-objective__confirm, .newton-completion-confirm, .assembly-next):disabled {
+  filter: none;
+  opacity: var(--brand-disabled-opacity);
+  box-shadow: none;
+}
+.observatory .reset-button,
+.observatory .preview-refresh,
+.observatory .record-button,
+.observatory .assembly-reset {
+  border: 2px solid var(--brand-60);
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #12101f;
+}
+.observatory .reset-button:hover,
+.observatory .preview-refresh:hover,
+.observatory .record-button:hover,
+.observatory .assembly-reset:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-13);
+  color: var(--brand-13);
+}
+.observatory .preview-refresh {
+  border-radius: 12px;
+  min-height: 48px;
+}
+
+/* ---- Segmented control ---- */
+.observatory .segmented {
+  background: var(--brand-surface);
+  box-shadow: inset 0 3px 5px #0005;
+}
+.observatory .segmented button {
+  color: var(--newton-muted);
+}
+.observatory .segmented button[aria-pressed="true"] {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  box-shadow: none;
+  text-shadow: none;
+  font-weight: 600;
+}
+
+/* ---- Sliders, readouts and knob ---- */
+.observatory input[type="range"] {
+  background: linear-gradient(to right,
+    var(--brand-60) 0%,
+    var(--brand-40) var(--fill),
+    color-mix(in srgb, var(--brand-surface) 78%, #000) var(--fill),
+    color-mix(in srgb, var(--brand-surface) 78%, #000) 100%);
+  border-top-color: color-mix(in srgb, var(--brand-60) 70%, transparent);
+  box-shadow: 0 1px 1px color-mix(in srgb, var(--brand-13) 30%, transparent), inset 0 2px 3px #0006;
+}
+.observatory input[type="range"]::-webkit-slider-thumb {
+  border-color: var(--brand-13);
+  background: linear-gradient(var(--brand-13), var(--brand-60));
+  box-shadow: 0 2px 4px #05040f99, inset 0 1px 3px color-mix(in srgb, var(--brand-13) 60%, transparent);
+}
+.observatory input[type="range"]::-moz-range-thumb {
+  border-color: var(--brand-13);
+  background: linear-gradient(var(--brand-13), var(--brand-60));
+}
+.observatory .range-ends,
+.observatory .mirror-hint {
+  color: var(--newton-muted);
+}
+.observatory .parameter output {
+  background: color-mix(in srgb, var(--brand-surface) 80%, #05040f);
+  color: var(--brand-13);
+  box-shadow: inset 0 2px 5px #0005;
+}
+.observatory .parameter output span {
+  color: var(--newton-muted);
+}
+.observatory .newton-parameter-knob,
+.observatory .newton-knob-readout output,
+.observatory .newton-power-readout {
+  color: var(--brand-on);
+}
+.observatory .newton-parameter-knob > label {
+  color: var(--brand-13);
+}
+.observatory .newton-knob-scale,
+.observatory .newton-knob-pointer::before,
+.observatory .newton-knob-pointer::after {
+  stroke: var(--brand-60);
+  background: var(--brand-13);
+}
+.observatory .newton-knob-readout button {
+  border-color: var(--brand-60);
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+.observatory .newton-knob-readout output {
+  color: var(--brand-13);
+}
+.observatory .newton-knob-readout output span {
+  color: var(--newton-muted);
+}
+.observatory .newton-power-readout {
+  border-color: color-mix(in srgb, var(--brand-60) 45%, transparent);
+  background: var(--newton-panel);
+}
+.observatory .newton-power-readout > output {
+  color: var(--brand-13);
+}
+
+/* ---- Observation task drawer ---- */
+.observatory .observation-task {
+  border-color: var(--course-border);
+  background: var(--course-panel-bg);
+  color: var(--brand-on);
+}
+.observatory .observation-task select {
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  border-color: var(--brand-60);
+}
+.observatory .eyepiece-presets button {
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+  color: var(--brand-on);
+}
+.observatory .eyepiece-presets button[aria-pressed="true"] {
+  background: var(--brand-highlight);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+.observatory .optical-metrics {
+  border-bottom-color: color-mix(in srgb, var(--brand-60) 30%, transparent);
+  color: var(--newton-muted);
+}
+.observatory .optical-metrics strong {
+  color: var(--brand-13);
+}
+.observatory .observation-records {
+  color: var(--brand-on);
+}
+
+/* ---- Preview card ---- */
+.observatory .preview-card {
+  border-color: var(--brand-60);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--brand-surface) 78%, transparent),
+    color-mix(in srgb, var(--brand-surface) 92%, transparent));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--brand-13) 18%, transparent), 0 12px 45px #05040f55;
+}
+.observatory.observation-is-open .preview-card {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.observatory .preview-readout,
+.observatory .preview-card .preview-description,
+.observatory .preview-assumption {
+  color: var(--newton-muted);
+}
+.observatory .preview-readout strong {
+  color: var(--brand-13);
+}
+.observatory .preview-readout output {
+  color: var(--brand-13);
+}
+.observatory .live-control {
+  color: var(--newton-muted);
+}
+.observatory .live-control input:checked + .switch {
+  background: var(--brand-highlight);
+  border-color: var(--brand-60);
+  box-shadow: none;
+}
+.observatory .live-control input:focus-visible + .switch {
+  outline-color: var(--brand-focus);
+}
+
+/* ---- Toasts, tooltips and inline chrome ---- */
+.observatory #toast {
+  border-color: var(--brand-60);
+  background: var(--brand-22);
+  color: var(--brand-ink);
+}
+.observatory .view-tools {
+  color: var(--newton-muted);
+  background: color-mix(in srgb, var(--brand-surface) 55%, transparent);
+  border-color: color-mix(in srgb, var(--brand-60) 28%, transparent);
+}
+.observatory .view-tools button {
+  border-left-color: color-mix(in srgb, var(--brand-60) 40%, transparent);
+  color: var(--brand-on);
+}
+.observatory .scene-caption span {
+  color: var(--brand-on);
+}
+.observatory .scene-caption small {
+  color: var(--newton-muted);
+}
+.observatory .mirror-drop-slot,
+.observatory .lab-specimen-label {
+  border-color: color-mix(in srgb, var(--brand-60) 65%, transparent);
+  background: color-mix(in srgb, var(--brand-surface) 88%, transparent);
+  color: var(--brand-on);
+}
+.observatory .mirror-drop-slot span,
+.observatory .lab-specimen-label span {
+  color: var(--newton-muted);
+}
+.observatory .focus-marker,
+.observatory .newton-focus-tip {
+  /* Optical reading: keep the experiment's warm gold semantic. */
+}
+
+/* ---- Stage objective and completion dialogs ---- */
+.newton-objective,
+.newton-completion-dialog {
+  color: var(--brand-ink);
+}
+.newton-objective__paper,
+.newton-completion-paper {
+  background: var(--brand-22);
+  border: 2px solid var(--brand-60);
+  box-shadow: 0 24px 64px #02060bb3;
+}
+.newton-objective__clip {
+  top: -14px;
+  width: 54px;
+  height: auto;
+  filter: saturate(.55) drop-shadow(0 2px 3px #14294444);
+}
+.newton-objective .newton-objective__paper h2,
+.newton-completion-paper .newton-completion-title {
+  color: inherit;
+}
+#newton-objective-body,
+.newton-completion-body {
+  border-top-color: color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+.newton-objective-summary { color: var(--brand-13); }
+
+.newton-completion-actions button:focus-visible {
+  outline-color: var(--brand-focus);
+}
+
+/* ---- 360° rotation viewer controls ---- */
+.newton-rotation button,
+.newton-rotation select {
+  background: var(--brand-surface);
+  border-color: var(--brand-60);
+  color: var(--brand-on);
+}
+.newton-rotation button[aria-pressed="true"],
+.newton-rotation button[data-playing="true"],
+.newton-rotation .rotation-settings[open] > summary {
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+.newton-rotation .rotation-dock,
+.newton-rotation .rotation-settings-panel {
+  background: var(--newton-panel);
+  border-color: var(--brand-60);
+}
+.newton-rotation {
+  color: var(--brand-on);
+}
+.newton-rotation h2,
+.newton-rotation [data-rotation-next],
+.newton-rotation [data-rotation-back] {
+  color: var(--brand-13);
+}
+.newton-rotation #r360-message {
+  color: var(--brand-13);
+}
+.newton-rotation #r360-frame-number {
+  color: var(--newton-muted);
+}
+.newton-rotation .rotation-gesture {
+  color: var(--newton-muted);
+}
+.newton-rotation :is(button, summary, select):focus-visible {
+  outline-color: var(--brand-focus);
+}
+.newton-rotation .rotation-turn-controls button {
+  /* Turn controls float over the photo; keep a high-contrast brand surface. */
+  background: var(--newton-panel);
+  border-color: var(--brand-60);
+  color: var(--brand-13);
+}
+
+/* ---- Assembly feedback and eyepiece guidance ---- */
+.observatory :is(.assembly-placement-feedback, .assembly-complete-feedback, .observation-aim-hint) {
+  --compact-surface: var(--brand-22);
+  --compact-text: var(--brand-ink);
+  --compact-edge: var(--brand-60);
+  font-size: var(--type-body);
+}
+.observatory .observation-aim-hint {
+  --compact-surface: var(--brand-tooltip);
+  --compact-edge: color-mix(in srgb, var(--brand-ink) 45%, var(--brand-tooltip));
+}
+
+/* ---- High-specificity action overrides (ken-v123 gold CTA) ---- */
+.observatory[data-stage="mirrors"] > #finish-mirrors,
+.newton-rotation.real-mesh-viewer > [data-rotation-next] {
+  border: 2px solid var(--brand-60);
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+  border-radius: 999px;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--brand) 45%, #171426), 0 14px 30px #05040f66;
+  text-shadow: none;
+}
+.observatory[data-stage="mirrors"] > #finish-mirrors:where(:hover, :focus-visible),
+.newton-rotation.real-mesh-viewer > [data-rotation-next]:where(:hover, :focus-visible) {
+  border-color: var(--brand-13);
+  filter: brightness(1.06);
+}
+.observatory[data-stage="mirrors"] > #finish-mirrors[disabled] {
+  opacity: var(--brand-disabled-opacity);
+  filter: none;
+  box-shadow: none;
+}
+
+/* ---- Notebook task progress (top-right) ---- */
+.newton-task-progress {
+  --task-paper: var(--brand-surface);
+  --task-ink: var(--brand-on);
+  --task-muted: var(--newton-muted);
+  --task-blue: var(--brand-60);
+  --task-blue-soft: color-mix(in srgb, var(--brand-60) 26%, var(--brand-surface));
+}
+.newton-task-progress__toggle {
+  color: var(--brand-ink);
+}
+.newton-task-progress__popup {
+  border-color: var(--brand-60);
+  background: var(--brand-surface);
+  box-shadow: 4px 5px 0 #0d0b1c, 0 18px 42px #05040f66;
+}
+.newton-task-progress__tab {
+  border-color: var(--brand-60);
+  background: var(--brand-surface);
+  box-shadow: 0 3px 0 #0d0b1c, 0 7px 12px #05040f66;
+  color: var(--brand-on);
+}
+.newton-task-progress__tab:is([aria-selected="true"], :hover:not([aria-disabled="true"])) {
+  border-color: var(--brand-60);
+  background: var(--brand-highlight);
+  color: var(--brand-ink);
+}
+
+.newton-task-progress__marker {
+  border-color: var(--brand-60);
+  background: var(--brand-40);
+  color: var(--brand-ink);
+}
+.newton-task-progress__copy strong,
+.newton-task-progress__count {
+  color: inherit;
+}
+.newton-task-progress__meter {
+  background: #00000040;
+}
+.newton-task-progress__meter i {
+  background: var(--brand-60);
+}
+.newton-task-progress__message {
+  color: var(--brand-13);
+}
+#course-progress .course-restart {
+  color: var(--brand-22);
+}
+#course-progress .course-restart:hover,
+#course-progress .course-restart:focus-visible {
+  color: var(--brand-13);
+}
+
+/* ---- 360° viewer turn buttons ---- */
+.newton-rotation.real-mesh-viewer .rotation-turn-controls button {
+  background: var(--newton-panel);
+  border-color: var(--brand-60);
+  color: var(--brand-13);
+  box-shadow: 0 4px 16px #05040f66;
+}
+.newton-rotation.real-mesh-viewer .rotation-turn-controls button:not(:disabled):is(:hover, :active) {
+  background: color-mix(in srgb, var(--brand-60) 30%, var(--brand-surface));
+  border-color: var(--brand-13);
+}
+
+/* ---- Parameter knobs: brand-22 dial faces mounted on the dark skin ---- */
+.observatory .newton-parameter-dial {
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--brand-surface);
+  box-shadow: 0 0 0 2px var(--brand-60);
+}
+.observatory .newton-knob-readout button:last-child {
+  background: var(--brand-highlight);
+  border-color: var(--brand-60);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+.observatory .newton-knob-readout button:last-child:disabled {
+  opacity: var(--brand-disabled-opacity);
+}
+.observatory .newton-knob-readout button:first-child:disabled {
+  opacity: var(--brand-disabled-opacity);
+}
+
+/* Actions on the light dialog surface. */
+.newton-objective__confirm,
+.newton-completion-dialog .newton-completion-actions button {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--brand-ink);
+  color: var(--brand-13);
+  box-shadow: none;
+  min-height: 60px;
+  padding: 16px 24px;
+  font: 600 var(--type-body, 24px)/1.3 var(--font-ui, system-ui);
+}
+
+@media (max-height: 600px) {
+  .newton-objective__confirm,
+  .newton-completion-dialog .newton-completion-actions button {
+    min-height: 48px;
+    padding: 12px 18px;
+  }
+}
+
+/* ---- Observation details drawer ---- */
+.observatory .observation-details {
+  left: 520px;
+  background: var(--newton-panel);
+  border-color: var(--brand-60);
+  color: var(--brand-on);
+  box-shadow: 0 14px 45px #05040f88;
+}
+.observatory .observation-details .control legend,
+.observatory .observation-details .control label {
+  color: var(--brand-on);
+}
+.observatory .observation-details .segmented button {
+  color: var(--brand-ink);
+}
+.observatory .observation-details .segmented button[aria-pressed="true"] {
+  color: var(--brand-13);
+}
+.observatory .observation-details .range-ends {
+  color: var(--newton-muted);
+}
+
+/* ---- In-scene pointer labels ---- */
+.observatory .observation-click-label {
+  background: var(--newton-panel);
+  color: var(--brand-on);
+  border: 1px solid var(--brand-60);
+}
+.observatory .observation-detail-toggle {
+  border: 2px solid var(--brand-60);
+  background: var(--brand-surface);
+  color: var(--brand-on);
+  border-radius: 999px;
+}
+
+/* ---- 2026-11-30 user review: light capsule groups, dark round icon buttons ---- */
+.observatory .segmented {
+  background: var(--brand-22);
+  box-shadow: none;
+}
+.observatory .segmented button {
+  color: var(--brand-ink);
+}
+.observatory .segmented button[aria-pressed="true"] {
+  background: var(--brand-surface);
+  color: var(--brand-13);
+}
+.observatory .view-tools #restore-view {
+  border-radius: 50%;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border-left: 0;
+  display: grid;
+  place-items: center;
+}
+.newton-rotation .rotation-controls button,
+.newton-rotation .rotation-settings > summary {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+}
+.newton-rotation .rotation-turn-controls button[data-rotation-turn="right"] svg {
+  transform: scaleX(-1);
+}

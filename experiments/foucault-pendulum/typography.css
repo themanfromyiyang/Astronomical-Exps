@@ -10,13 +10,11 @@ button,input,select,textarea { font-family:var(--font-ui); }
 .city .coord,.latitude-overlay .lat-label {font-size:15px;font-weight:400}
 #paramButton .parameter-button-label {font-size:var(--type-body);font-weight:400}
 .fp-parameter-dialog h2 {font-size:var(--type-title);font-weight:500}
-.fp-parameter-settings legend,.fp-period>div {font-size:var(--type-data-label);font-weight:500}
+.fp-parameter-settings legend,.fp-period h3 {font-size:var(--type-data-label);font-weight:600}
 .fp-options button {font-size:var(--type-number);font-weight:500}
-.fp-period output {font-size:var(--type-number);font-weight:500}
+.fp-period output {font:inherit}
 .fp-parameter-settings footer button {font-size:var(--type-body);font-weight:400}
 .fp-parameter-settings footer [data-apply] {font-size:var(--type-action);font-weight:600}
-.fp-parameter-settings i,.fp-gravity i {font-family:var(--font-ui)}
-.fp-parameter-settings small,.fp-gravity {font-size:var(--type-help);font-weight:300}
 .fp-chalk-caption {font-family:var(--font-ui);font-size:var(--type-body);font-weight:400}
 .fp-demo-speed button {font-size:var(--type-body);font-weight:400}
 .fp-dimension-label {font-family:var(--font-ui);font-weight:500}
@@ -32,4 +30,3 @@ button,input,select,textarea { font-family:var(--font-ui); }
 .fp-reference-caption {font-family:var(--font-ui);font-size:var(--type-body);font-weight:400;fill:#d2e5fa}
 
 .fp-parameter-settings small {font-size:var(--type-body);font-weight:400;color:#d5e5f5;}
-.fp-gravity {font-size:var(--type-help);font-weight:300;color:#d5e5f5;}
