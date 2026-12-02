@@ -21,7 +21,7 @@
   font-size: var(--type-body);
   font-weight: 600;
 }
-#story :is(#settings, #observations, #result-views, #result-view-status, .observed-readouts) {
+#story :is(#settings, #result-views, #result-view-status, .observed-readouts) {
   border-color: var(--brand-60);
   background-color: var(--brand-surface);
 }
