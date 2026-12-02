@@ -18,10 +18,10 @@
 #app #page-actions button:where(:not(.primary, .rocket-comparison-play)):is(:hover, :focus-visible):enabled {
   background: var(--brand-grain), linear-gradient(145deg, color-mix(in srgb, var(--brand) 53%, var(--brand-surface)), var(--brand-surface));
 }
-#app #page-actions button.balloon-reset:enabled {
+#app[data-step="0"] #page-actions button.balloon-reset:enabled {
   background: var(--brand-grain) var(--brand-surface);
 }
-#app #page-actions button.balloon-reset:is(:hover, :focus-visible):enabled {
+#app[data-step="0"] #page-actions button.balloon-reset:is(:hover, :focus-visible):enabled {
   color: var(--brand-ink);
   background: var(--brand-grain) var(--brand-60);
 }
