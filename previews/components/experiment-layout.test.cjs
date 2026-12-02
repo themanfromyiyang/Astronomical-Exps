@@ -44,14 +44,16 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
       return { nudge: +button.dataset.nudge, image: style.backgroundImage, color: style.backgroundColor };
     });
     const fill = element.querySelector('.lunar-stepped-fill');
-    return { buttons, fill: getComputedStyle(fill).backgroundImage };
+    const track = element.querySelector('.lunar-stepped-bar');
+    return { buttons, fill: getComputedStyle(fill).backgroundImage, track: getComputedStyle(track).backgroundColor };
   });
+  assert.equal(colors.track, 'color(srgb 0.116667 0.348039 0.428627)', `${panelId}: track uses the dark brand mix`);
   for (const { nudge, image, color } of colors.buttons) {
     if (nudge > 0) {
       assert.equal(image, highlight, `${panelId}: +${nudge} uses the brand highlight`);
     } else {
       assert.equal(image, 'none', `${panelId}: ${nudge} has a solid background`);
-      assert.equal(color, panelId === '#lightPanel' ? 'rgb(21, 45, 55)' : 'rgb(129, 175, 190)', `${panelId}: ${nudge} uses its assigned surface`);
+      assert.equal(color, 'rgb(21, 45, 55)', `${panelId}: ${nudge} uses the dark brand surface`);
     }
   }
   assert.equal(colors.fill, highlight, `${panelId}: fill uses the brand highlight`);
@@ -234,7 +236,6 @@ async function assertLunarQuantitySelector(page, panelId, primarySelector) {
   for (const [selector, color] of [
     ['.measurement-steps .active b', 'rgb(38, 130, 161)'],
     ['.operation-spotlight[open] .operation-spotlight__card', 'rgb(248, 225, 155)'],
-    ['#lightPanel .lunar-stepped-bar', 'color(srgb 0.116667 0.348039 0.428627)'],
   ]) {
     const control = page.locator(selector);
     await control.waitFor({ state: 'visible' });
