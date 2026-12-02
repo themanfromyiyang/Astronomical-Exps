@@ -160,7 +160,13 @@ function syncSeparation(){
  if(!started)return;
  const current=complete ? separationProgressLabels.length-1 : ['ascent','chase'].includes(separation.phase)?0:separation.index+1;
  for(const [index,item] of Array.from(progress.querySelectorAll('li')).entries()){
-  item.classList.toggle('brand-stepper--done',index<current);
+  const marker=item.firstElementChild;
+  const done=index<current;
+  if(done&&!marker.firstElementChild){
+   marker.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 12 3-3 5 5 9-10 3 3-12 13Z"/></svg>';
+  }else if(!done&&marker.firstElementChild){
+   marker.textContent=String(index+1);
+  }
   if(index===current)item.setAttribute('aria-current','step');
   else item.removeAttribute('aria-current');
  }
