@@ -1,4 +1,4 @@
-.experiment-info-tooltip[data-tooltip="info"] {
+.experiment-info-tooltip:is([data-tooltip="info"], [data-tooltip="info-inline"]) {
   --tip-unit: var(--brand-unit, var(--type-unit, 1px));
   box-sizing: border-box;
   position: absolute;
@@ -14,14 +14,14 @@
   pointer-events: auto;
 }
 
-.experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__title {
+.experiment-info-tooltip:is([data-tooltip="info"], [data-tooltip="info-inline"]) .experiment-info-tooltip__title {
   margin: 0 calc(52 * var(--tip-unit)) calc(8 * var(--tip-unit)) 0;
   min-height: calc(28 * var(--tip-unit));
   font: 700 calc(32 * var(--tip-unit))/1.25 var(--font-ui, system-ui);
   color: inherit;
 }
 
-.experiment-info-tooltip[data-tooltip="info"] .experiment-info-tooltip__description {
+.experiment-info-tooltip:is([data-tooltip="info"], [data-tooltip="info-inline"]) .experiment-info-tooltip__description {
   margin: 0;
   font: 400 calc(24 * var(--tip-unit))/1.5 var(--font-ui, system-ui);
   color: color-mix(in srgb, var(--brand-ink) 82%, var(--brand-22));

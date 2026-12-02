@@ -325,8 +325,41 @@ const scenarios = {
   }
 };
 
+async function checkButtonTextPadding(record, { state, button, minimum }) {
+  await button.waitFor({ state: 'visible' });
+  const measured = await button.evaluate(element => {
+    const outer = element.getBoundingClientRect();
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const bounds = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      range.selectNodeContents(node);
+      bounds.push(...Array.from(range.getClientRects()).filter(rect => rect.width && rect.height));
+    }
+    if (!bounds.length) return null;
+    return {
+      left: Math.min(...bounds.map(rect => rect.left)) - outer.left,
+      right: outer.right - Math.max(...bounds.map(rect => rect.right)),
+      top: Math.min(...bounds.map(rect => rect.top)) - outer.top,
+      bottom: outer.bottom - Math.max(...bounds.map(rect => rect.bottom))
+    };
+  });
+  const problems = [];
+  if (!measured) problems.push('未测得按钮文字');
+  else {
+    for (const side of ['left', 'right']) {
+      if (measured[side] < minimum - 1) {
+        problems.push(side + ' 文字留白 ' + measured[side].toFixed(1) + ' px，小于 ' + minimum + ' px');
+      }
+    }
+    if (measured.top < -1 || measured.bottom < -1) problems.push('文字超出按钮上下边界');
+  }
+  record({ rule: 'button-text-padding', state, measured, minimum, problems });
+}
+
 async function inspectPageRules(page, experiment, tolerance, record) {
   await scenarios[experiment]?.(page, tolerance, record);
 }
 
-module.exports = { checkRecovery, inspectPageRules };
+module.exports = { checkButtonTextPadding, checkRecovery, inspectPageRules };

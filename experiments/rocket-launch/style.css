@@ -50,13 +50,6 @@ button.active{background-color:rgba(216,176,116,.10);border-color:rgba(216,176,1
 button:disabled{opacity:.30;cursor:default}
 button:focus-visible,select:focus-visible{outline:1px solid rgba(216,176,116,.55);outline-offset:3px}
 
-#chapters{display:flex;gap:30px}
-#chapters button{
-  background:none;border:0;border-bottom:1px solid transparent;border-radius:0;padding:8px 2px;min-height:44px;
-  color:var(--ink-dim);font-size:15px;letter-spacing:.14em;
-}
-#chapters button:hover{background:none;color:var(--ink);border-bottom-color:var(--warm-dim)}
-#chapters button.active{background:none;color:var(--warm);border-bottom-color:var(--warm)}
 #feedback.readout-big:not([data-tooltip="info"]){font-size:30px;color:var(--warm);letter-spacing:.10em;margin-top:26px}
 
 .workspace{display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px;flex:1;min-height:0;padding-top:22px}
@@ -64,12 +57,6 @@ aside{padding:8px 20px 0 0;min-height:0}
 
 h2{font-family:var(--font-display,serif);font-weight:400;font-size:32px;margin:22px 0;letter-spacing:.08em;color:#eef1f8}
 
-#steps{display:flex;gap:10px}
-#steps button{
-  min-height:36px;padding:5px 15px;border-radius:3px;font-size:14px;letter-spacing:.08em;
-  color:var(--ink-faint);background:none;
-}
-#steps button.active{color:var(--warm);border-color:rgba(216,176,116,.5)}
 
 #controls{display:flex;flex-direction:column;gap:10px}
 #controls label{display:flex;justify-content:space-between;align-items:center;font-size:18px;gap:10px;color:var(--ink-dim)}
@@ -133,12 +120,6 @@ dialog h2{margin-top:0}
 header{height:100px;align-items:center;border:0;padding:0;gap:32px}
 h1{font-family:var(--font-ui);font-size:50.88px;font-weight:650;letter-spacing:4px;line-height:1.2;color:var(--ink);text-shadow:none}
 h2{font-family:var(--font-ui);font-size:28px;font-weight:600;letter-spacing:1px;margin:12px 0 24px}
-#chapters{gap:8px;padding:0;background:none;border:0}
-#chapters button{font-size:20px;letter-spacing:0;min-height:52px;padding:10px 20px;border:1px solid transparent;border-radius:9px}
-#chapters button.active,#chapters button:hover{background:#d8b07418;border:1px solid #d8b07466;color:var(--warm)}
-#steps{align-self:flex-end;gap:0;margin:14px 0 6px;min-height:52px}
-#steps button{font-size:18px;color:var(--ink-dim);min-height:50px;padding:10px 22px;border:0;border-bottom:2px solid var(--line);border-radius:0;letter-spacing:0}
-#steps button.active,#steps button:hover{color:var(--warm);border-bottom:2px solid var(--warm);background:#d8b07412}
 .workspace{padding-top:10px;grid-template-columns:270px minmax(0,1fr);gap:20px}
 aside{padding:0 12px 0 0}
 #controls{gap:24px}
@@ -210,7 +191,6 @@ dialog{width:min(1100px,94vw);max-height:85vh}
 
 /* 以实验主体组织画面，减少外围控制区挤占与画布留白。 */
 header{height:88px}
-#steps{margin-top:8px;margin-bottom:2px}
 .workspace{position:relative}
 .stage{background:radial-gradient(ellipse at 65% 46%,#a8c4c60b,transparent 66%)}
 #app[data-step="7"] .workspace{grid-template-columns:220px minmax(0,1fr)}
@@ -298,16 +278,8 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app[data-step="3"] #controls>.control-cluster{min-width:120px}
 .control-cluster[data-control-kind="choice"] button.active:disabled{opacity:.7}
 
-/* 左侧章节目录：当前章节展开步骤，场景与操作共用右侧工作区。 */
+/* 实验标题与场景边距。 */
 #app > header{height:106px;flex:none;align-items:flex-start;justify-content:space-between;margin-inline:-4px;padding-top:6px}
-#chapters{position:absolute;left:44px;top:164px;width:232px;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;border:0;background:none}
-#chapters>button{flex:none;text-align:left;min-height:56px;padding:12px 8px;font-size:23px;font-weight:600;border:0;border-radius:0;background:none;color:var(--ink-dim)}
-#chapters>button.active,#chapters>button:hover{border:0;background:none;color:var(--warm)}
-#chapters>button::before{content:'›';display:inline-block;width:24px;color:var(--ink-faint)}
-#chapters>button.active::before{content:'⌄';color:var(--warm)}
-#chapters #steps{display:flex;flex-direction:column;align-self:stretch;gap:4px;margin:0 0 24px 20px;padding-left:12px;border-left:1px solid var(--line)}
-#chapters #steps button{flex:none;min-height:52px;padding:12px 10px;font-size:19px;font-weight:400;line-height:1.4;text-align:left;border:0;border-radius:4px;background:none;color:var(--ink-dim)}
-#chapters #steps button.active,#chapters #steps button:hover{border:0;background:#d8b07412;color:var(--warm)}
 .workspace,#dock,footer{margin-left:264px}
 .workspace{padding-top:10px}
 .workspace{grid-template-columns:240px minmax(0,1fr)}
@@ -371,8 +343,7 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 /* Full-page terrain stays behind the existing experiment and navigation. */
 #velocity-backdrop{position:absolute;inset:0;width:1600px;height:900px;z-index:0;pointer-events:none}
 #app[data-step="4"]::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(9,15,32,.91),rgba(9,15,32,.62) 17%,transparent 37%),linear-gradient(0deg,rgba(9,15,32,.94),rgba(9,15,32,.68) 12%,transparent 33%)}
-#app[data-step="4"] header,#app[data-step="4"] #chapters,#app[data-step="4"] .workspace,#app[data-step="4"] footer{position:relative;z-index:2}
-#app[data-step="4"] #chapters{position:absolute}
+#app[data-step="4"] header,#app[data-step="4"] .workspace,#app[data-step="4"] footer{position:relative;z-index:2}
 #app[data-step="4"] .stage{background:none}
 
 #velocity-backdrop[hidden]{display:none}
@@ -383,7 +354,6 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app[data-step="0"][data-balloon-moving]::after{background-color:#07101c94}
 #app[data-step="0"][data-balloon-moving] .pump-control{opacity:.44}
 #app[data-step="0"] header,#app[data-step="0"] .workspace,#app[data-step="0"] footer{position:relative;z-index:2}
-#app[data-step="0"] #chapters{z-index:3}
 #app[data-step="0"] .stage{background:none}
 #app[data-step="0"] .rocket-flight-sky{visibility:hidden}
 #app[data-step="0"] .pump-control{width:125px;height:255px;left:2.5%;right:auto;bottom:17%}
@@ -455,7 +425,6 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app[data-step="2"]::before,#app.launch-transition::before{background:url('assets/launch-pad/background.webp') center/cover no-repeat;filter:grayscale(1) contrast(.65) brightness(.65);opacity:.2;z-index:0}
 #app[data-step="2"]::after,#app.launch-transition::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#091020ef,transparent 58%),linear-gradient(0deg,#091020bd,transparent 35%)}
 #app[data-step="2"] header,#app[data-step="2"] .workspace,#app[data-step="2"] footer,#app.launch-transition header,#app.launch-transition .workspace,#app.launch-transition footer{position:relative;z-index:2}
-#app[data-step="2"] #chapters{z-index:3}
 #app[data-step="2"] .rocket-flight-sky,#app.launch-transition .rocket-flight-sky{visibility:hidden}
 #app[data-step="2"] aside{left:0;top:30px;width:240px;pointer-events:auto;z-index:4}
 #app[data-step="2"] #controls{display:flex;flex-direction:column;gap:16px}
@@ -581,7 +550,6 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 /* User-selected dark blueprint sheet; retain the oblique paper scene and original GLB. */
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]){--ink:#e5e7df;--ink-dim:#b6c6d3;--ink-faint:#a6bdce66;--warm:#dfbc7f;--warm-dim:#dfbc7f40;--line:#b8ccdb40;--cool:#9fc4cf;background:#13364f}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) h1{color:#edf0e8}
-#app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #steps button.active{background:#d6b57e14;border-left-color:#d6b57e;color:#e4c790}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #controls.structure-controls button{background:#bfd4df0a;color:var(--ink)}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) #controls.structure-controls button:is(.active,:hover,:focus-visible){background:#dfbc7f16;color:#edcd97;border-color:#d6b57e70}
 #app:is([data-rocket-phase="recognize"],[data-rocket-phase="assemble"]) button[role="switch"]::after{background:radial-gradient(circle at 11px 11px,#d6e2e8 7px,transparent 8px),#a7bdce35}
@@ -646,7 +614,6 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 /* Flight atmosphere spans the complete 16:9 display, below navigation and controls. */
 #app > .rocket-flight-sky{z-index:0}
 #app[data-step="8"] > header,#app[data-step="8"] > footer{position:relative;z-index:3}
-#app[data-step="8"] > #chapters{z-index:3}
 #app[data-step="8"] > .workspace{z-index:2}
 
 /* Balloon readouts stay with the scene. */
@@ -739,18 +706,31 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
 #app[data-step="9"] #feedback{display:none}
 #app[data-step="9"] aside{justify-content:flex-end}
 #app[data-step="9"] #controls{margin:0;order:0;justify-content:center}
-#app[data-step="9"] #page-actions .rocket-comparison-play{border:1px solid #b3c6d8;border-radius:50%;background:#14283ceb;color:#eef3f6;font-size:23px}
 #app[data-step="9"] .rocket-webgl{pointer-events:none}
 
 
-#app[data-step="4"].orbit-playing > :is(header,#chapters,#dock),
-#app[data-step="4"].orbit-playing #controls {visibility:hidden}
+#app[data-step="4"]:not([data-vertical-flight]) > :is(header,#rocket-navigation,#dock),
+#app[data-step="4"]:not([data-vertical-flight]) #controls {
+ transition:opacity 180ms ease,visibility 0s;
+}
+#app[data-step="4"].orbit-playing > :is(header,#rocket-navigation,#dock),
+#app[data-step="4"].orbit-playing #controls {
+ opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity 180ms ease,visibility 0s 180ms;
+}
+@media(prefers-reduced-motion:reduce){
+ #app[data-step="4"]:not([data-vertical-flight]) > :is(header,#rocket-navigation,#dock),
+ #app[data-step="4"]:not([data-vertical-flight]) #controls {transition:none}
+}
 #app[data-step="4"].orbit-playing #page-actions button:not(#velocity-pause) {display:none}
 
 #app[data-vertical-flight] .stage {
   top: 16px;
   bottom: auto;
   height: 560px;
+}
+#app[data-vertical-flight] .stage:has(.direction-conclusion[data-tooltip="info"]) {
+  overflow: visible;
 }
 .direction-panels {
   height: 100%;
@@ -759,29 +739,66 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
   gap: 24px;
 }
 .direction-panels section {
+  position: relative;
   background: linear-gradient(#091426a8, transparent 17%);
   border: 1px solid #a8c4c660;
   border-radius: 16px;
   padding: 18px 24px;
 }
-.direction-panels h3 {
-  margin: 0;
-  text-align: center;
-  font-size: var(--type-body);
-  color: var(--ink);
-  font-weight: 600;
+#app .direction-panels section > h3 {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: calc(8 * var(--type-unit)) calc(18 * var(--type-unit));
+  border: 1px solid var(--brand-60);
+  border-radius: 999px;
+  background: var(--brand-22);
+  color: var(--brand-ink);
+  font: 400 var(--type-body)/1.3 var(--font-ui);
 }
 #app[data-vertical-flight] aside {
   grid-template-columns: minmax(0, 1fr);
   height: 88px;
   align-content: center;
+  pointer-events: none;
 }
-#app[data-vertical-flight] #direction-conclusion {
+#app[data-vertical-flight] #direction-question {
+  position: static;
   grid-column: 1;
   grid-row: 1;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
+}
+#app[data-vertical-flight] :is(#direction-question, .direction-conclusion)[hidden] {
+  display: none;
+}
+.direction-conclusion {
+  --direction-tip-offset: 0px;
+  --info-pointer-x: calc(50% + var(--direction-tip-offset));
+  left: 50%;
+  top: calc(100% + 7px);
+  translate: calc(-50% - var(--direction-tip-offset)) 0;
+  z-index: 1;
+}
+.direction-panels section:last-child > .direction-conclusion {
+  --direction-tip-offset: 24px;
+}
+#app #page-actions :is(#direction-fire, #direction-pause) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--type-unit));
+  width: calc(192 * var(--type-unit));
+  min-width: 0;
+  padding-inline: calc(16 * var(--type-unit));
   font-size: var(--type-body);
-  color: var(--ink-dim);
+  font-weight: 600;
+}
+#app #page-actions :is(#direction-fire, #direction-pause) svg {
+  width: calc(24 * var(--type-unit));
+  height: calc(24 * var(--type-unit));
+  flex: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   #app[data-vertical-flight] .stage,
@@ -792,42 +809,6 @@ button.secondary{border-color:transparent;color:var(--ink-dim);background:none}
     from { opacity: 0; }
     to { opacity: 1; }
   }
-}
-
-#app[data-step="8"] > :is(#chapters,#separation-progress){
-  transition:transform 280ms ease,visibility 0s;
-}
-#app[data-separation-started] > #chapters,
-#app[data-step="8"]:not([data-separation-started]) > #separation-progress{
-  transform:translateX(-300px);visibility:hidden;
-  transition-delay:0s,280ms;
-}
-#app[data-separation-started] > #separation-progress{transition-delay:120ms,0s}
-@media(prefers-reduced-motion:reduce){
-  #app[data-step="8"] > :is(#chapters,#separation-progress){transition:none}
-}
-#separation-progress{
-  position:absolute;z-index:3;left:44px;top:164px;width:232px;
-  color:var(--ink-dim);font-size:var(--type-body);
-}
-#separation-progress ol{list-style:none;margin:0;padding:0}
-#separation-progress li{
-  position:relative;display:flex;align-items:center;
-  min-height:52px;padding-left:28px;
-}
-#separation-progress li:not(:last-child)::after{
-  content:"";position:absolute;left:5px;top:50%;bottom:-50%;width:1px;background:var(--line);
-}
-#separation-progress li::before{
-  content:"";position:absolute;z-index:1;left:0;width:11px;height:11px;
-  border:1px solid currentColor;border-radius:50%;background:#142235;
-}
-#separation-progress li[data-complete]{color:var(--ink)}
-#separation-progress li[data-complete]::before,
-#separation-progress li[aria-current="step"]::before{background:currentColor}
-#separation-progress li[aria-current="step"]{color:var(--warm);font-weight:600}
-.separation-progress-status{
-  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
 
 #rocket-part-tabs:not([hidden]){
@@ -873,22 +854,22 @@ footer #prompt{
 #page-actions:empty,#page-actions .control-cluster:not(:has(button:not([hidden]))) {display:none}
 #page-actions button {
   flex:none;min-width:calc(128 * var(--type-unit));min-height:calc(64 * var(--type-unit));
-  padding:0 16px;border-radius:calc(12 * var(--type-unit));font-size:var(--type-body);
+  padding:0 16px;border-radius:calc(12 * var(--type-unit));font-size:var(--type-body);font-weight:600;
 }
 #page-actions button.primary {
-  min-width:160px;font-size:var(--type-action);font-weight:600;
+  min-width:160px;
 }
 #page-actions .control-cluster:has(> #velocity-pause) {
   display:grid;
-  grid-template-columns:max-content calc(128 * var(--type-unit)) calc(192 * var(--type-unit));
+  grid-template-columns:calc(248 * var(--type-unit));
 }
-#velocity-adjust { grid-area:1 / 1; }
-#page-actions #velocity-pause {
-  grid-area:1 / 2;
+#page-actions :is(#velocity-fire,#velocity-pause,#velocity-adjust) {
+  grid-area:1 / 1;
+  box-sizing:border-box;
   width:100%;
-  min-width:0;
+  padding-inline:calc(24 * var(--type-unit));
 }
-#velocity-fire { grid-area:1 / 3; justify-self:end; }
+#page-actions #velocity-pause:disabled { visibility:hidden; }
 #page-actions :is(.rocket-replay-icon,.rocket-comparison-play,#separation-pause) {
   display:grid;place-items:center;
   width:calc(64 * var(--type-unit));height:calc(64 * var(--type-unit));min-width:0;
@@ -919,34 +900,134 @@ footer #prompt{
 /* The orbit fills the stage under the existing course navigation. */
 #app > .direction-orbit-intro { z-index: 3 }
 #app[data-direction-intro] > .workspace { visibility: hidden }
-#app[data-vertical-flight] > :is(header, #chapters, footer) { z-index: 4 }
+#app[data-vertical-flight] > :is(header, #rocket-navigation, footer) { z-index: 4 }
 
-.rocket-assembly-result {
-  box-sizing:border-box;
-  width:min(440px,calc(100vw - 32px));
-  padding:24px 28px;
-  border:1px solid var(--brand-60);
-  border-radius:16px;
-  background:var(--brand-22);
-  color:var(--brand-ink);
-  box-shadow:0 12px 36px #06162666;
-}
-.rocket-assembly-result::backdrop { background:#06162655 }
-.rocket-assembly-result h2 {
-  margin:0 0 6px;
-  font:600 var(--type-section-title, 28px)/1.3 var(--font-ui);
-  color:var(--brand-ink);
-}
-.rocket-assembly-result p { margin:0; font:400 var(--type-body, 20px)/1.5 var(--font-ui) }
-.rocket-assembly-result form {
-  display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px;
-  margin-top:18px; padding-top:16px; border-top:1px solid var(--brand-60);
-}
-.rocket-assembly-result button {
-  min-height:44px; padding:8px 16px; border:0;
-  border-radius:999px; font:500 var(--type-body, 18px)/1.4 var(--font-ui);
-}
-.rocket-assembly-result button:not(.primary) { background:var(--brand-40); color:var(--brand-ink) }
 
-.rocket-assembly-result button:is(:hover, :focus-visible) { background:var(--brand-60); color:var(--brand-ink) }
-.rocket-assembly-result button.primary { background:var(--brand-highlight); color:var(--brand-ink) }
+
+/* The chapter and flight tracks share the left navigation slot. */
+#rocket-navigation {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+#rocket-navigation :is(#chapters > .brand-stepper, #separation-progress) {
+  position: absolute;
+  top: 125px;
+  left: 40px;
+}
+#rocket-navigation .brand-stepper {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(40 * var(--brand-unit));
+}
+#chapters > .brand-stepper {
+  pointer-events: auto;
+}
+#rocket-navigation .brand-stepper > li:not(.rocket-substeps) {
+  min-block-size: 55px;
+}
+#separation-progress .brand-stepper > li + li::before,
+#chapters .brand-stepper > li + li[role="button"]::before,
+#chapters .brand-stepper > .rocket-substeps:not([hidden]):has(+ li[role="button"])::before {
+  opacity: .5;
+}
+#separation-progress .brand-stepper > li + li::before {
+  inset-block-start: calc(-32 * var(--brand-unit));
+  inset-inline-start: calc(25.5 * var(--brand-unit));
+  inline-size: calc(5 * var(--brand-unit));
+  block-size: calc(24 * var(--brand-unit));
+  transform: none;
+  background: radial-gradient(circle closest-side, var(--brand-40) 94%, transparent 100%)
+    center top / 100% calc(8 * var(--brand-unit)) repeat-y;
+  mask: none;
+}
+#chapters .brand-stepper {
+  --chapter-gap: calc(40 * var(--brand-unit));
+  --chapter-child-gap: calc(24 * var(--brand-unit));
+  --chapter-rail-inset: calc(8 * var(--brand-unit));
+  --chapter-rail-width: calc(5 * var(--brand-unit));
+}
+#chapters .brand-stepper > li + li[role="button"]::before,
+#chapters .brand-stepper > .rocket-substeps:not([hidden]):has(+ li[role="button"])::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(28 * var(--brand-unit) - var(--chapter-rail-width) / 2);
+  inline-size: var(--chapter-rail-width);
+  border-radius: 999px;
+  background: radial-gradient(circle closest-side, var(--brand-40) 94%, transparent 100%)
+    center top / 100% calc(8 * var(--brand-unit)) repeat-y;
+  mask: none;
+  transform: none;
+  pointer-events: none;
+}
+#chapters .brand-stepper > li + li[role="button"]::before {
+  inset-block-start: calc(var(--chapter-rail-inset) - var(--chapter-gap));
+  block-size: calc(var(--chapter-gap) - 2 * var(--chapter-rail-inset));
+}
+#chapters .brand-stepper > .rocket-substeps:not([hidden]) + li[role="button"]::before {
+  display: none;
+}
+#chapters .brand-stepper > .rocket-substeps {
+  block-size: auto;
+  margin-block-start: calc(var(--chapter-child-gap) - var(--chapter-gap));
+  padding: 0;
+}
+#chapters .brand-stepper > .rocket-substeps[hidden],
+#chapters .brand-stepper > .rocket-substeps:not(:has(+ li[role="button"]))::before {
+  display: none;
+}
+#chapters .brand-stepper > .rocket-substeps:not([hidden]):has(+ li[role="button"])::before {
+  inset-block-start: calc(var(--chapter-rail-inset) - var(--chapter-child-gap));
+  inset-block-end: calc(var(--chapter-rail-inset) - var(--chapter-gap));
+  block-size: auto;
+}
+#steps:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(8 * var(--brand-unit));
+  margin: 0;
+  padding-inline-start: calc(58 * var(--brand-unit) - 28.67px);
+}
+#app #steps button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  /* Reserve seven ideographs plus space for the marker and padding. */
+  min-inline-size: calc(7ic + 52px);
+  min-height: 55px;
+  padding: 0 22px 0 29.17px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--brand-40);
+  font: 400 var(--type-body) / 1.2 var(--font-ui);
+  white-space: nowrap;
+}
+#app #steps button:is([aria-current="step"], :hover, :focus-visible) {
+  color: var(--brand-13);
+}
+#app #steps button[aria-current="step"] {
+  font-weight: 600;
+}
+#steps .rocket-substep-fill { display: none; }
+#app #steps button[aria-current="step"] > .rocket-substep-fill {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 9px 0 9px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-40) 32%, transparent), transparent);
+  pointer-events: none;
+}
+.separation-progress-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -9,13 +9,12 @@ h2 {font-size:var(--type-data-label);font-weight:500}
 #chapters button {font-size:var(--type-body);font-weight:500}
 #steps button {font-size:var(--type-body);font-weight:400}
 #controls label,#controls legend,#controls button,#controls.matching button {font-size:var(--type-body);font-weight:400}
-#app #next.rocket-next-action {font-size:var(--type-body);font-weight:400}
 #previous {font-size:var(--type-body);font-weight:400}
 #feedback {font-size:var(--type-body);line-height:var(--type-leading);font-weight:400}
 #readout {font-size:var(--type-number);font-weight:500;font-variant-numeric:tabular-nums}
 .dv-definition p {font-size:var(--type-body);line-height:var(--type-leading)}
 
 #app[data-step] #controls button,#app[data-step] #controls label,#app[data-step] .cannon-height-label {font-size:var(--type-body)}
-#app #page-actions #velocity-fire {font-size:var(--type-action);font-weight:600}
 #app[data-step] #feedback {font-size:var(--type-body);line-height:var(--type-leading)}
 #app #velocity-preset-axis button {font-weight:500}
+#app #next.rocket-next-action {font-size:var(--type-body);font-weight:400}

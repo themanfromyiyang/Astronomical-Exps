@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { checkRecovery, inspectPageRules } = require('./lint-page-rules.cjs');
+const { checkButtonTextPadding, checkRecovery, inspectPageRules } = require('./lint-page-rules.cjs');
 const { inspectTooltips, acknowledgeSpotlight, checkNewtonMountTooltips } = require('./lint-brand-tooltip.cjs');
 const boxDimensions = ['x', 'y', 'width', 'height'];
 
@@ -249,7 +249,7 @@ const scenarios = {
     };
   },
   'rocket-launch': async page => {
-    await page.locator('#chapters > button').filter({ hasText: '速度与轨道' }).click();
+    await page.locator('#chapters [role=button]').filter({ hasText: '速度与轨道' }).click();
     const steps = page.locator('#steps');
     const cannon = steps.locator('button').filter({ hasText: '高山大炮' });
     const vertical = steps.locator('button').filter({ hasText: '垂直发射' });
@@ -563,20 +563,31 @@ const additionalScenarios = {
     const pause = page.locator('#velocity-pause');
     const adjust = page.locator('#velocity-adjust');
     const speed = page.locator('#velocity-speed');
+    await speed.fill('16.7');
     const initialSpeed = await speed.inputValue();
+    await page.evaluate(() => document.fonts.ready);
+    const minimum = 16 * page.viewportSize().width / 1920;
+    const checkLabel = (state, button) => checkButtonTextPadding(record, {
+      state: '高山大炮 / ' + state, button, minimum
+    });
     const playback = page.locator('#app.orbit-playing');
     const playing = () => playback.waitFor();
     return {
-      name: '高山大炮暂停锚点与播放往返', anchors: [pause],
+      name: '高山大炮主操作锚点与播放往返',
+      anchors: [page.locator(':is(#velocity-fire, #velocity-pause, #velocity-adjust):visible')],
       forward: async confirm => {
+        await checkLabel('开始', fire);
         await fire.click();
         await playing();
+        await checkLabel('暂停', pause);
         await pause.click();
         await confirm('paused', () => pause.getByText('继续', { exact: true }).waitFor(), 'B / paused');
+        await checkLabel('继续', pause);
         await pause.click();
       },
       back: async confirm => {
         await confirm('complete', () => adjust.waitFor({ timeout: 45000 }), 'B / complete');
+        await checkLabel('调整初速度', adjust);
         await adjust.click();
         await checkRecovery(record, {
           state: '高山大炮 / 返回调速',
