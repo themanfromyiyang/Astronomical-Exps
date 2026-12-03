@@ -139,7 +139,7 @@ aside .shade-choices .ui-icon{color:#332d76}
 aside .lighting-steps{margin:0}
 aside .lighting-steps+.lighting-steps,aside .object-controls > * + *{margin-top:.75cqw}
 aside .lighting-steps legend{padding:0;margin:0 0 .36cqw;line-height:1.35}
-aside .lighting-step-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.22cqw;padding:.26cqw}
+aside .lighting-step-bar{display:grid;grid-template-columns:repeat(var(--lighting-step-count,3),minmax(0,1fr));gap:.22cqw;padding:.26cqw}
 aside .lighting-step-bar label,aside .lighting-step-bar label+label{border:0;min-width:0;margin:0;line-height:1.25}
 aside .lighting-step-bar span{min-height:max(2.6cqw,28px);padding:0;border:0;background:transparent}
 aside .lighting-step-bar label:hover span{background:transparent;color:var(--scheme-ink)}

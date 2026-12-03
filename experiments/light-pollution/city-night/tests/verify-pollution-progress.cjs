@@ -5,11 +5,11 @@ for(const id of panels){
   await p.evaluate(id=>lightingUI.select(id),id);
   const label={'residential':'住宅窗灯','commercial-windows':'商业窗灯'}[id];
   const scope=label?p.getByRole('group',{name:label,exact:true}):p;
-  const max=scope.getByRole('radio',{name:'极亮',exact:true});
+  const max=scope.getByRole('radio',{name:id==='road'?'打开':'极亮',exact:true});
   assert.deepEqual(await p.evaluate(()=>lightingUI.completed()),[],'opening never earns a check');
   await max.check();
   assert.deepEqual(await p.evaluate(()=>lightingUI.completed()),[],'unchanged max never earns a check');
-  await scope.getByRole('radio',{name:id==='distant'?'全暗':'中亮',exact:true}).check();
+  await scope.getByRole('radio',{name:id==='distant'?'全暗':id==='road'?'关闭':'中亮',exact:true}).check();
   assert.deepEqual(await p.evaluate(()=>lightingUI.completed()),[id]);
   assert.equal(await p.locator('.marker[data-id="'+id+'"] .completion').count(),1);
   await max.check();
