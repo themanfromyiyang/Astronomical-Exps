@@ -22,7 +22,8 @@ try{const saved=JSON.parse(localStorage.getItem(haloStorage));for(const k in hal
 // All exterior road and sidewalk fixtures belong to one editable object.
 state.groups.path=state.groups.road;state.groups.road.useTiled=false;
 let selected=null;
-const roadDetail={shade:'open',gain:2};
+const roadOnGain=1;
+const roadDetail={shade:'open',gain:roadOnGain};
 function demonstrationLamp(){
  const fixtures=window.SCENE_LIGHT_LAYOUT.wholeFixtures.filter(lamp=>lamp.group==='road');
  return fixtures.find(lamp=>lamp.id==='road-3')||fixtures[0];
@@ -452,6 +453,7 @@ function createSteps(name, values, onSelect){
  group.append(legend);
  const bar=document.createElement('div');
  bar.className='lighting-step-bar';
+ bar.style.setProperty('--lighting-step-count',values.length);
  group.append(bar);
  const groupName='city-lighting-steps-'+(++nextStepGroup);
  const inputs=values.map((caption,index)=>{
@@ -510,9 +512,9 @@ for(const id of ['road-gain','wall-gain','parking-gain','park-gain',...buildingC
  const max=Number(input.max);
  const isRoad=id==='road-gain';
  const fixtureLabel=isRoad?'路灯亮度':input.getAttribute('aria-label');
- const steps=createSteps(fixtureLabel,brightnessSteps,index=>{
+ const steps=createSteps(fixtureLabel,isRoad?['关闭','打开']:brightnessSteps,index=>{
   if(isRoad){
-   roadDetail.gain=max*index/brightnessIntervals;
+   roadDetail.gain=index*roadOnGain;
    changed();
    markComplete();
    sync();
@@ -534,7 +536,7 @@ for(const id of ['road-gain','wall-gain','parking-gain','park-gain',...buildingC
  }
  label.before(steps.group);
  label.classList.add('brightness-source');
- brightnessControls.push({steps,read:()=>brightnessIntervals*(isRoad?roadDetail.gain:Number(input.value))/max});
+ brightnessControls.push({steps,read:()=>isRoad?Number(roadDetail.gain>0):brightnessIntervals*Number(input.value)/max});
 }
 function sync(){
  for(const input of document.querySelectorAll('input[type=range]'))
@@ -552,7 +554,7 @@ document.addEventListener('change',sync);
 function reduced(id){
  const group=k=>state.groups[k].gain<2||state.groups[k].shade!=='open';
  switch(id){
- case 'road':return roadDetail.gain<2||roadDetail.shade!=='open';
+ case 'road':return roadDetail.gain===0||roadDetail.shade!=='open';
  case 'park':return state.park.gain<1;
  case 'parking':return state.groups.parking.gain<2;
  case 'residential':return state.gains.residential<2||group('wall');

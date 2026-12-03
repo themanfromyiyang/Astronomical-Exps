@@ -22,9 +22,9 @@ for(const [id,groups] of [['road',1],['parking',1],['residential',2]]){
 await select('road');
 const roadBrightness=page.getByRole('group',{name:'路灯亮度'});
 const roadSettings=await page.evaluate(()=>scenePreview.state().groups);
-assert.equal(await roadBrightness.getByRole('radio').count(),3);
-assert(await roadBrightness.getByRole('radio',{name:'极亮',exact:true}).isChecked());
-for(const level of ['关闭','中亮','极亮']){
+assert.equal(await roadBrightness.getByRole('radio').count(),2);
+assert(await roadBrightness.getByRole('radio',{name:'打开',exact:true}).isChecked());
+for(const level of ['关闭','打开']){
  const radio=roadBrightness.getByRole('radio',{name:level,exact:true});
  await radio.check();
  await settle();

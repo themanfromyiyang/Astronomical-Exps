@@ -58,17 +58,14 @@ async function verify(page, url) {
     await settle();
     const dark = await samples();
     const darkRearBase = shade === '顶罩' ? await rearLampBase() : null;
-    await light('中亮');
-    await settle();
-    const middle = await samples();
-    await light('极亮');
+    await light('打开');
     await settle();
     const bright = await samples();
     if (darkRearBase !== null) {
       assert(await rearLampBase() > darkRearBase + 6,
         'the foreground cap halo reaches the rear lamp silhouette');
     }
-    assert(bright.some((value, i) => value > middle[i] && middle[i] > dark[i]), shade + ' responds to all three brightness levels');
+    assert(bright.some((value, i) => value > dark[i]), shade + ' brightens when switched on');
     deltas.push(bright.map((value, i) => value-dark[i]));
 
     await page.getByRole('button', {name:'查看局部',exact:true}).click();

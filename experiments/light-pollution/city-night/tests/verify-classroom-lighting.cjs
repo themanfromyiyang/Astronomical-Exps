@@ -109,7 +109,7 @@ async function verify(page, url) {
     assert.equal(a.emitter[1], b.emitter[1], left + ' and ' + right + ' align at the lampshade');
   }
   await page.locator('#panel-body [data-shade="full"]').click();
-  await page.getByRole('radio', {name: '中亮', exact: true}).check();
+  await page.getByRole('radio', {name: '关闭', exact: true}).check();
   await settle();
   const modified = await fixtures();
   assert.deepEqual(modified.filter((lamp, index) =>
