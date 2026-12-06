@@ -3,6 +3,7 @@ const { readFileSync, readdirSync, existsSync, statSync } = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { root } = require('../server.cjs');
+const { localDataSource } = require('../../build/local-data.cjs');
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const data = (file) => JSON.parse(read(file));
@@ -23,7 +24,7 @@ function visit(dir, zones) {
     if (entry.isDirectory()) { visit(file, zones); continue; }
     if (!/\.(?:css|html)$/.test(file)) continue;
     const content = read(file);
-    for (const [, ref] of content.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
+    for (const [, ref] of content.matchAll(/\b(?:href|src|data-sprite)\s*=\s*["']([^"']+)["']/gi)) {
       checkedLocal(file, ref, zones);
     }
     for (const [, doubleQuoted, singleQuoted, bare] of content.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]+))\s*\)/gi)) {
@@ -37,6 +38,8 @@ function visit(dir, zones) {
 
 visit('library', ['library']);
 visit('site', ['site', 'library', 'spec']);
+assert(read('site/local-data.js').replace(/\r\n/g, '\n') === localDataSource(),
+  'Local site data is stale: run npm run prepare:local');
 const roles = data('spec/standards.json');
 const typography = read('library/typography/typography.css');
 const fonts = data('library/typography/fonts/manifest.json');

@@ -2,6 +2,8 @@
 
 从八个既有实验整理字体、图标和 2D 控件。本目录独立启动。原实验的默认入口、现有公共实现和检查脚本保持原位。
 
+本地直接打开 [index.html](index.html) 即可。在 Rider 编辑器里按住 Shift 点 Edge 或 Chrome 图标，用本地文件方式预览。无需先运行命令或生成导出包。
+
 ```sh
 cd design-system
 npm run dev
@@ -9,11 +11,16 @@ npm run dev
 
 打开终端显示的网址（默认端口 8794）。站点运行不需要安装依赖或联网。字体、图标和 2D 控件各有独立索引页。
 
+需要把站点作为单个文件发给别人时，在本目录运行 `npm run export`。产物为 `dist/astronomical-design-system.html`，保留所有栏目和可操作样张，字体、图标和规则数据均内嵌。独立运行 `npm run test:offline` 可重新导出并断网验证。
+
+改动规范 JSON、图标盘点或双色 SVG 后，运行 `npm run prepare:local` 同步本地预览数据。直接打开入口时使用随源码提供的数据，无需运行此命令。
+
 | 位置 | 用途 |
 | --- | --- |
 | [spec/](spec/README.md) | 字体用途、图标规范、规则和验收条件 |
 | [library/](library/README.md) | 可直接引用的现有字体、主题和页面骨架 |
 | [site/](site/) | 规范站、现有资产盘点和控件样张 |
+| [build/](build/) | 从规范站生成独立 HTML |
 | [agent/SKILL.md](agent/SKILL.md) | Agent 的选型、接入与验收入口，可显式读取 |
 | [verify/](verify/) | 本地服务、静态 lint 和浏览器检查 |
 

@@ -1,5 +1,14 @@
 const page = document.body.dataset.page;
 const byId = (id) => document.getElementById(id);
+const embeddedData = byId('portable-site-data');
+const portableData = embeddedData ? JSON.parse(embeddedData.textContent) : null;
+const localData = !portableData && location.protocol === 'file:' ? new Promise((resolve, reject) => {
+  const script = document.createElement('script');
+  script.src = 'local-data.js';
+  script.onload = () => resolve(globalThis.designSystemLocalData);
+  script.onerror = () => reject(new Error('无法打开本地规范数据'));
+  document.head.append(script);
+}) : null;
 const el = (tag, text) => {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -7,9 +16,31 @@ const el = (tag, text) => {
 };
 
 async function json(path) {
+  const data = portableData ?? await localData;
+  if (data) {
+    if (!Object.hasOwn(data, path)) throw new Error('Offline data is missing: ' + path);
+    return data[path];
+  }
   const response = await fetch(path);
   if (!response.ok) throw new Error(path + ': ' + response.status);
   return response.json();
+}
+
+async function showIconSprite() {
+  const uses = document.querySelectorAll('use[data-sprite]');
+  if (!uses.length) return;
+  if (localData) {
+    const sprite = new DOMParser().parseFromString(await json('../library/icons/duotone.svg'), 'image/svg+xml').documentElement;
+    sprite.setAttribute('width', '0');
+    sprite.setAttribute('height', '0');
+    sprite.setAttribute('aria-hidden', 'true');
+    sprite.style.position = 'absolute';
+    document.body.prepend(sprite);
+  }
+  for (const use of uses) {
+    const ref = use.getAttribute('data-sprite');
+    use.setAttribute('href', localData ? ref.slice(ref.indexOf('#')) : ref);
+  }
 }
 
 function experimentTable(rows) {
@@ -109,7 +140,10 @@ function icons(standards, assets) {
   const standards = await json('../spec/standards.json');
   if (byId('experiments')) experimentTable(standards.experiments);
   if (page === 'typography') typography(standards.fontRoles);
-  if (page === 'icons') icons(standards, await json('icon-inventory.json'));
+  if (page === 'icons') {
+    await showIconSprite();
+    icons(standards, await json('icon-inventory.json'));
+  }
   if (page === 'controls') {
     const rule = (await json('../spec/rules.json'))['LAYOUT-001'];
     byId('rule-title').textContent = rule.title;

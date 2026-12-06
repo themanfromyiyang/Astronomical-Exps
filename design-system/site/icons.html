@@ -14,10 +14,10 @@
 <nav aria-label="规范栏目"><a href="index.html">目录</a><a href="typography.html">全局字体</a><a href="icons.html" aria-current="page">图标总览</a><a href="controls.html">2D 控件</a></nav></div></header>
 <main><div class="intro"><p class="eyebrow">02 / ICONS</p><h1>图标总览</h1><p class="lede">Flat duotone 是新图标的设计方向。既有图标按实验查阅，保留原始来源和表现。</p></div>
 <section class="lined"><h2>双色图标规则</h2><ul id="icon-rules"></ul><div class="duotone-examples" aria-label="同一语义的双色试样">
-  <div class="duotone" data-brand-theme="data"><svg aria-hidden="true"><use href="../library/icons/duotone.svg#play"></use></svg><span>播放 · Data 08</span></div>
-  <div class="duotone" data-brand-theme="analysis"><svg aria-hidden="true"><use href="../library/icons/duotone.svg#play"></use></svg><span>播放 · Analysis 05</span></div>
-  <div class="duotone duotone-dark" data-brand-theme="data"><svg aria-hidden="true"><use href="../library/icons/duotone.svg#play"></use></svg><span>播放 · 深底</span></div>
-  <div class="duotone duotone-selected" data-brand-theme="data"><svg aria-hidden="true"><use href="../library/icons/duotone.svg#play"></use></svg><span>播放 · 选中</span></div>
+  <div class="duotone" data-brand-theme="data"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>播放 · Data 08</span></div>
+  <div class="duotone" data-brand-theme="analysis"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>播放 · Analysis 05</span></div>
+  <div class="duotone duotone-dark" data-brand-theme="data"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>播放 · 深底</span></div>
+  <div class="duotone duotone-selected" data-brand-theme="data"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>播放 · 选中</span></div>
 </div><p class="note">双色试样沿用原控件样张的播放语义，展示同一图标如何随主题换色。待审，未替换实际实验图标。</p></section>
 <section><div class="section-head"><div><h2>既有图标盘点</h2><p>从常规入口附近的控件 SVG 和本地图标资源抽取，同实验相同图形去重。动态绘制和运行时模板不保证已全部覆盖。</p></div><label>按实验筛选 <select id="experiment-filter"><option value="">全部实验</option></select></label></div>
 <p id="icon-count" aria-live="polite"></p><div id="icons" class="icon-grid"></div><div class="pager"><button id="previous" type="button">上一页</button><span id="page-number"></span><button id="next" type="button">下一页</button></div></section>

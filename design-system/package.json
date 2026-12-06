@@ -4,9 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "node verify/server.cjs",
+    "prepare:local": "node build/local-data.cjs",
+    "export": "node build/export.cjs",
     "lint": "node verify/lint/check.cjs",
     "test": "node verify/browser/verify.cjs",
-    "check": "node verify/lint/check.cjs && node verify/browser/verify.cjs"
+    "test:offline": "node verify/browser/offline.cjs",
+    "test:local": "node verify/browser/local.cjs",
+    "check": "node verify/lint/check.cjs && node verify/browser/local.cjs && node verify/browser/verify.cjs && node verify/browser/offline.cjs"
   },
   "devDependencies": {
     "playwright": "1.64.0"
