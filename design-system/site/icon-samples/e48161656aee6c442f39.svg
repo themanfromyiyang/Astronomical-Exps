@@ -1,0 +1,13 @@
+<svg viewBox="0 0 112 112" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="parameterDisc"><stop stop-color="#253b70" /><stop offset="1" stop-color="#10234b" /></radialGradient>
+          <radialGradient id="parameterSphere" cx="32%" cy="25%" r="75%"><stop stop-color="#fff" /><stop offset=".38" stop-color="#edf1ff" /><stop offset=".78" stop-color="#b8c1f5" /><stop offset="1" stop-color="#d6deff" /></radialGradient>
+        </defs>
+        <circle cx="56" cy="56" r="51" fill="url(#parameterDisc)" />
+        <circle cx="56" cy="56" r="47" />
+        <path d="M54 9h4v53h-4Z" />
+        <path d="M22 66Q56 96 90 66" />
+        <path d="M20 63L22 70L27 65ZM92 63L90 70L85 65Z" />
+        <circle cx="56" cy="71" r="11" fill="url(#parameterSphere)" stroke="#eef3ff" stroke-width=".7" />
+        <g fill="#c6d5ff"><path d="m25 40 1.2 1.8L28 43l-1.8 1.2L25 46l-1.2-1.8L22 43l1.8-1.2ZM88 42l1 1.5 1.5 1-1.5 1-1 1.5-1-1.5-1.5-1 1.5-1Z" /><circle cx="40" cy="25" r=".55" /><circle cx="72" cy="26" r=".6" /><circle cx="74" cy="88" r=".55" /></g>
+      </svg>

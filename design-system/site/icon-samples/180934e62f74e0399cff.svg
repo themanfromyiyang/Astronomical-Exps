@@ -1,0 +1,15 @@
+<svg viewBox="0 0 2048 1152" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skylightFalloff" x2="0" y2="1">
+          <stop stop-color="#bbd5ff" stop-opacity=".23" />
+          <stop offset=".46" stop-color="#9fbfff" stop-opacity=".105" />
+          <stop offset="1" stop-color="#9fbfff" stop-opacity="0" />
+        </linearGradient>
+        <clipPath id="belowSkylight">
+          <path d="M0 160H993Q1364 251 1735 160H2048V1152H0Z" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#belowSkylight)">
+        <path d="M1110 174H1618L1800 751H928Z" fill="url(#skylightFalloff)" />
+      </g>
+    </svg>

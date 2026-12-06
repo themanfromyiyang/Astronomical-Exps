@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全局字体 · 天文实验设计系统</title>
+<link rel="stylesheet" href="../library/typography/typography.css">
+<link rel="stylesheet" href="../library/components/brand-themes.css">
+<link rel="stylesheet" href="../library/components/brand-controls.css">
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body data-page="typography">
+<header class="mast"><div class="mast-inner"><a class="brand" href="index.html">⦿ <span>天文实验设计系统</span></a>
+<nav aria-label="规范栏目"><a href="index.html">目录</a><a href="typography.html" aria-current="page">全局字体</a><a href="icons.html">图标总览</a><a href="controls.html">2D 控件</a></nav></div></header>
+<main><div class="intro"><p class="eyebrow">01 / TYPE</p><h1>全局字体</h1><p class="lede">阿里巴巴普惠体 3.0 · 1920 × 1080 设计画幅。大小来自运行中的共享 CSS 变量。</p></div>
+<div class="surface-controls"><label for="theme">控件主题</label><select id="theme"><option value="data">Data 08</option><option value="analysis">Analysis 05</option></select><label for="backdrop">取色试样</label><select id="backdrop"><option value="light">浅底 / 深字</option><option value="dark">深底 / 浅字</option></select></div>
+<section id="themes" class="type-sheet" data-brand-theme="data" data-backdrop="light" aria-label="字体层级试样"></section>
+<p class="note">标题、正文、数字与操作按用途选择。文字颜色由主题、实际底色和控件状态决定，本页不新增全局透明度。科学图形、Canvas 标签和局部读数仍按各实验的坐标与投影验证。</p>
+<section><h2>八个实验主题映射</h2><div class="table-wrap" id="experiments"></div></section>
+<p id="page-status" role="status"></p></main>
+<footer>天文实验课 <span>·</span> 设计系统 v0.1 <span>·</span> 八个实验现行实现参考</footer>
+</body></html>

@@ -1,0 +1,6 @@
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#22304b" d="M0 0H1600V900H0Z" />
+      <path fill="#3f5270" d="M0 590L520 460H1350L1600 590V900H0Z" />
+      <path fill="#637d9b" d="M540 900L850 460H1230L1540 900Z" />
+      <ellipse id="perspectiveFootprint" fill="#91abc2" />
+    </svg>

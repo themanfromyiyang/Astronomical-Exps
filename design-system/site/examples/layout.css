@@ -1,0 +1,13 @@
+body { margin: 0; display: grid; place-items: center; min-height: 100vh; overflow: hidden; background: #0c191e; }
+.stage { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; position: relative; background: var(--brand-surface); color: var(--brand-13); }
+.stage-body { --type-unit: calc(100cqw / 1920); position: absolute; inset: 0; }
+.stage-body::before { content: ""; display: block; position: absolute; inset: calc(48 * var(--type-unit)); border: 1px dashed var(--brand-60); opacity: .48; pointer-events: none; }
+.center { position: absolute; inset: 29% 20% 30%; display: grid; align-content: center; justify-items: center; text-align: center; }
+.center p { margin: .6em 0; font-size: var(--type-body); }
+.center output { font-size: var(--type-number); font-weight: 500; }
+.badge { letter-spacing: .06em; font-size: var(--type-body); }
+.settings { position: absolute; z-index: 31; right: calc(48 * var(--type-unit)); bottom: calc(136 * var(--type-unit)); width: calc(410 * var(--type-unit)); padding: calc(24 * var(--type-unit)); }
+.settings[hidden] { display: none; }
+.settings h2 { margin: 0; font-size: var(--type-data-label); font-weight: 500; }
+.settings p { font-size: var(--type-body); line-height: var(--type-leading); }
+button:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 2px; }

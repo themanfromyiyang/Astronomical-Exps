@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 细描边 · SVG 材质试样</title>
+<link rel="stylesheet" href="../../library/typography/typography.css">
+<link rel="stylesheet" href="../../library/components/compact-ui.css">
+<link rel="stylesheet" href="../../library/components/operation-tip.css">
+<style>
+:root{color-scheme:dark;--canvas:#17192e;--muted:#c3c5df;--line:#3c4160;--strength:.10;--sample:#eeedfa;--ink:#222445}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:#f8f6ff}
+main{max-width:1390px;margin:auto;padding:clamp(20px,4vw,64px)}
+header{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:30px}header nav{display:flex;gap:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,48px);font-weight:500}h2{font-size:24px;font-weight:500}h3{font-size:28px;font-weight:500}
+a{color:#d2cdfa;text-underline-offset:5px}button{cursor:pointer}
+.settings{border-block:1px solid var(--line);padding:20px 0;display:grid;gap:22px;grid-template-columns:1fr 1fr 125px;align-items:center;margin-bottom:26px}
+.settings label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 14px}
+.settings input[type=range]{grid-column:1/-1;width:100%;margin:0;min-height:38px;accent-color:#baa9fb}
+.settings output,.subtitle{color:var(--muted)}
+.reset{min-height:44px;border:1px solid #726a9c;border-radius:10px;background:#272849;color:inherit;font-size:17px}
+.specimen-sections{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:25px}
+.specimen-sections button{font-size:16px;min-height:44px;border:1px solid var(--brand-60);border-radius:10px;background:var(--brand-22);color:var(--brand-ink);padding:8px 12px}
+.specimen-sections button[aria-pressed=true]{background:var(--brand-highlight);color:var(--brand-ink);border-color:var(--brand-60)}
+.card{min-width:0}.card h3{font-size:23px}.card .row{align-items:center}
+.field-shell{display:inline-flex;padding:2px;border-radius:9px;margin:2px 4px}
+.field-shell input,.field-shell select{min-height:36px;max-width:140px;border:0;background:transparent;color:#222445;padding:2px 6px;font:inherit}
+.field-shell input[type=text],.field-shell input[type=number]{width:82px}
+.field-shell select option{color:#222445;background:#efedf9}
+summary{cursor:pointer;padding:8px 10px;min-height:40px}
+details .row{margin-top:9px}
+.value-slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px}
+.value-slider input{grid-row:2;grid-column:1/-1;width:100%;margin:0;min-height:32px}
+progress,.card input{accent-color:#6e63ad}
+.card table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #8984af}
+.badge,.drop{padding:8px 12px;border-radius:10px}
+.drop{border-style:dashed}.measure{padding:12px;display:grid;gap:10px}
+button:disabled{opacity:.55;cursor:default}
+dialog{border:0;background:transparent;color:#222445;max-width:min(480px,94vw);padding:0}
+dialog::backdrop{background:#17192eb5}
+dialog .card{padding:25px}
+.dial{width:94px;min-height:102px;display:grid;place-items:center;padding:10px;position:relative}
+.dial-face{width:54px;height:54px;border:2px solid #71649f;border-radius:50%;background:#d7d2ed;display:grid;place-items:center;transform:rotate(var(--dial-angle,-24deg))}
+.dial-face::after{content:"";display:block;background:#71649f;width:3px;height:20px;transform:translateY(-10px);border-radius:3px}
+.dial input{position:absolute;width:80px;height:66px;opacity:0;top:3px;left:5px;cursor:ew-resize}
+.dial:focus-within{outline:3px solid #7164ce;outline-offset:3px}
+.rail{flex:1;min-width:min(100%,165px)}
+.divider{padding:11px 10px}.divider input{cursor:ew-resize}
+.record-frame{padding:10px;margin:12px 0}.record-image{height:60px;border-radius:4px;background:radial-gradient(ellipse at 45% 72%,#9985b4 0 13%,#564a70 14% 22%,#292744 23%);margin-bottom:6px}
+input[type=file]{max-width:100%}
+.meta{color:var(--muted);font-size:15px;margin:20px 0}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.column{min-width:0}.column-heading{min-height:70px}.subtitle{font-size:15px;margin-top:4px}
+.board{display:grid;align-content:start;gap:20px;padding:clamp(16px,3vw,44px);background:var(--sample);min-height:380px;border-radius:16px;color:var(--ink)}
+.surface{position:relative;isolation:isolate;color:var(--ink);background:#bcbbea;border:solid #827bac;border-width:0 2px 2px 0;border-radius:16px}
+.surface>.grain{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none;opacity:var(--strength)}
+[data-method="png"] .surface{background-image:url("grain-08.png")}
+[data-method="png"] .grain{display:none}
+.card{display:grid;gap:12px;padding:26px;min-height:184px}
+.card p{font-size:18px;line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap}
+.action,.option{font-size:17px;padding:8px 20px;min-height:44px;border-radius:25px}.action{background-color:#f3b7bf;border-color:#bd7b92;font-weight:600}.option{background-color:#e0def1;border-color:#9a91b7}.option[aria-pressed=true]{background-color:#a49eda;border-color:#71649f}
+.tip{width:max-content;max-width:100%;background-color:#152d37;border:2px solid #81afbe;border-radius:999px;color:#d8e1e1;padding:12px 16px;font-size:17px}
+:focus-visible{outline:3px solid #7164ce;outline-offset:4px}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:830px){.comparison{grid-template-columns:1fr}.settings{grid-template-columns:1fr 1fr}.reset{grid-column:1/-1;justify-self:start;padding:0 14px}}
+.card .record-entry.surface {
+  display:inline-grid;
+  grid-template-columns:42px auto 65px;
+  justify-self:start;
+  align-items:stretch;
+  gap:0;
+  min-height:58px;
+  padding:0;
+  background-color:#252847;
+  color:#f9f4ed;
+  border-color:#5d5880;
+  border-radius:5px 12px 12px 5px;
+  font-size:18px;
+  text-align:start;
+}
+.record-entry .record-spine{display:grid;place-items:center;background:#3b3c66;border-right:1px solid #6e658d;border-radius:5px 0 0 5px;color:#e0d6fd}
+.record-entry .record-label{align-self:center;padding:0 12px;white-space:nowrap}
+.record-entry b{display:grid;place-items:center;font-size:24px;background:#efd0a4;color:#452f39;border-radius:0 10px 10px 0;font-variant-numeric:tabular-nums}
+.card .record-entry.surface:hover,.card .record-entry.surface:focus-visible{background-color:#3b416c}
+@media(max-width:390px){.card .record-entry.surface{grid-template-columns:36px auto 52px}.record-entry .record-label{padding:0 8px}}
+
+@media(forced-colors:active){.grain{display:none!important}.surface{border:1px solid ButtonText;background-image:none!important}}
+/* Inline value bars with native range input for pointer, touch and keyboard. */
+.standalone-stepper .option.surface{
+  inline-size:44px;block-size:44px;min-height:44px;padding:0;border-radius:50%;
+  font-variant-numeric:tabular-nums;
+}
+.stepper-field.surface{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 9px;
+  border-radius:8px;background-color:#eeebf9;font-variant-numeric:tabular-nums;
+}
+.stepper-field input{
+  width:5ch;min-height:40px;padding:0;border:0;background:transparent;
+  color:inherit;font:inherit;text-align:right;appearance:textfield;
+}
+.stepper-field input::-webkit-inner-spin-button{appearance:none}
+.stepper-field:focus-within{outline:2px solid #6252a2;outline-offset:2px}
+.longitude-stepper-row{display:flex;align-items:center;gap:6px}
+.longitude-stepper-row .option.surface{flex:none;font-size:14px}
+.longitude-stepper-row .stepper-field{flex:none}
+.longitude-stepper-row .longitude-confirm.surface{
+  display:grid;place-items:center;margin-inline-start:4px;
+  background-color:#bde6d7;color:#173e39;border-color:#5c9a88;
+}
+.longitude-stepper-status{margin-top:8px;font-size:14px}
+@media(max-width:420px){
+  .card:has(.longitude-stepper){padding-inline:12px}
+  .longitude-stepper-row{gap:3px}
+  .longitude-stepper-row .option.surface{inline-size:32px;block-size:32px;min-height:32px;font-size:11px}
+  .longitude-stepper-row .stepper-field{padding-inline:4px;min-height:32px;font-size:13px}
+  .longitude-stepper-row input{width:4ch;min-height:32px}
+}
+.slider-bars{display:grid;gap:10px}
+@media(max-width:400px){.card:has(.slider-with-stepper){padding-inline:12px}}
+.slider-with-stepper{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;
+  container-type:inline-size;
+}
+.slider-step-side{display:grid;grid-template-columns:repeat(2,1fr);gap:1px}
+.slider-step-side button.surface{
+  min-width:44px;min-height:46px;padding:0 3px;border-radius:0;
+  background-color:#e6e1f4;color:#26213f;border-color:#9c92ba;
+  font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.slider-step-side button[data-speed=coarse]{background-color:#cec4ea;border-color:#8a79b4}
+.slider-step-side button:first-child{border-radius:7px 0 0 7px}
+.slider-step-side button:last-child{border-radius:0 7px 7px 0}
+.slider-step-side button[aria-disabled=true]{opacity:.48;cursor:default}
+.slider-step-side button[aria-disabled=false]:active{filter:brightness(.9)}
+@container (max-width:360px){
+  .slider-step-side button.surface{font-size:13px}
+  .slider-with-stepper .slider-bar{padding-inline:5px;gap:4px;font-size:13px}
+}
+@container (max-width:275px){
+  .slider-step-side button.surface{min-width:35px;padding-inline:1px;font-size:12px}
+  .slider-with-stepper .slider-bar{grid-template-columns:minmax(0,1fr);gap:0;text-align:center}
+}
+.slider-bar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:46px;padding:0 13px;gap:12px;background:#222640;color:#f5f0ff;isolation:isolate;overflow:hidden;border:1px solid #566084;border-radius:8px;font-size:16px}
+.slider-bar .slider-fill.surface{position:absolute;inset:0 auto 0 0;width:var(--slider-fill,0%);z-index:-1;pointer-events:none;background-color:#524b84;color:inherit;border:solid #a99de3;border-width:0 1px 2px 0;border-radius:7px}
+.slider-bar[data-tone=warm] .slider-fill.surface{background-color:#7a4963;border-color:#d4a0b0}
+.slider-bar[data-tone=cool] .slider-fill.surface{background-color:#32566d;border-color:#98b9d4}
+.slider-bar:focus-within{outline:3px solid #8172c3;outline-offset:3px}
+.slider-bar:active .slider-fill.surface{filter:brightness(1.19)}
+.slider-bar:has(input:disabled){opacity:.6}
+.slider-bar output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.slider-bar input[type=range]{appearance:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+.slider-bar input:disabled{cursor:default}
+.slider-bar input::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
+.slider-bar input::-moz-range-thumb{width:1px;height:40px;border:0}
+.slider-bar .slider-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+@media(forced-colors:active){.slider-bar{color:CanvasText;background:Canvas}.slider-bar .slider-fill.surface{background:Highlight;opacity:.45}.slider-bar:focus-within{outline-color:Highlight}}
+
+/* An equal-width radio group rendered as a single control. */
+.step-field{min-width:0;margin:0;padding:0;border:0}
+.step-field legend{padding:0 0 6px;font-size:15px}
+.step-bar{
+  display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));isolation:isolate;
+  border:1px solid #5d6488;border-radius:9px;background:#222640;color:#e4e0f8;
+}
+.step-segment{
+  position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;min-height:44px;
+  border-radius:6px;border-inline-end:1px solid #53597d;font-size:15px;cursor:pointer;
+}
+.step-segment:last-child{border-inline-end:0}
+.step-segment input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.step-segment:focus-within{outline:2px solid #e9dfff;outline-offset:-3px}
+.step-segment .step-label{z-index:1;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.step-segment .step-fill.surface{
+  display:none;position:absolute;inset:2px 2px 2px 1px;z-index:-1;
+  pointer-events:none;border-radius:5px;background-color:#665990;border-color:#b4a4e4;
+}
+.step-segment:has(input:checked) .step-fill{display:block}
+.step-segment:has(input:checked){color:#fff;font-weight:600}
+.step-segment:not(:has(input:checked)):hover{background:#2e3252}
+@media(forced-colors:active){.step-segment:has(input:checked){color:HighlightText;background:Highlight}.step-segment .step-fill.surface{display:none}}
+
+/* Anchored tips and their disclosure use the same material controls as the specimens. */
+.knowledge-case + .knowledge-case{margin-top:12px}
+.knowledge-scene{
+  --edge:12px;--trigger:48px;--tip-offset:calc(var(--edge) + var(--trigger) + 10px);
+  background:#282947;border:1px solid #746a9c;border-radius:12px;
+}
+.knowledge-disclosure{position:relative;min-height:185px;min-width:0}
+.knowledge-disclosure .knowledge-trigger.surface{
+  position:absolute;display:grid;place-items:center;
+  width:var(--trigger);height:var(--trigger);padding:0;
+  list-style:none;background-color:#bde6d7;color:#173e39;
+  border-color:#5c9a88;border-radius:50%;
+}
+.knowledge-trigger::-webkit-details-marker{display:none}
+.knowledge-trigger svg{width:25px;height:25px}
+.knowledge-disclosure[open] .knowledge-trigger.surface{background-color:#d9f6eb}
+.knowledge-disclosure .knowledge-tip.surface{
+  position:absolute;width:min(290px,calc(100% - 2 * var(--edge)));
+  padding:5px 10px 10px;background-color:#e5f4ed;color:#1b3735;
+  border-color:#84ab9d;border-radius:10px;
+}
+.knowledge-tip::before{
+  content:"";position:absolute;width:8px;height:8px;background:#e5f4ed;
+  transform:rotate(45deg);pointer-events:none;
+}
+:is(.knowledge-scene--up,.knowledge-scene--down) :is(.knowledge-trigger,.knowledge-tip){
+  left:50%;translate:-50% 0;
+}
+.knowledge-scene--up .knowledge-trigger{bottom:var(--edge)}
+.knowledge-scene--up .knowledge-tip{bottom:var(--tip-offset)}
+.knowledge-scene--up .knowledge-tip::before{bottom:-4px;left:calc(50% - 4px)}
+.knowledge-scene--down .knowledge-trigger{top:var(--edge)}
+.knowledge-scene--down .knowledge-tip{top:var(--tip-offset)}
+.knowledge-scene--down .knowledge-tip::before{top:-4px;left:calc(50% - 4px)}
+:is(.knowledge-scene--left,.knowledge-scene--right) :is(.knowledge-trigger,.knowledge-tip){
+  top:50%;translate:0 -50%;
+}
+:is(.knowledge-scene--left,.knowledge-scene--right) .knowledge-disclosure .knowledge-tip.surface{
+  width:min(290px,calc(100% - var(--tip-offset) - var(--edge)));
+}
+.knowledge-scene--left .knowledge-trigger{right:var(--edge)}
+.knowledge-scene--left .knowledge-tip{right:var(--tip-offset)}
+.knowledge-scene--left .knowledge-tip::before{right:-4px;top:calc(50% - 4px)}
+.knowledge-scene--right .knowledge-trigger{left:var(--edge)}
+.knowledge-scene--right .knowledge-tip{left:var(--tip-offset)}
+.knowledge-scene--right .knowledge-tip::before{left:-4px;top:calc(50% - 4px)}
+@media(max-width:400px){
+  .card:has(.knowledge-case){padding-inline:12px}
+  .knowledge-scene{--edge:8px}
+  .knowledge-disclosure{min-height:250px}
+}
+.knowledge-title{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.knowledge-title h4{margin:0;font-size:18px;font-weight:600}
+.knowledge-tip p{font-size:16px;line-height:1.55}
+.knowledge-close{
+  flex:none;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;
+  background:transparent;color:inherit;font:inherit;font-size:22px;
+}
+.knowledge-close:active{background:#c4dfd4}
+.knowledge-disclosure :is(summary,button):focus-visible{outline:2px solid #197c67;outline-offset:2px}
+@media(forced-colors:active){.knowledge-tip::before{display:none}}
+.tip-case + .tip-case{margin-top:12px}
+.tip-placement{margin-bottom:6px;font-size:15px;font-weight:500}
+.tip-scene{
+  display:grid;gap:9px;justify-content:center;justify-items:center;
+  align-items:start;padding:16px 12px;border:1px solid #746a9c;
+  border-radius:12px;background:#282947;color:#f5efff;
+}
+.tip-scene--left{grid-template-columns:minmax(0,max-content) 30px}
+.tip-scene--right{grid-template-columns:30px minmax(0,max-content)}
+.tip-scene--above,.tip-scene--left{grid-auto-flow:dense}
+.tip-pin{
+  display:grid;place-items:center;width:30px;height:30px;
+  border:1px solid #bbb0ee;border-radius:50%;background:#46436e;color:#f0eaff;
+  font-size:14px;font-weight:600;line-height:1;
+}
+.tip-scene--above .tip-pin{grid-row:2}
+.tip-scene--left .tip-pin{grid-column:2}
+.tip-scene--left .tip-pin,.tip-scene--right .tip-pin{margin-top:8px}
+.tip-scene .bubble-copy.surface{
+  --bubble:#152d37;position:relative;width:max-content;max-width:100%;
+  padding:11px 14px;background-color:var(--bubble);border:2px solid #81afbe;
+  border-radius:999px;color:#d8e1e1;font-size:16px;line-height:1.45;
+}
+.bubble-copy::before{
+  content:"";position:absolute;width:8px;height:8px;
+  background:var(--bubble);transform:rotate(45deg);pointer-events:none;
+}
+.tip-scene--above .bubble-copy::before{left:calc(50% - 4px);bottom:-4px}
+.tip-scene--below .bubble-copy::before{left:calc(50% - 4px);top:-4px}
+.tip-scene--left .bubble-copy::before{right:-4px;top:calc(50% - 4px)}
+.tip-scene--right .bubble-copy::before{left:-4px;top:calc(50% - 4px)}
+.bubble-details{min-width:0;max-width:100%}
+.tip-scene--above .bubble-details[open]{display:flex;flex-direction:column-reverse}
+.tip-scene--above .bubble-details[open] .bubble-panel{margin:0 0 7px}
+.tip-scene--above .bubble-details summary,.tip-scene--below .bubble-details summary{margin-inline:auto}
+.tip-scene--left .bubble-details summary{margin-inline-start:auto}
+.bubble-details summary{
+  list-style:none;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;
+}
+.bubble-details summary::-webkit-details-marker{display:none}
+.bubble-details summary .bubble-chevron{
+  display:inline-block;flex:none;width:8px;height:8px;border-right:2px solid currentColor;
+  border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);
+}
+.bubble-details[open] summary .bubble-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.tip-scene .bubble-panel.surface{
+  margin-top:7px;display:grid;gap:12px;min-width:0;padding:16px;
+  background-color:#e3def5;color:#242443;border-color:#a39ac3;border-radius:10px;
+}
+.bubble-panel .bubble-heading{font-size:16px;font-weight:500}
+.bubble-panel dl{
+  display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:0;font-size:15px;
+}
+.bubble-panel dt,.bubble-panel dd{margin:0;padding:7px 0;border-top:1px solid #b9b0d2}
+.bubble-panel dd{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.bubble-panel .bubble-feedback{min-height:1.5em;font-size:14px;color:#51466c}
+.bubble-panel .row{gap:8px}
+.bubble-panel .row button{font-size:15px;padding-inline:13px}
+@media(max-width:400px){.tip-scene{padding:12px 9px;gap:9px}.bubble-panel dl{font-size:14px}.tip-scene .bubble-panel.surface{padding:12px}}
+@media(forced-colors:active){.bubble-copy::before{display:none}}
+
+
+.compact-demo{--compact-edge:var(--brand-60);--compact-text:var(--brand-13);--compact-surface:var(--brand-surface);--compact-ink:var(--brand-ink);--compact-highlight:var(--brand-highlight);margin-bottom:28px;padding:18px;border:1px solid #3c5361;border-radius:14px;background:#101e29}
+.compact-demo h2{margin-bottom:10px}.compact-demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.compact-demo-cell{min-width:0;padding:12px;color:var(--compact-text)}
+.compact-demo-cell h3{font-size:16px;margin-bottom:8px}
+.compact-demo-tip{position:relative;display:grid;justify-items:center;align-items:end;min-height:116px}
+.compact-demo-cell .experiment-compact-toast{display:inline-block}
+.compact-demo-cell:last-child{grid-column:1/-1}
+.compact-demo-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.compact-demo-form input{width:58px;min-width:0;padding:4px 7px;border:1px solid var(--compact-edge);border-radius:999px;background:color-mix(in srgb,var(--compact-surface) 68%,black);color:var(--compact-text);font:inherit}
+
+.brand-scope{margin:8px 0;color:#c1d4dd;font-size:14px}.brand-swatches{display:flex;flex-wrap:wrap;gap:8px}.brand-swatches span{display:flex;gap:7px;align-items:center;padding:5px 8px;border:1px solid #425e6e;border-radius:999px;font-size:13px}.brand-swatches span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--swatch)}.brand-swatches b{font-variant-numeric:tabular-nums}
+.brand-roles{padding-inline-start:20px;font-size:14px;color:var(--compact-text)}
+.brand-specimens{display:grid;gap:24px;padding:12px}.brand-specimens h3{font-size:16px;margin-bottom:8px}
+.brand-row{display:flex;align-items:center;gap:12px;overflow-x:auto;padding:5px 2px}
+/* .brand-action, .brand-stepper, .brand-quantity live in shared/components/brand-controls.css. */
+.brand-quantity-group button{width:56px;height:56px;font:600 19px var(--font-ui)}
+.brand-quantity{min-width:480px}
+.texture-study-title{margin:26px 0 4px}
+.brand-theme-selector{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.brand-theme-selector button{padding:6px 12px;border:1px solid var(--compact-edge);border-radius:999px;background:var(--compact-surface);color:var(--compact-text);font:inherit}.brand-theme-selector button[aria-pressed=true]{background:var(--compact-highlight);color:var(--compact-ink)}
+</style>
+<link rel="stylesheet" href="../../library/components/brand-themes.css">
+<link rel="stylesheet" href="../../library/components/brand-controls.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs><filter id="ui-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+   <feTurbulence id="noise" type="fractalNoise" baseFrequency=".72" numOctaves="1" seed="8"/>
+   <feColorMatrix type="saturate" values="0"/>
+ </filter></defs>
+</svg>
+<main>
+ <header><h1>08 · UI 控件演示</h1><nav aria-label="相关文档"><a href="../controls.html#layout-rule">页面布局规范</a><a href="../index.html">实验目录</a></nav></header>
+<!-- Phosphor Fill icons, MIT. See ../lunar-crater-height/components/phosphor-icons.LICENSE.txt. -->
+ <section class="compact-demo" id="compact-components" data-brand-theme="data" aria-labelledby="compact-title">
+  <h2 id="compact-title">品牌控件 · 两套色系</h2>
+  <p class="brand-scope">按实验页面的主色选用色系。月面环形山使用 Data 08 蓝青，陨石坑审查试样使用 Analysis 05 紫。白板尺寸以 1920×1080 为设计基准。</p>
+  <div class="brand-theme-selector" role="group" aria-label="品牌色系">
+   <button type="button" data-brand-option="data" aria-pressed="true">Data 08 · 蓝青</button>
+   <button type="button" data-brand-option="analysis" aria-pressed="false">Analysis 05 · 紫</button>
+  </div>
+  <div class="brand-swatches" aria-label="当前品牌色阶">
+   <span style="--swatch:var(--brand)">主色 <b data-color="--brand">#2682A1</b></span><span style="--swatch:var(--brand-60)">60 <b data-color="--brand-60">#81AFBE</b></span><span style="--swatch:var(--brand-40)">40 <b data-color="--brand-40">#A8C4CE</b></span><span style="--swatch:var(--brand-22)">22 <b data-color="--brand-22">#C8D8DB</b></span><span style="--swatch:var(--brand-13)">13 <b data-color="--brand-13">#D8E1E1</b></span>
+  </div>
+  <ul class="brand-roles">
+   <li>浅色渐变和细颗粒用于主操作、当前步骤、进度填充和增加按钮。浅底配深字。</li>
+   <li>次操作、提示与行内输入用低强调表面：亮底上透明 + 细描边，暗场景才用主题深底，且只包住控件本身。深色底不是品牌主色，不铺大面积。</li>
+   <li>主次操作文字统一 24 px／600。面性图标在前，文字在后。纯图标动作使用独立圆形按钮。</li>
+  </ul>
+  <p class="brand-scope"><a href="../typography.html#themes">品牌色板</a> · <a href="../controls.html">控件规范</a></p>
+  <div class="brand-specimens">
+   <div><h3>当页主次操作</h3><div class="brand-row"><button type="button" class="brand-action brand-action--secondary"><svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><mask id="layout-reset-cutout"><rect width="256" height="256" fill="white"/><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z" transform="translate(51.2 51.2) scale(.6)" fill="black"/></mask><circle cx="128" cy="128" r="104" mask="url(#layout-reset-cutout)"/></svg>重置</button><button type="button" class="brand-action brand-action--primary"><svg class="experiment-action__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>开始观测</button></div></div>
+   <div><h3>阶段 Stepper</h3><div class="brand-row"><ol class="brand-stepper" aria-label="实验进度"><li><b aria-hidden="true">✓</b>选择光照</li><li aria-current="step"><b aria-hidden="true">2</b>框出轮廓</li><li><b aria-hidden="true">3</b>标定测量点</li><li><b aria-hidden="true">4</b>计算高度差</li></ol></div></div>
+   <div><h3>数量选择器</h3><div class="brand-row"><div class="brand-quantity-group" id="brand-quantity-demo"><button type="button" class="experiment-compact-icon" data-nudge="-5" aria-label="太阳高度角减少 5 度">−5°</button><button type="button" class="experiment-compact-icon" data-nudge="-1" aria-label="太阳高度角减少 1 度">−1°</button><label class="experiment-compact-field brand-quantity"><span class="brand-quantity-face"><span class="brand-quantity-caption"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>太阳高度角</span><output>58°</output></span><span class="brand-quantity-face brand-quantity-fill" aria-hidden="true"><span class="brand-quantity-caption"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>太阳高度角</span><output>58°</output></span><input aria-label="太阳高度角" type="range" min="35" max="70" value="58"></label><button type="button" class="experiment-compact-icon experiment-compact-icon--confirm" data-nudge="1" aria-label="太阳高度角增加 1 度">+1°</button><button type="button" class="experiment-compact-icon experiment-compact-icon--confirm" data-nudge="5" aria-label="太阳高度角增加 5 度">+5°</button></div></div></div>
+  </div>
+  <div class="compact-demo-grid">
+   <div class="compact-demo-cell"><h3>操作提示</h3><button type="button" class="brand-action" id="show-operation-tip">演示操作引导</button><div class="compact-demo-tip" id="compact-demo-tip"><button type="button" class="brand-action brand-action--primary">前往测量</button></div></div>
+   <div class="compact-demo-cell"><h3>Toast</h3><p class="experiment-compact-toast" role="status">请先完成前置操作</p></div>
+   <div class="compact-demo-cell"><h3>比例尺</h3><svg class="experiment-scale-mark" width="144" height="46" viewBox="0 0 144 46" role="img" aria-label="比例尺 20 千米"><path d="M14 32v6h116v-6" stroke-width="2.5" fill="none"/><text x="72" y="24" text-anchor="middle">20 km</text></svg></div>
+   <div class="compact-demo-cell"><h3>行内测量输入</h3><div class="compact-demo-form"><button type="button" class="experiment-compact-icon" aria-label="实验记录"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM88,200a12,12,0,1,1,12-12A12,12,0,0,1,88,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,88,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,128,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,168,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,168,160Zm16-56a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z"/></svg></button><label class="experiment-compact-field">水平影长 <input type="number" inputmode="decimal" value="12" aria-label="水平影长"> cm</label><button type="button" class="experiment-compact-icon experiment-compact-icon--confirm" aria-label="确认影长"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,90.91l-128.4,128.4a16,16,0,0,1-22.62,0l-71.62-72a16,16,0,0,1,0-22.61l20-20a16,16,0,0,1,22.58,0L104,144.22l96.76-95.57a16,16,0,0,1,22.59,0l19.95,19.54A16,16,0,0,1,243.31,90.91Z"/></svg></button><button type="button" class="experiment-compact-icon" aria-label="取消测量"><svg width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div></div>
+  </div>
+ </section>
+ <h2 class="texture-study-title">历史材质试样</h2>
+ <p class="brand-scope">保留 SVG 与静态颗粒的材质对照。</p>
+ <form class="settings">
+  <label for="strength">颗粒强度 <output id="strength-value" for="strength">10%</output><input id="strength" type="range" min="0" max="32" value="10"></label>
+  <label for="density">颗粒频率 <output id="density-value" for="density">0.72</output><input id="density" type="range" min="0.22" max="0.98" step="0.01" value="0.72"></label>
+  <button class="reset" type="reset">恢复默认</button>
+ </form>
+ <nav id="specimen-sections" class="specimen-sections" data-brand-theme="data" aria-label="控件类型"></nav>
+ <div class="comparison">
+  <section class="column" data-method="svg"><div class="column-heading"><h2>SVG 程序纹理</h2><p class="subtitle">feTurbulence · 可调</p></div><div class="board"></div></section>
+  <section class="column" data-method="png"><div class="column-heading"><h2>当前静态纹理</h2><p class="subtitle">共享 128 × 128 PNG</p></div><div class="board"></div></section>
+ </div>
+ <p class="meta"><a href="../controls.html#experiments">查看八个实验的控件来源和覆盖范围</a></p>
+</main>
+<template id="grain-layer"><svg class="grain" width="100%" height="100%" aria-hidden="true" focusable="false"><rect width="100%" height="100%" filter="url(#ui-grain)"/></svg></template>
+<dialog id="detail" aria-labelledby="detail-title">
+ <article class="card surface">
+  <h3 id="detail-title">参数</h3>
+  <div data-dialog-body></div>
+  <form method="dialog"><button class="action surface">确认并关闭</button></form>
+ </article>
+</dialog>
+<script src="../../library/components/operation-tip.js"></script>
+<script>
+  const operationPreview = document.getElementById('compact-demo-tip');
+  const measurementAction = operationPreview.querySelector('button');
+  const operationTip = new ExperimentUI.OperationTip(operationPreview, { target: measurementAction, icon: 'select', spotlight: true });
+  document.getElementById('show-operation-tip').addEventListener('click', () => {
+    operationTip.hide();
+    operationTip.show('开始测量');
+  });
+  measurementAction.addEventListener('click', () => operationTip.hide());
+  const brandDemo = document.getElementById('compact-components');
+  const brandOptions = [...brandDemo.querySelectorAll('[data-brand-option]')];
+  for (const option of brandOptions) option.addEventListener('click', () => {
+    brandDemo.dataset.brandTheme = option.dataset.brandOption;
+    for (const button of brandOptions) button.setAttribute('aria-pressed', String(button === option));
+    const theme = getComputedStyle(brandDemo);
+    for (const swatch of brandDemo.querySelectorAll('[data-color]')) {
+      swatch.textContent = theme.getPropertyValue(swatch.dataset.color).trim().toUpperCase();
+    }
+  });
+
+  const quantityDemo = document.getElementById('brand-quantity-demo');
+  const angleDemo = quantityDemo.querySelector('input');
+  const nudges = [...quantityDemo.querySelectorAll('[data-nudge]')];
+  function renderQuantityDemo() {
+    const value = angleDemo.valueAsNumber;
+    const min = Number(angleDemo.min);
+    const max = Number(angleDemo.max);
+    angleDemo.parentElement.style.setProperty('--fill', 100 * (value - min) / (max - min) + '%');
+    angleDemo.setAttribute('aria-valuetext', value + '°');
+    for (const output of quantityDemo.querySelectorAll('output')) output.value = value + '°';
+    for (const control of nudges) control.disabled = Number(control.dataset.nudge) < 0 ? value === min : value === max;
+  }
+  angleDemo.addEventListener('input', renderQuantityDemo);
+  for (const control of nudges) control.addEventListener('click', () => {
+    angleDemo.valueAsNumber += Number(control.dataset.nudge);
+    renderQuantityDemo();
+  });
+  renderQuantityDemo();
+</script>
+<script src="svg-grain-specimens.js"></script>
+<script src="svg-grain-controls.js"></script>
+</body>
+</html>

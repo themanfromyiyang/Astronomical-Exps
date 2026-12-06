@@ -1,0 +1,12 @@
+<svg viewBox="0 0 2048 1152" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <path id="hallScreenLeftEdge" d="M486 260Q754 303 1023 313V546L486 554Z" />
+        <clipPath id="hallScreenLeft" />
+        <path id="hallScreenRightEdge" d="M1160 318Q1480 321 1816 295V552L1160 546Z" />
+        <clipPath id="hallScreenRight" />
+      </defs>
+      <g clip-path="url(#hallScreenLeft)">
+        </g>
+      <g clip-path="url(#hallScreenRight)">
+        </g>
+    </svg>

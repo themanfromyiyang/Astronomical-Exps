@@ -1,0 +1,14 @@
+{
+  "name": "astronomical-design-system",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node verify/server.cjs",
+    "lint": "node verify/lint/check.cjs",
+    "test": "node verify/browser/verify.cjs",
+    "check": "node verify/lint/check.cjs && node verify/browser/verify.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.64.0"
+  }
+}

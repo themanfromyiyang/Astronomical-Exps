@@ -1,0 +1,32 @@
+/* Keep the native button, accessible name and owner-provided click handler. */
+[data-brand-theme] .brand-popup-close {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: calc(44 * var(--brand-unit));
+  height: calc(44 * var(--brand-unit));
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-40);
+  color: var(--brand-ink);
+  cursor: pointer;
+}
+
+[data-brand-theme] .brand-popup-close:is(:hover, :active) {
+  background: var(--brand-60);
+  color: var(--brand-ink);
+}
+
+.brand-popup-close::before {
+  content: "";
+  width: calc(20 * var(--brand-unit));
+  height: calc(20 * var(--brand-unit));
+  background: currentColor;
+  clip-path: polygon(14% 0, 50% 36%, 86% 0, 100% 14%, 64% 50%, 100% 86%,
+    86% 100%, 50% 64%, 14% 100%, 0 86%, 36% 50%, 0 14%);
+  pointer-events: none;
+}

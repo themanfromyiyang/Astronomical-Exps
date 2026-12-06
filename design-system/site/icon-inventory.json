@@ -1,0 +1,961 @@
+[
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 116",
+    "source": "experiments/foucault-pendulum/index.html:116",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/e48161656aee6c442f39.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 133",
+    "source": "experiments/foucault-pendulum/index.html:133",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/741e4ef6a5b876d0d29d.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 191",
+    "source": "experiments/foucault-pendulum/index.html:191",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/81a239f0dc75710666c7.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 192",
+    "source": "experiments/foucault-pendulum/index.html:192",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/59e5c9c9c4ca790ef428.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 21",
+    "source": "experiments/foucault-pendulum/index.html:21",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/2d78b45f7768a468469a.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 43",
+    "source": "experiments/foucault-pendulum/index.html:43",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/180934e62f74e0399cff.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 62",
+    "source": "experiments/foucault-pendulum/index.html:62",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/d57a4d6381f4c32d4db6.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 78",
+    "source": "experiments/foucault-pendulum/index.html:78",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/d44db93bc72581c9187c.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "index.html · 81",
+    "source": "experiments/foucault-pendulum/index.html:81",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/771f8f92045eeb063aba.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "progress.js · 14",
+    "source": "experiments/foucault-pendulum/js/progress.js:14",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/f03fc9cd22b01d4c46c4.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "progress.js · 15",
+    "source": "experiments/foucault-pendulum/js/progress.js:15",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/581d54b38bb6d5a4e27f.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "progress.js · 25",
+    "source": "experiments/foucault-pendulum/js/progress.js:25",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/767d90f2f44cfb9c6570.svg"
+  },
+  {
+    "experiment": "foucault-pendulum",
+    "name": "parameter-dialog.js · 86",
+    "source": "experiments/foucault-pendulum/js/parameter-dialog.js:86",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "crater-3d.js · 428",
+    "source": "experiments/lunar-crater-height/src/crater-3d.js:428",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/767d90f2f44cfb9c6570.svg"
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "月球环形山影长测量实验(2).html · 108",
+    "source": "experiments/lunar-crater-height/月球环形山影长测量实验(2).html:108",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/fdc87db04bd82107cc80.svg"
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "月球环形山影长测量实验(2).html · 90",
+    "source": "experiments/lunar-crater-height/月球环形山影长测量实验(2).html:90",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/cc745aab99b9771cef6e.svg"
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "月球环形山影长测量实验(2).html · 90",
+    "source": "experiments/lunar-crater-height/月球环形山影长测量实验(2).html:90",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/16ac198c8e2632149358.svg"
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "月球环形山影长测量实验(2).html · 92",
+    "source": "experiments/lunar-crater-height/月球环形山影长测量实验(2).html:92",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/ac2b7e1246797f047d7b.svg"
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "月球环形山影长测量实验(2).html · 92",
+    "source": "experiments/lunar-crater-height/月球环形山影长测量实验(2).html:92",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/bb5b547d08cbb103f5d2.svg"
+  },
+  {
+    "experiment": "lunar-crater-height",
+    "name": "月球环形山影长测量实验(2).html · 94",
+    "source": "experiments/lunar-crater-height/月球环形山影长测量实验(2).html:94",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/94617cfbd3efc7077792.svg"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "angle",
+    "source": "experiments/meteor-impact/assets/storyboard-icons/angle.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/a6e5440a82ae23a2faab.png"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "ground",
+    "source": "experiments/meteor-impact/assets/storyboard-icons/ground.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/5f7c5af8affd37475258.png"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "scene",
+    "source": "experiments/meteor-impact/assets/storyboard-icons/scene.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/57e4adfe503c68c1b8a2.png"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "size",
+    "source": "experiments/meteor-impact/assets/storyboard-icons/size.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/d8bd307b648b1b0ff7b2.png"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "speed",
+    "source": "experiments/meteor-impact/assets/storyboard-icons/speed.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/1fc7e71de992c46dd6ca.png"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "index.html · 68",
+    "source": "experiments/meteor-impact/index.html:68",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/581d54b38bb6d5a4e27f.svg"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "index.html · 70",
+    "source": "experiments/meteor-impact/index.html:70",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/149d4c089b4cba739eec.svg"
+  },
+  {
+    "experiment": "meteor-impact",
+    "name": "storyboard.js · 137",
+    "source": "experiments/meteor-impact/storyboard.js:137",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/767d90f2f44cfb9c6570.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "icon-autumn",
+    "source": "experiments/earth-circumference/assets/cut/icon-autumn.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/086b898d3835724fd3f4.png"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "icon-spring",
+    "source": "experiments/earth-circumference/assets/cut/icon-spring.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/29098e9fac8fd58697ee.png"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "icon-summer",
+    "source": "experiments/earth-circumference/assets/cut/icon-summer.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/ab67222f438e8306340e.png"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "icon-winter",
+    "source": "experiments/earth-circumference/assets/cut/icon-winter.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/29496f61e0f01df0eefb.png"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "measure-mode.js · 39",
+    "source": "experiments/earth-circumference/components/measure-mode-vendor/measure-mode.js:39",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/662b45661dbde183f271.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "measure-mode.js · 42",
+    "source": "experiments/earth-circumference/components/measure-mode-vendor/measure-mode.js:42",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/9579a8052403f12d2a9d.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "measure-mode.js · 44",
+    "source": "experiments/earth-circumference/components/measure-mode-vendor/measure-mode.js:44",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/400f80fd41f999dd8ef6.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "angle-guide.js · 6",
+    "source": "experiments/earth-circumference/js/angle-guide.js:6",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/d43223466af91e0fa023.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "calculation-distance.js · 3",
+    "source": "experiments/earth-circumference/js/calculation-distance.js:3",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/2a6aa3b1c06c609d245e.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "calculation.js · 16",
+    "source": "experiments/earth-circumference/js/calculation.js:16",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/767d90f2f44cfb9c6570.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "globe-core.js · 211",
+    "source": "experiments/earth-circumference/js/globe-core.js:211",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/9a18eed50134b64f8ab8.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "globe-core.js · 211",
+    "source": "experiments/earth-circumference/js/globe-core.js:211",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/3cd9b726d61e99e7d7ec.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "meridian-selection.js · 17",
+    "source": "experiments/earth-circumference/js/meridian-selection.js:17",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/50908cbb06465981addd.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "observation.js · 10",
+    "source": "experiments/earth-circumference/js/observation.js:10",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/56aec4d0aaffe1ec8498.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "stage-progress.js · 10",
+    "source": "experiments/earth-circumference/js/stage-progress.js:10",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/f03fc9cd22b01d4c46c4.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "stage-progress.js · 11",
+    "source": "experiments/earth-circumference/js/stage-progress.js:11",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/581d54b38bb6d5a4e27f.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "textured.html · 102",
+    "source": "experiments/earth-circumference/textured.html:102",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/66096025cd7ecd3d6703.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "textured.html · 114",
+    "source": "experiments/earth-circumference/textured.html:114",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/97415df9a88a70bdf9e4.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "textured.html · 124",
+    "source": "experiments/earth-circumference/textured.html:124",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/5b73b1c4e0d84ff2b33c.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "textured.html · 34",
+    "source": "experiments/earth-circumference/textured.html:34",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/cd2ca3cb1a734592a1bd.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "textured.html · 99",
+    "source": "experiments/earth-circumference/textured.html:99",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/20dfb648bc97e443415e.svg"
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "orbit-controls.js · 4",
+    "source": "experiments/earth-circumference/js/orbit-controls.js:4",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "earth-circumference",
+    "name": "textured.html · 64",
+    "source": "experiments/earth-circumference/textured.html:64",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "cap",
+    "source": "experiments/light-pollution/city-night/assets/lamp-heads/cap.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/6d62a008c29a8039d388.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "full",
+    "source": "experiments/light-pollution/city-night/assets/lamp-heads/full.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/c2c8999f3d5d4ae70be6.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "half",
+    "source": "experiments/light-pollution/city-night/assets/lamp-heads/half.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/35a38c1a8247fbe36981.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "off",
+    "source": "experiments/light-pollution/city-night/assets/lamp-heads/off.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/2fe9caaa12f7ce13764f.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "open",
+    "source": "experiments/light-pollution/city-night/assets/lamp-heads/open.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/061e180f811d3298667b.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "billboard",
+    "source": "experiments/light-pollution/city-night/assets/ui/billboard.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/ac01e49731533bd3e4b7.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "close",
+    "source": "experiments/light-pollution/city-night/assets/ui/close.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/58da7ee2fe28bb024f8b.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "commercial-screens",
+    "source": "experiments/light-pollution/city-night/assets/ui/commercial-screens.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/ba5a014600f1bf867de7.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "commercial-windows",
+    "source": "experiments/light-pollution/city-night/assets/ui/commercial-windows.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/843186ed016f71277beb.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "compare",
+    "source": "experiments/light-pollution/city-night/assets/ui/compare.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/22afb60678df9c461529.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "distant",
+    "source": "experiments/light-pollution/city-night/assets/ui/distant.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/39a6e3666a4b77230534.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "home",
+    "source": "experiments/light-pollution/city-night/assets/ui/home.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/658fe27bbe332e542b7d.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "moon",
+    "source": "experiments/light-pollution/city-night/assets/ui/moon.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/a31aeb191ac422978826.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "parking",
+    "source": "experiments/light-pollution/city-night/assets/ui/parking.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/22bb6f375cd0e21e1659.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "path",
+    "source": "experiments/light-pollution/city-night/assets/ui/path.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/0c3f1d3fb88fb6e921b1.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "pause",
+    "source": "experiments/light-pollution/city-night/assets/ui/pause.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/a8863910a8b747f6f861.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "play",
+    "source": "experiments/light-pollution/city-night/assets/ui/play.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/03a1c938c42ec59ff7c8.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "public",
+    "source": "experiments/light-pollution/city-night/assets/ui/public.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/3dfeeb3c3847757a8ed9.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "residential",
+    "source": "experiments/light-pollution/city-night/assets/ui/residential.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/51b44801b191ad147845.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "road",
+    "source": "experiments/light-pollution/city-night/assets/ui/road.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/3348dee35305a287a24b.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "shade-cap",
+    "source": "experiments/light-pollution/city-night/assets/ui/shade-cap.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/1c30eb88df5fb32eda03.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "shade-full",
+    "source": "experiments/light-pollution/city-night/assets/ui/shade-full.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/89db54f9975493493dbd.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "shade-half",
+    "source": "experiments/light-pollution/city-night/assets/ui/shade-half.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/aa636cf91a3771477236.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "shade-off",
+    "source": "experiments/light-pollution/city-night/assets/ui/shade-off.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/51431d5f4b37575d7186.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "shade-open",
+    "source": "experiments/light-pollution/city-night/assets/ui/shade-open.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/10867d96a519bfe712a1.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "stadium",
+    "source": "experiments/light-pollution/city-night/assets/ui/stadium.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/e88a17f9a57e1ee0f702.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "sun",
+    "source": "experiments/light-pollution/city-night/assets/ui/sun.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/1eeb846983d16a16ed2b.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "traffic",
+    "source": "experiments/light-pollution/city-night/assets/ui/traffic.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/e4e9b4b079f232c66cff.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "wall",
+    "source": "experiments/light-pollution/city-night/assets/ui/wall.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/ae86f7732b28989a6c03.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "zoom",
+    "source": "experiments/light-pollution/city-night/assets/ui/zoom.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/68c372d75acfb1b5648a.png"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "index.html · 20",
+    "source": "experiments/light-pollution/city-night/index.html:20",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/e59d8384796068364c07.svg"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "runtime-screen-review.js · 243",
+    "source": "experiments/light-pollution/city-night/runtime-screen-review.js:243",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/938d5e295e303f0f7b7e.svg"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "runtime.js · 398",
+    "source": "experiments/light-pollution/city-night/runtime.js:398",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/0053a88842bcd9567da0.svg"
+  },
+  {
+    "experiment": "light-pollution",
+    "name": "runtime-screen-review.js · 243",
+    "source": "experiments/light-pollution/city-night/runtime-screen-review.js:243",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-front",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-front.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/cc2fbfb50c3c00c8e364.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-front",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-front.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/a88759a5121ebcbcf1ea.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-oblique",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-oblique.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/ae401616ac5da823c56d.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-oblique",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-oblique.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/f254078999f46f400979.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-solar",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-solar.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/a2ecb3c1688210558872.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-top",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-top.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/650c268a551290053210.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "camera-top",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/camera-top.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/167d922051ad84d9f348.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "lunar-stage-0",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/lunar-stage-0.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/1f7bc39a083159f700ae.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "lunar-stage-1",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/lunar-stage-1.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/b85e35ca1bdeede13218.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "lunar-stage-2",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/lunar-stage-2.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/4432d8c723543fe2e69d.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "lunar-stage-3",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/lunar-stage-3.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/c232039a0cad6a7a49cb.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "lunar-stage-4",
+    "source": "experiments/solar-lunar-eclipses/assets/selected-icons/lunar-stage-4.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/2c026672b49f3c07e6c8.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "stage-0",
+    "source": "experiments/solar-lunar-eclipses/assets/stage-icons/stage-0.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/9284c103ffb26213ab39.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "stage-1",
+    "source": "experiments/solar-lunar-eclipses/assets/stage-icons/stage-1.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/7fd8f86d4ee11f61ea32.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "stage-2",
+    "source": "experiments/solar-lunar-eclipses/assets/stage-icons/stage-2.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/d68c78686abaf0de5d76.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "stage-3",
+    "source": "experiments/solar-lunar-eclipses/assets/stage-icons/stage-3.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/4d13e04fa24a2a4de30d.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "stage-4",
+    "source": "experiments/solar-lunar-eclipses/assets/stage-icons/stage-4.svg",
+    "kind": "现有 SVG 文件",
+    "preview": "icon-samples/c492193746463b42e068.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "lunar-eclipse-toggle",
+    "source": "experiments/solar-lunar-eclipses/assets/ui/lunar-eclipse-toggle.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/653b20c3087a0f1edfea.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "solar-eclipse-toggle",
+    "source": "experiments/solar-lunar-eclipses/assets/ui/solar-eclipse-toggle.png",
+    "kind": "现有位图",
+    "preview": "icon-samples/f714522bb4e548cbff35.png"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 17",
+    "source": "experiments/solar-lunar-eclipses/index.html:17",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/f2e30ca89d34077e4672.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 31",
+    "source": "experiments/solar-lunar-eclipses/index.html:31",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/f872d7f4865ba52109f9.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 33",
+    "source": "experiments/solar-lunar-eclipses/index.html:33",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/e119b011efd49a01c1de.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 46",
+    "source": "experiments/solar-lunar-eclipses/index.html:46",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/41905e8b65f9b8cc96c4.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 47",
+    "source": "experiments/solar-lunar-eclipses/index.html:47",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/da87d9e1677d7db2d69b.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 64",
+    "source": "experiments/solar-lunar-eclipses/index.html:64",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/2887857427b61918a8ca.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 64",
+    "source": "experiments/solar-lunar-eclipses/index.html:64",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/6e1d33a3cc899463571f.svg"
+  },
+  {
+    "experiment": "solar-lunar-eclipses",
+    "name": "index.html · 80",
+    "source": "experiments/solar-lunar-eclipses/index.html:80",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/73637ee35c4af6769d10.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "newton-rotation-adapter.js · 12",
+    "source": "experiments/newton-telescope/adapters/newton-rotation-adapter.js:12",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/cf67305e608908a4471a.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "viewer.js · 130",
+    "source": "experiments/newton-telescope/components/rotation-viewer/viewer.js:130",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/a93f892631cbbc210355.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "task-progress.js · 5",
+    "source": "experiments/newton-telescope/components/task-progress/task-progress.js:5",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/e5551d14c37000b1d66d.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 139",
+    "source": "experiments/newton-telescope/index.html:139",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/0aed2dcc14ffa7863dc3.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 148",
+    "source": "experiments/newton-telescope/index.html:148",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/69aaa84e3668298ee3e0.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 150",
+    "source": "experiments/newton-telescope/index.html:150",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/3f498cb0721a2ca833d4.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 151",
+    "source": "experiments/newton-telescope/index.html:151",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/5567740e83ab81dd1937.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 161",
+    "source": "experiments/newton-telescope/index.html:161",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/2d5501ac269bf60fb11e.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 81",
+    "source": "experiments/newton-telescope/index.html:81",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/70f8fa8fd7a3b570de90.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "mounted-mirror-controls.js · 4",
+    "source": "experiments/newton-telescope/js/mounted-mirror-controls.js:4",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/e0cddb74639a694c8a72.svg"
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 109",
+    "source": "experiments/newton-telescope/index.html:109",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 110",
+    "source": "experiments/newton-telescope/index.html:110",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 111",
+    "source": "experiments/newton-telescope/index.html:111",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 112",
+    "source": "experiments/newton-telescope/index.html:112",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 148",
+    "source": "experiments/newton-telescope/index.html:148",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 149",
+    "source": "experiments/newton-telescope/index.html:149",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "按住望远镜左右拖动",
+    "source": "experiments/newton-telescope/index.html:161",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 23",
+    "source": "experiments/newton-telescope/index.html:23",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 61",
+    "source": "experiments/newton-telescope/index.html:61",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 61",
+    "source": "experiments/newton-telescope/index.html:61",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "index.html · 88",
+    "source": "experiments/newton-telescope/index.html:88",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "newton-telescope",
+    "name": "workbench-assembly.js · 17",
+    "source": "experiments/newton-telescope/js/workbench-assembly.js:17",
+    "kind": "运行时模板 · 待回看",
+    "preview": null
+  },
+  {
+    "experiment": "rocket-launch",
+    "name": "main.js · 166",
+    "source": "experiments/rocket-launch/main.js:166",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/767d90f2f44cfb9c6570.svg"
+  },
+  {
+    "experiment": "rocket-launch",
+    "name": "replay-icon.js · 1",
+    "source": "experiments/rocket-launch/replay-icon.js:1",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/21067f18fe32fdb5a4bf.svg"
+  },
+  {
+    "experiment": "rocket-launch",
+    "name": "staging-comparison.js · 167",
+    "source": "experiments/rocket-launch/staging-comparison.js:167",
+    "kind": "内联 SVG",
+    "preview": "icon-samples/d44c808611af31b15a40.svg"
+  }
+]

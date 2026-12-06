@@ -1,0 +1,19 @@
+{
+  "LAYOUT-001": {
+    "title": "面板开关后，操作位置保持不变并可继续使用",
+    "scope": "同一视口下页面右下角的固定尺寸主次操作。",
+    "criteria": "打开、关闭、再次打开和再次关闭参数面板，比较主次操作的完整外框。每次关闭后实际点击主操作并确认演示状态更新。",
+    "toleranceCssPx": 1,
+    "viewports": [
+      {
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "example": "site/examples/layout.html"
+  }
+}

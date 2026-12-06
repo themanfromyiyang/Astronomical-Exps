@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面骨架与主次按钮 · 实验设计系统</title>
+<link rel="stylesheet" href="../../library/typography/typography.css">
+<link rel="stylesheet" href="../../library/components/brand-themes.css">
+<link rel="stylesheet" href="../../library/components/brand-controls.css">
+<link rel="stylesheet" href="../../library/components/experiment-layout.css">
+<link rel="stylesheet" href="layout.css">
+<script defer src="layout.js"></script>
+</head>
+<body>
+<main class="stage" data-brand-theme="data">
+ <div class="stage-body design-type-scale">
+  <div class="experiment-layout">
+   <header class="experiment-layout__heading"><h1 class="experiment-layout__title">观测布局样板</h1></header>
+   <aside class="experiment-layout__status"><span class="badge">LAYOUT-001</span></aside>
+   <div class="experiment-layout__actions" role="group" aria-label="当页实验操作">
+    <button id="parameters" class="brand-action brand-action--secondary experiment-action experiment-action--secondary experiment-action--label-only" type="button" aria-expanded="false" aria-controls="settings">参数面板</button>
+    <button id="start" class="brand-action brand-action--primary experiment-action experiment-action--primary experiment-action--label-only" type="button">开始观测</button>
+   </div>
+  </div>
+  <div class="center"><p>页面安全区与右下操作</p><output id="observation" role="status">等待观测</output><p>数值与状态为演示</p></div>
+  <section class="brand-panel settings" id="settings" aria-labelledby="settings-title" hidden>
+   <h2 id="settings-title">参数面板</h2><p>关闭面板后，主次操作保持原位。</p>
+   <button id="close-settings" class="brand-action brand-action--secondary" type="button">关闭面板</button>
+  </section>
+ </div>
+</main>
+</body></html>

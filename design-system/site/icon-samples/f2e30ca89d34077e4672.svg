@@ -1,0 +1,11 @@
+<svg id="whatIfMeasurements" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs><mask id="whatIfBodyMask" x="0" y="0" width="1600" height="900">
+    <rect width="1600" height="900" fill="white" />
+    <circle id="whatIfEarthCutout" fill="black" /><circle id="whatIfMoonCutout" fill="black" />
+  </mask></defs>
+  <rect id="whatIfShade" width="1600" height="900" fill="black" mask="url(#whatIfBodyMask)" />
+  <g id="whatIfGuides">
+    <path id="whatIfVerticalGuides" />
+    <path id="whatIfLongLine" /><path id="whatIfShortLine" />
+    </g>
+</svg>

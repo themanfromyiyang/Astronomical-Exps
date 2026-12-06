@@ -1,0 +1,62 @@
+/* Themeable surfaces for compact notices, value fields and icon-only controls. */
+.experiment-compact-toast,
+.experiment-compact-field,
+.experiment-compact-icon {
+  box-sizing: border-box;
+  border: var(--compact-outline, calc(2 * var(--type-unit, 1px))) solid var(--compact-edge, #81afbe);
+  background: var(--compact-surface, #152d37);
+  color: var(--compact-text, #d8e1e1);
+}
+
+.experiment-compact-toast,
+.experiment-compact-field {
+  padding: calc(8 * var(--type-unit, 1px)) calc(16 * var(--type-unit, 1px));
+  border-radius: 999px;
+}
+
+.experiment-compact-toast {
+  font-weight: 600;
+}
+
+.experiment-compact-field {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--type-unit, 1px));
+}
+
+button.experiment-compact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: calc(56 * var(--type-unit, 1px));
+  block-size: calc(56 * var(--type-unit, 1px));
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.experiment-compact-icon--confirm:not(:disabled) {
+  background: var(--compact-highlight, #c8d8db);
+  color: var(--compact-ink, #173743);
+}
+
+.experiment-compact-icon:disabled {
+  opacity: .5;
+}
+
+.experiment-compact-icon:focus-visible {
+  outline: 2px solid var(--compact-text, #d8e1e1);
+  outline-offset: 3px;
+}
+
+.experiment-scale-mark {
+  fill: var(--compact-text, #d8e1e1);
+  stroke: var(--compact-edge, #81afbe);
+}
+
+.experiment-scale-mark text {
+  stroke: var(--compact-surface, #152d37);
+  stroke-width: 4;
+  paint-order: stroke;
+}
