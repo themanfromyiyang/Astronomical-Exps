@@ -2,21 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2D 控件 · 天文实验设计系统</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D 控件 · 视觉设计规范</title>
 <link rel="stylesheet" href="../library/typography/typography.css">
 <link rel="stylesheet" href="../library/components/brand-themes.css">
+<link rel="stylesheet" href="../library/components/brand-controls.css">
+<link rel="stylesheet" href="../library/components/experiment-layout.css">
 <link rel="stylesheet" href="site.css">
 <script defer src="site.js"></script>
 </head>
-<body data-page="controls">
-<header class="mast"><div class="mast-inner"><a class="brand" href="index.html">⦿ <span>天文实验设计系统</span></a>
-<nav aria-label="规范栏目"><a href="index.html">目录</a><a href="typography.html">全局字体</a><a href="icons.html">图标总览</a><a href="controls.html" aria-current="page">2D 控件</a></nav></div></header>
-<main><div class="intro"><p class="eyebrow">03 / CONTROLS</p><h1>2D 控件</h1><p class="lede">按八个原实验的使用场景整理，统一查阅现有样张和布局规则。</p></div>
-<section class="lined"><h2>可操作控件样张</h2><p>沿用原项目的控件演示，含按钮、分段、滑条、量测、拖放、按住、弹窗等。本地快照的数值用于说明操作。</p><a class="text-link" href="legacy-controls/index.html">打开 2D 控件样张 ↗</a></section>
-<section id="layout-rule"><div class="section-head"><div><p class="eyebrow">LAYOUT-001</p><h2 id="rule-title">页面骨架与主次操作</h2></div><a class="text-link" href="examples/layout.html">独立打开样板 ↗</a></div><p id="rule-criteria"></p>
-<iframe title="页面骨架与主次操作演示" src="examples/layout.html" class="layout-preview"></iframe></section>
-<section><h2>八个实验来源与控件家族</h2><div class="table-wrap" id="experiments"></div></section>
+<body data-page="controls" data-brand-theme="data">
+<header class="experiment-layout">
+  <div class="experiment-layout__heading"><h1 class="experiment-layout__title">2D 控件</h1></div>
+  <nav class="experiment-layout__status" aria-label="规范栏目">
+    <a href="index.html">总览</a>
+    <a href="typography.html">全局字体</a>
+    <a href="icons.html">图标总览</a>
+    <a href="controls.html" aria-current="page">2D 控件</a></nav>
+</header>
+<main><div class="intro"><p>在布局样板中展开参数面板，再关闭并开始观测。</p></div>
+<div id="layout-rule" class="control-columns"><section class="control-notes"><h2>交互样张</h2><p>试用按钮、分段选择、滑条、拖放和弹窗。样张中的读数用于演示操作。</p><a class="brand-action brand-action--primary" href="legacy-controls/index.html">打开 2D 控件样张 ↗</a><hr><h2 id="rule-title">页面骨架与主次操作</h2><p id="rule-criteria"></p><a class="brand-action brand-action--secondary" href="examples/layout.html">独立打开样板 ↗</a></section><section class="frame"><iframe title="页面骨架与主次操作演示" src="examples/layout.html" class="layout-preview"></iframe></section></div>
 <p id="page-status" role="status"></p></main>
-<footer>天文实验课 <span>·</span> 设计系统 v0.1 <span>·</span> 八个实验现行实现参考</footer>
 </body></html>

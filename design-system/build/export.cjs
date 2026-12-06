@@ -133,12 +133,12 @@ function build(destination = output) {
   const client = read('build/portable.js').replace(/<\/script/gi, '<\\/script');
   const html = '<!doctype html>\n<html lang="zh-CN">\n<head><meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
-    '<title>天文实验设计系统 · 离线版</title>\n' +
-    '<style>html,body{margin:0;height:100%;background:#f3efe5}#offline-view{display:block;width:100%;height:100%;border:0}' +
+    '<title>视觉设计规范 · 离线版</title>\n' +
+    '<style>html,body{margin:0;height:100%;background:#152d37}#offline-view{display:block;width:100%;height:100%;border:0}' +
     '#return-controls{position:fixed;z-index:1;top:12px;left:50%;transform:translateX(-50%);padding:.45em .8em;border-radius:.4em;' +
-    'color:#17302d;background:#f8f1df;font:14px system-ui,sans-serif}</style></head>\n' +
+    'color:#173743;background:#d8e1e1;font:14px system-ui,sans-serif}</style></head>\n' +
     '<body><a id="return-controls" href="#controls" hidden>返回 2D 控件</a>' +
-    '<iframe id="offline-view" title="天文实验设计系统"></iframe>\n' +
+    '<iframe id="offline-view" title="视觉设计规范"></iframe>\n' +
     '<noscript>请启用 JavaScript 以使用离线规范站。</noscript>\n' +
     '<script type="application/json" id="offline-package">' + payload + '</script>\n' +
     '<script>\n' + client + '\n</script></body></html>\n';

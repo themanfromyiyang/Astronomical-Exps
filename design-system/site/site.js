@@ -43,33 +43,27 @@ async function showIconSprite() {
   }
 }
 
-function experimentTable(rows) {
-  const table = el('table');
-  const head = el('thead');
-  const labels = el('tr');
-  for (const label of ['实验', '现行主题', '来源及控件家族']) labels.append(el('th', label));
-  head.append(labels);
-  const body = el('tbody');
-  for (const [id, name, theme, controls, resolvedPage] of rows) {
-    const row = el('tr');
-    const source = el('td');
-    source.append(el('code', 'experiments/' + id + '/' + resolvedPage), el('div', controls));
-    row.append(el('th', name), el('td', theme), source);
-    body.append(row);
-  }
-  table.append(head, body);
-  byId('experiments').append(table);
-}
-
 function typography(roles) {
+  const chapters = document.querySelectorAll('.contents button');
+  for (const chapter of chapters) {
+    chapter.addEventListener('click', () => {
+      for (const item of chapters) {
+        const selected = item === chapter;
+        item.setAttribute('aria-pressed', String(selected));
+        byId(item.getAttribute('aria-controls')).hidden = !selected;
+      }
+    });
+  }
   const sheet = byId('themes');
   const theme = byId('theme');
   const backdrop = byId('backdrop');
+  const designUnit = parseFloat(getComputedStyle(document.body).fontSize) / 24;
   for (const [name, text, token, weight, color] of roles) {
     const row = el('article');
     row.className = 'type-row';
     const meta = el('div');
-    meta.append(el('strong', name), el('p', token + ' / ' + weight));
+    const metrics = el('small');
+    meta.append(el('strong', name), metrics);
     const example = el('div');
     const action = name === '当页主次操作' || name === '右上跨页导航';
     const sample = el(action ? 'div' : name === '数字读数' ? 'output' : 'p', action ? undefined : text);
@@ -89,40 +83,47 @@ function typography(roles) {
     example.append(sample, el('p', color));
     row.append(meta, example);
     sheet.append(row);
+    const size = Math.round(parseFloat(getComputedStyle(sample).fontSize) / designUnit);
+    metrics.textContent = size + ' px · ' + weight;
+    metrics.title = token;
   }
   theme.addEventListener('change', () => { sheet.dataset.brandTheme = theme.value; });
   backdrop.addEventListener('change', () => { sheet.dataset.backdrop = backdrop.value; });
 }
 
 function icons(standards, assets) {
-  const select = byId('experiment-filter');
-  const names = new Map(standards.experiments.map(([id, name]) => [id, name]));
+  const select = byId('format-filter');
+  const samples = assets.filter((item) => item.preview);
   for (const text of standards.icons) byId('icon-rules').append(el('li', text));
-  for (const [id, name] of names) {
+  for (const name of new Set(samples.map((item) => item.kind))) {
     const option = el('option', name);
-    option.value = id;
+    option.value = name;
     select.append(option);
   }
-  const perPage = 32;
+  const toggle = byId('rule-toggle');
+  toggle.addEventListener('click', () => {
+    const show = byId('rule-panel').hidden;
+    byId('rule-panel').hidden = !show;
+    byId('gallery-panel').hidden = show;
+    toggle.setAttribute('aria-expanded', String(show));
+    toggle.textContent = show ? '浏览图标样本' : '查看双色规则';
+  });
+  const perPage = 12;
   let index = 0;
   function render() {
-    const filtered = assets.filter(({ experiment }) => !select.value || experiment === select.value);
+    const filtered = samples.filter(({ kind }) => !select.value || kind === select.value);
     const pages = Math.max(1, Math.ceil(filtered.length / perPage));
     byId('icons').replaceChildren();
     for (const item of filtered.slice(index * perPage, (index + 1) * perPage)) {
       const card = el('article');
       card.className = 'icon';
       const figure = el('figure');
-      if (item.preview) {
-        const img = el('img');
-        img.alt = '';
-        img.src = item.preview;
-        img.loading = 'lazy';
-        figure.append(img);
-      } else {
-        figure.append(el('span', '—'));
-      }
-      card.append(figure, el('strong', item.name), el('small', names.get(item.experiment) + ' · ' + item.kind), el('small', item.source));
+      const img = el('img');
+      img.alt = '';
+      img.src = item.preview;
+      figure.append(img);
+      const serial = String(samples.indexOf(item) + 1).padStart(3, '0');
+      card.append(figure, el('strong', item.kind + ' · ' + serial));
       byId('icons').append(card);
     }
     byId('icon-count').textContent = '已登记 ' + filtered.length + ' 项';
@@ -138,10 +139,9 @@ function icons(standards, assets) {
 
 (async () => {
   const standards = await json('../spec/standards.json');
-  if (byId('experiments')) experimentTable(standards.experiments);
+  await showIconSprite();
   if (page === 'typography') typography(standards.fontRoles);
   if (page === 'icons') {
-    await showIconSprite();
     icons(standards, await json('icon-inventory.json'));
   }
   if (page === 'controls') {

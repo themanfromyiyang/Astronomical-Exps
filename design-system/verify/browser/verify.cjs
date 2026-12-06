@@ -33,14 +33,40 @@ async function main() {
       assert.equal(await page.locator('#page-status').count() ? await page.locator('#page-status').textContent() : '', '');
       report.sites.push(pathname);
     };
+    async function checkCatalogLayout() {
+      const geometry = await page.evaluate(() => {
+        const stage = document.body.getBoundingClientRect();
+        const title = document.querySelector('h1').getBoundingClientRect();
+        const nav = document.querySelector('nav').getBoundingClientRect();
+        return {
+          width: stage.width, height: stage.height,
+          left: title.left - stage.left, top: title.top - stage.top,
+          right: stage.right - nav.right, navHeight: nav.height,
+          scrollWidth: document.documentElement.scrollWidth,
+          scrollHeight: document.documentElement.scrollHeight
+        };
+      });
+      const unit = geometry.width / 1920;
+      for (const [key, size] of Object.entries({ height: 1080, left: 48, top: 48, right: 48, navHeight: 64 })) {
+        assert(Math.abs(geometry[key] - size * unit) <= 1, page.url() + ': ' + key);
+      }
+      assert(geometry.scrollWidth <= page.viewportSize().width && geometry.scrollHeight <= page.viewportSize().height);
+      assert.doesNotMatch(await page.locator('body').innerText(), /八个实验|按实验|experiments\//);
+    }
     await open('', '.directory');
     assert.equal(new URL(page.url()).pathname, '/site/');
     assert.equal(await page.locator('.directory a').count(), 3);
-    await page.locator('#experiments tbody tr').last().waitFor();
-    assert.equal(await page.locator('#experiments tbody tr').count(), 8);
+    await page.locator('.ramp').last().waitFor();
+    assert.equal(await page.locator('.ramp span').count(), 12);
+    await checkCatalogLayout();
     await page.screenshot({ path: path.join(output, 'overview.png') });
 
-    await open('site/typography.html', '.type-row');
+    await open('site/typography.html', '#family');
+    for (const [name, id] of [['字重', 'weights'], ['文字配色', 'ink'], ['字体家族', 'family'], ['字阶与行高', 'scale']]) {
+      await page.getByRole('button', { name, exact: true }).click();
+      assert.equal(await page.locator('.reading-panels > section:visible').getAttribute('id'), id);
+      await checkCatalogLayout();
+    }
     assert.equal(await page.locator('.type-row').count(), 8);
     assert.deepEqual(await page.locator('.type-sample').evaluateAll((items) => items.map((item) => getComputedStyle(item).fontWeight)), ['500', '300', '400', '500', '500', '600', '400', '300']);
     const fontWeights = await page.evaluate(async () => {
@@ -48,7 +74,7 @@ async function main() {
       return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => String(font.weight)).sort();
     });
     assert.deepEqual(fontWeights, ['300', '400', '500', '600']);
-    assert.equal(await page.getByText('选择观测点，读取刻度。', { exact: true }).evaluate((item) => getComputedStyle(item).lineHeight), '32px');
+    assert.equal(await page.getByText('选择观测点，读取刻度。', { exact: true }).evaluate((item) => getComputedStyle(item).lineHeight), (32 * 1280 / 1920).toFixed(4) + 'px');
     const actionInks = await page.locator('.type-actions .brand-action').evaluateAll((items) => items.map((item) => getComputedStyle(item).color));
     assert.notEqual(actionInks[0], actionInks[1], 'main and secondary inks');
     const sheet = page.locator('#themes');
@@ -57,18 +83,34 @@ async function main() {
     assert.notEqual(await sheet.evaluate((node) => getComputedStyle(node).color), lightColor);
     await page.getByLabel('控件主题').selectOption('analysis');
     assert.equal(await sheet.getAttribute('data-brand-theme'), 'analysis');
+    await checkCatalogLayout();
     await page.screenshot({ path: path.join(output, 'typography.png') });
 
-    await open('site/icons.html', '.icon');
-    assert.equal(await page.locator('#experiment-filter option').count(), 9);
-    await page.getByLabel('按实验筛选').selectOption('light-pollution');
+    await open('site/icons.html', '#rule-panel');
+    await page.getByRole('button', { name: '浏览图标样本' }).click();
+    assert.equal(await page.locator('#format-filter option').count(), 4);
+    const first = await page.locator('.icon strong').first().textContent();
+    await page.getByRole('button', { name: '下一页' }).click();
+    assert.notEqual(await page.locator('.icon strong').first().textContent(), first);
+    await page.getByRole('button', { name: '上一页' }).click();
+    assert.equal(await page.locator('.icon strong').first().textContent(), first);
+    for (let cycle = 0; cycle < 2; cycle++) {
+      await page.getByRole('button', { name: '查看双色规则' }).click();
+      assert.equal(await page.locator('#icon-rules li:visible').count(), 8);
+      await checkCatalogLayout();
+      await page.getByRole('button', { name: '浏览图标样本' }).click();
+      assert.equal(await page.locator('.icon:visible').count(), 12);
+    }
+    await page.getByLabel('按格式筛选').selectOption('现有位图');
     const iconCard = page.locator('.icon').first();
-    assert.match(await iconCard.textContent(), /光污染/);
+    assert.match(await iconCard.textContent(), /现有位图/);
     await page.waitForFunction(() => document.querySelector('.icon img')?.naturalWidth > 0);
+    await checkCatalogLayout();
     await page.screenshot({ path: path.join(output, 'icons.png') });
 
-    await open('site/controls.html', '#experiments tbody tr');
-    assert.equal(await page.locator('#experiments tbody tr').count(), 8);
+    await open('site/controls.html', '#rule-criteria');
+    assert.match(await page.locator('#rule-criteria').textContent(), /参数面板/);
+    await checkCatalogLayout();
     await page.frameLocator('.layout-preview').getByRole('button', { name: '开始观测' }).waitFor();
     await page.getByRole('link', { name: /打开 2D 控件样张/ }).click();
     await page.locator('h1').waitFor();

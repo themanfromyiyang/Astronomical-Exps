@@ -24,9 +24,10 @@ async function main() {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
-    await page.locator('#experiments tbody tr').last().waitFor();
-    assert.equal(await page.locator('#experiments tbody tr').count(), 8);
+    await page.locator('.ramp').last().waitFor();
+    assert.equal(await page.locator('.ramp span').count(), 12);
     await page.getByRole('navigation', { name: '规范栏目' }).getByRole('link', { name: '全局字体' }).click();
+    await page.getByRole('button', { name: '字阶与行高' }).click();
     await page.locator('.type-sample').last().waitFor();
     const weights = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -34,7 +35,8 @@ async function main() {
     });
     assert.deepEqual(weights, ['300', '400', '500', '600']);
     await page.getByRole('link', { name: '图标总览' }).click();
-    await page.getByLabel('按实验筛选').selectOption('light-pollution');
+    await page.getByRole('button', { name: '浏览图标样本' }).click();
+    await page.getByLabel('按格式筛选').selectOption('现有位图');
     const glyph = page.locator('.duotone use').first();
     assert((await glyph.evaluate((element) => element.getBBox().width)) > 0);
     const thumbnail = page.locator('.icon img').first();

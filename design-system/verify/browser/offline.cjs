@@ -32,9 +32,10 @@ async function run() {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(fileUrl);
     const view = page.frameLocator('#offline-view');
-    await view.locator('#experiments tbody tr').last().waitFor();
-    assert.equal(await view.locator('#experiments tbody tr').count(), 8);
+    await view.locator('.ramp').last().waitFor();
+    assert.equal(await view.locator('.ramp span').count(), 12);
     await view.getByRole('navigation', { name: '规范栏目' }).getByRole('link', { name: '全局字体' }).click();
+    await view.getByRole('button', { name: '字阶与行高' }).click();
     await view.locator('.type-row').last().waitFor();
     assert.equal(await view.locator('.type-row').count(), 8);
     const fontWeights = await view.locator('html').evaluate(async (html) => {
@@ -48,11 +49,12 @@ async function run() {
     report.checks.push('Navigation, typography roles, local font files and theme selection');
 
     await view.getByRole('link', { name: '图标总览' }).click();
+    await view.getByRole('button', { name: '浏览图标样本' }).click();
     await view.locator('.icon').first().waitFor();
     const allCount = await view.locator('#icon-count').textContent();
     assert.match(allCount, /已登记 \d+ 项/);
     assert((await view.locator('.duotone use').first().evaluate((icon) => icon.getBBox().width)) > 0);
-    await view.getByLabel('按实验筛选').selectOption('light-pollution');
+    await view.getByLabel('按格式筛选').selectOption('现有位图');
     assert.notEqual(await view.locator('#icon-count').textContent(), allCount);
     const thumbnail = view.locator('.icon img').first();
     await thumbnail.scrollIntoViewIfNeeded();

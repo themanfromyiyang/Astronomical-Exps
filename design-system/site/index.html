@@ -2,22 +2,29 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>八个实验，一套参考。 · 天文实验设计系统</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>总览 · 视觉设计规范</title>
 <link rel="stylesheet" href="../library/typography/typography.css">
 <link rel="stylesheet" href="../library/components/brand-themes.css">
+<link rel="stylesheet" href="../library/components/brand-controls.css">
+<link rel="stylesheet" href="../library/components/experiment-layout.css">
 <link rel="stylesheet" href="site.css">
 <script defer src="site.js"></script>
 </head>
-<body data-page="index">
-<header class="mast"><div class="mast-inner"><a class="brand" href="index.html">⦿ <span>天文实验设计系统</span></a>
-<nav aria-label="规范栏目"><a href="index.html" aria-current="page">目录</a><a href="typography.html">全局字体</a><a href="icons.html">图标总览</a><a href="controls.html">2D 控件</a></nav></div></header>
-<main><div class="intro"><p class="eyebrow">设计系统  /  00</p><h1>八个实验，一套参考。</h1><p class="lede">查阅现行字体、按实验浏览控件图标，并操作已有 2D 控件样张。</p></div>
+<body data-page="index" data-brand-theme="data">
+<header class="experiment-layout">
+  <div class="experiment-layout__heading"><h1 class="experiment-layout__title">视觉设计规范</h1></div>
+  <nav class="experiment-layout__status" aria-label="规范栏目">
+    <a href="index.html" aria-current="page">总览</a>
+    <a href="typography.html">全局字体</a>
+    <a href="icons.html">图标总览</a>
+    <a href="controls.html">2D 控件</a></nav>
+</header>
+<main><div class="intro"><p>主题、字体、图标与交互控件</p></div>
+<section class="palette" aria-label="主题色阶"><div><h2>主题色阶</h2><p>由深至浅，用于文字、操作和表面。</p></div><div class="ramps"><div><strong>Data 08</strong><div class="ramp"><span style="--swatch:var(--brand-ink)">Ink</span><span style="--swatch:var(--brand)">主色</span><span style="--swatch:var(--brand-60)">60</span><span style="--swatch:var(--brand-40)">40</span><span style="--swatch:var(--brand-22)">22</span><span style="--swatch:var(--brand-13)">13</span></div></div><div data-brand-theme="analysis"><strong>Analysis 05</strong><div class="ramp"><span style="--swatch:var(--brand-ink)">Ink</span><span style="--swatch:var(--brand)">主色</span><span style="--swatch:var(--brand-60)">60</span><span style="--swatch:var(--brand-40)">40</span><span style="--swatch:var(--brand-22)">22</span><span style="--swatch:var(--brand-13)">13</span></div></div></div></section>
 <div class="directory">
-<a href="typography.html"><span>01 / TYPE</span><h2>全局字体</h2><p>层级、字重、颜色和透明度边界</p></a>
-<a href="icons.html"><span>02 / ICONS</span><h2>图标总览</h2><p>Flat duotone 规则与既有图标盘点</p></a>
-<a href="controls.html"><span>03 / CONTROLS</span><h2>2D 控件</h2><p>现有样张、实验入口和首条验收规则</p></a>
-</div><section><h2>覆盖的实验</h2><div class="table-wrap" id="experiments"></div></section>
+<a href="typography.html"><div class="specimen letters" aria-hidden="true">字 Aa <small>36.42</small></div><h2>全局字体 <span>↗</span></h2><p>查看八种文字角色，切换试样底色。</p></a>
+<a href="icons.html"><div class="specimen glyphs" aria-hidden="true"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg></div><h2>图标总览 <span>↗</span></h2><p>对照双色构形，按格式浏览图标。</p></a>
+<a href="controls.html"><div class="specimen" aria-hidden="true"><span class="brand-action brand-action--primary">开始观测</span></div><h2>2D 控件 <span>↗</span></h2><p>操作控件样张，检查面板开合与布局。</p></a></div>
 <p id="page-status" role="status"></p></main>
-<footer>天文实验课 <span>·</span> 设计系统 v0.1 <span>·</span> 八个实验现行实现参考</footer>
 </body></html>

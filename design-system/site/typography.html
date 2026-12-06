@@ -2,22 +2,78 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>全局字体 · 天文实验设计系统</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全局字体 · 视觉设计规范</title>
 <link rel="stylesheet" href="../library/typography/typography.css">
 <link rel="stylesheet" href="../library/components/brand-themes.css">
 <link rel="stylesheet" href="../library/components/brand-controls.css">
+<link rel="stylesheet" href="../library/components/experiment-layout.css">
 <link rel="stylesheet" href="site.css">
 <script defer src="site.js"></script>
 </head>
-<body data-page="typography">
-<header class="mast"><div class="mast-inner"><a class="brand" href="index.html">⦿ <span>天文实验设计系统</span></a>
-<nav aria-label="规范栏目"><a href="index.html">目录</a><a href="typography.html" aria-current="page">全局字体</a><a href="icons.html">图标总览</a><a href="controls.html">2D 控件</a></nav></div></header>
-<main><div class="intro"><p class="eyebrow">01 / TYPE</p><h1>全局字体</h1><p class="lede">阿里巴巴普惠体 3.0 · 1920 × 1080 设计画幅。大小来自运行中的共享 CSS 变量。</p></div>
-<div class="surface-controls"><label for="theme">控件主题</label><select id="theme"><option value="data">Data 08</option><option value="analysis">Analysis 05</option></select><label for="backdrop">取色试样</label><select id="backdrop"><option value="light">浅底 / 深字</option><option value="dark">深底 / 浅字</option></select></div>
-<section id="themes" class="type-sheet" data-brand-theme="data" data-backdrop="light" aria-label="字体层级试样"></section>
-<p class="note">标题、正文、数字与操作按用途选择。文字颜色由主题、实际底色和控件状态决定，本页不新增全局透明度。科学图形、Canvas 标签和局部读数仍按各实验的坐标与投影验证。</p>
-<section><h2>八个实验主题映射</h2><div class="table-wrap" id="experiments"></div></section>
-<p id="page-status" role="status"></p></main>
-<footer>天文实验课 <span>·</span> 设计系统 v0.1 <span>·</span> 八个实验现行实现参考</footer>
+<body data-page="typography" data-brand-theme="data">
+<header class="experiment-layout">
+  <div class="experiment-layout__heading"><h1 class="experiment-layout__title">全局字体</h1></div>
+  <nav class="experiment-layout__status" aria-label="规范栏目">
+    <a href="index.html">总览</a>
+    <a href="typography.html" aria-current="page">全局字体</a>
+    <a href="icons.html">图标总览</a>
+    <a href="controls.html">2D 控件</a></nav>
+</header>
+<main>
+  <div class="intro"><p>先确定文字承担的任务，再选择字号、字重和底色。</p></div>
+  <div class="reading-layout">
+    <aside class="contents" aria-label="字体章节">
+      <h2>本页目录</h2>
+      <button type="button" aria-controls="family" aria-pressed="true">字体家族</button>
+      <button type="button" aria-controls="scale" aria-pressed="false">字阶与行高</button>
+      <button type="button" aria-controls="weights" aria-pressed="false">字重</button>
+      <button type="button" aria-controls="ink" aria-pressed="false">文字配色</button>
+    </aside>
+    <div class="reading-panels">
+      <section id="family" aria-labelledby="family-title">
+        <h2 id="family-title">字体家族</h2>
+        <p>中文、拉丁字母和读数统一使用阿里巴巴普惠体 3.0。字体随页面本地加载。</p>
+        <figure class="family-example">
+          <figcaption>阿里巴巴普惠体 3.0</figcaption>
+          <p class="alphabet">观测与记录</p>
+          <p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+          <output>0123456789　36.42 °</output>
+        </figure>
+        <h3>排读数时</h3>
+        <p>数字使用等宽数字样式，方便逐位比较。数值与单位之间留一个空格。</p>
+      </section>
+      <section id="scale" aria-labelledby="scale-title" hidden>
+        <h2 id="scale-title">字阶与行高</h2>
+        <p>以 1920 × 1080 为基准。正文采用 24 px 字号、32 px 行高，随画幅等比缩放。</p>
+        <div class="surface-controls">
+          <label>控件主题 <select id="theme"><option value="data">Data 08</option><option value="analysis">Analysis 05</option></select></label>
+          <label>取色试样 <select id="backdrop"><option value="light">浅底 / 深字</option><option value="dark">深底 / 浅字</option></select></label>
+        </div>
+        <div id="themes" class="type-sheet design-type-scale" data-brand-theme="data" data-backdrop="light" aria-label="字体层级试样"></div>
+      </section>
+      <section id="weights" aria-labelledby="weights-title" hidden>
+        <h2 id="weights-title">字重</h2>
+        <p>正文以 400 为基准。标题和读数用 500 建立层级，操作文字用 600 强调。</p>
+        <div class="weight-list">
+          <div><strong>300 · Light</strong><span style="font-weight:300">观测与记录</span><span>副标题、辅助说明</span></div>
+          <div><strong>400 · Regular</strong><span style="font-weight:400">观测与记录</span><span>正文、跨页导航</span></div>
+          <div><strong>500 · Medium</strong><span style="font-weight:500">观测与记录</span><span>标题、标签、读数</span></div>
+          <div><strong>600 · SemiBold</strong><span style="font-weight:600">观测与记录</span><span>当页主次操作</span></div>
+        </div>
+      </section>
+      <section id="ink" aria-labelledby="ink-title" hidden>
+        <h2 id="ink-title">文字配色</h2>
+        <p>先看文字实际落在哪个表面上。浅底使用主题深墨色，深底使用主题浅色。</p>
+        <div class="ink-grid">
+          <figure data-brand-theme="data" class="ink-example light"><figcaption>Data 08 · 浅底</figcaption><p>观测读数</p><output>36.42 °</output><code>ink / 13</code></figure>
+          <figure data-brand-theme="data" class="ink-example dark"><figcaption>Data 08 · 深底</figcaption><p>观测读数</p><output>36.42 °</output><code>13 / surface</code></figure>
+          <figure data-brand-theme="analysis" class="ink-example light"><figcaption>Analysis 05 · 浅底</figcaption><p>观测读数</p><output>36.42 °</output><code>ink / 13</code></figure>
+          <figure data-brand-theme="analysis" class="ink-example dark"><figcaption>Analysis 05 · 深底</figcaption><p>观测读数</p><output>36.42 °</output><code>13 / surface</code></figure>
+        </div>
+        <p>辅助信息使用较轻的字重。文字透明度由具体表面和控件状态决定。</p>
+      </section>
+    </div>
+  </div>
+  <p id="page-status" role="status"></p></main>
 </body></html>
