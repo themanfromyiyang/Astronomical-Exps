@@ -37,11 +37,6 @@
     if (['home', 'typography', 'icons', 'controls'].includes(route)) {
       const data = { '../spec/standards.json': packet.siteData['../spec/standards.json'] };
       if (route === 'controls') data['../spec/rules.json'] = packet.siteData['../spec/rules.json'];
-      if (route === 'icons') {
-        data['icon-inventory.json'] = packet.siteData['icon-inventory.json'].map((item) => ({
-          ...item, preview: item.preview ? resourceUrls(item.preview) : null
-        }));
-      }
       source = source.replace(/<\/head>/i, () =>
         '<script id="portable-site-data" type="application/json">' + scriptData(data) + '</script></head>');
     }
@@ -49,7 +44,8 @@
   }
 
   function navigate() {
-    const [candidate, anchor] = location.hash.slice(1).split('/', 2);
+    const [requested, anchor] = location.hash.slice(1).split('/', 2);
+    const candidate = requested === 'samples' ? 'controls' : requested;
     const route = Object.hasOwn(packet.docs, candidate) ? candidate : 'home';
     back.hidden = route !== 'layout';
     view.onload = () => {

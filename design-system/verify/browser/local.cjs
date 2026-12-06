@@ -1,3 +1,4 @@
+const { checkIconCatalog } = require('./icon-catalog.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
@@ -35,20 +36,14 @@ async function main() {
     });
     assert.deepEqual(weights, ['300', '400', '500', '600']);
     await page.getByRole('link', { name: '图标总览' }).click();
-    await page.getByRole('button', { name: '浏览图标样本' }).click();
-    await page.getByLabel('按格式筛选').selectOption('现有位图');
-    const glyph = page.locator('.duotone use').first();
-    assert((await glyph.evaluate((element) => element.getBBox().width)) > 0);
-    const thumbnail = page.locator('.icon img').first();
-    await thumbnail.scrollIntoViewIfNeeded();
-    await thumbnail.evaluate((img) => img.decode());
+    await checkIconCatalog(page);
     await page.getByRole('link', { name: '2D 控件' }).click();
+    await page.getByRole('button', { name: '布局样板' }).click();
     const layout = page.frameLocator('.layout-preview');
     await layout.getByRole('button', { name: '参数面板' }).click();
     await layout.getByRole('button', { name: '关闭面板' }).click();
     await layout.getByRole('button', { name: '开始观测' }).click();
     assert.match(await layout.getByRole('status').textContent(), /观测已开始/);
-    await page.getByRole('link', { name: /打开 2D 控件样张/ }).click();
     await page.getByRole('button', { name: '弹窗与记录' }).click();
     await page.locator('[data-method="svg"]').getByRole('button', { name: '调整参数', exact: true }).click();
     await page.getByRole('dialog', { name: '调整单摆参数' }).waitFor();

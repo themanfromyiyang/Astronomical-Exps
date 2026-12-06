@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../library/components/brand-controls.css">
 <link rel="stylesheet" href="../library/components/experiment-layout.css">
 <link rel="stylesheet" href="site.css">
+<script defer src="../library/icons/kubai-duotone.js"></script>
 <script defer src="site.js"></script>
 </head>
 <body data-page="icons" data-brand-theme="data">
@@ -20,9 +21,29 @@
     <a href="icons.html" aria-current="page">图标总览</a>
     <a href="controls.html">2D 控件</a></nav>
 </header>
-<main><div class="intro"><p>在不同表面上比较图标的主形与辅形。</p></div>
-<div class="icon-columns"><section class="swatch-panel"><h2>播放图标的配色</h2><div class="duotone-examples"><div class="duotone " data-brand-theme="data"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>浅底 · Data 08</span></div><div class="duotone " data-brand-theme="analysis"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>浅底 · Analysis 05</span></div><div class="duotone duotone-dark" data-brand-theme="data"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>深底</span></div><div class="duotone duotone-selected" data-brand-theme="data"><svg aria-hidden="true"><use data-sprite="../library/icons/duotone.svg#play"></use></svg><span>主色选中底</span></div></div><p class="note">双色构形试样 · 待审</p><button type="button" class="brand-action brand-action--secondary" id="rule-toggle" aria-expanded="true" aria-controls="rule-panel">浏览图标样本</button></section>
-<section class="gallery"><div id="gallery-panel" hidden><div class="section-head"><h2>图标样本</h2><label>按格式筛选 <select id="format-filter"><option value="">全部格式</option></select></label></div><div id="icons" class="icon-grid"></div><div class="pager"><span id="icon-count" role="status"></span><button class="brand-action brand-action--secondary" id="previous" type="button">上一页</button><output id="page-number"></output><button class="brand-action brand-action--primary" id="next" type="button">下一页</button></div></div>
-<div id="rule-panel"><h2>双色图标规则</h2><ul id="icon-rules"></ul></div></section></div>
-<p id="page-status" role="status"></p></main>
+<main>
+  <div class="intro"><p>Kubai Icons · Flat Duotone</p></div>
+  <div class="icon-columns">
+    <section class="swatch-panel" aria-label="选中图标">
+      <h2 id="icon-name">播放</h2>
+      <p id="icon-slug">play</p>
+      <div class="duotone-examples">
+        <figure class="duotone" data-brand-theme="data"><img alt=""><figcaption>Data 08 · 浅底</figcaption></figure>
+        <figure class="duotone" data-brand-theme="analysis"><img alt=""><figcaption>Analysis 05 · 浅底</figcaption></figure>
+        <figure class="duotone duotone-dark" data-brand-theme="data"><img alt=""><figcaption>深底</figcaption></figure>
+        <figure class="duotone duotone-selected" data-brand-theme="data"><img alt=""><figcaption>选中底</figcaption></figure>
+      </div>
+      <button type="button" class="brand-action brand-action--secondary" id="rule-toggle" aria-expanded="false" aria-controls="rule-panel">查看双色规则</button>
+    </section>
+    <section class="gallery">
+      <div id="gallery-panel">
+        <div class="section-head"><h2>图标库</h2><label>搜索图标 <input type="search" id="icon-search" placeholder="中文或英文名称"></label></div>
+        <div id="icons" class="icon-grid"></div>
+        <div class="pager"><span id="icon-count" role="status"></span><button class="brand-action brand-action--secondary" id="previous" type="button">上一页</button><output id="page-number"></output><button class="brand-action brand-action--primary" id="next" type="button">下一页</button></div>
+      </div>
+      <div id="rule-panel" hidden><h2>双色图标规则</h2><ul id="icon-rules"></ul></div>
+    </section>
+  </div>
+  <p id="page-status" role="status"></p>
+</main>
 </body></html>

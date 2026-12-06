@@ -1,3 +1,4 @@
+const { checkIconCatalog } = require('./icon-catalog.cjs');
 const assert = require('node:assert/strict');
 const { mkdir, writeFile } = require('node:fs/promises');
 const path = require('node:path');
@@ -86,37 +87,36 @@ async function main() {
     await checkCatalogLayout();
     await page.screenshot({ path: path.join(output, 'typography.png') });
 
-    await open('site/icons.html', '#rule-panel');
-    await page.getByRole('button', { name: '浏览图标样本' }).click();
-    assert.equal(await page.locator('#format-filter option').count(), 4);
-    const first = await page.locator('.icon strong').first().textContent();
-    await page.getByRole('button', { name: '下一页' }).click();
-    assert.notEqual(await page.locator('.icon strong').first().textContent(), first);
-    await page.getByRole('button', { name: '上一页' }).click();
-    assert.equal(await page.locator('.icon strong').first().textContent(), first);
-    for (let cycle = 0; cycle < 2; cycle++) {
-      await page.getByRole('button', { name: '查看双色规则' }).click();
-      assert.equal(await page.locator('#icon-rules li:visible').count(), 8);
-      await checkCatalogLayout();
-      await page.getByRole('button', { name: '浏览图标样本' }).click();
-      assert.equal(await page.locator('.icon:visible').count(), 12);
-    }
-    await page.getByLabel('按格式筛选').selectOption('现有位图');
-    const iconCard = page.locator('.icon').first();
-    assert.match(await iconCard.textContent(), /现有位图/);
-    await page.waitForFunction(() => document.querySelector('.icon img')?.naturalWidth > 0);
+    await open('site/icons.html', '.icon');
+    await checkIconCatalog(page);
     await checkCatalogLayout();
     await page.screenshot({ path: path.join(output, 'icons.png') });
-
-    await open('site/controls.html', '#rule-criteria');
-    assert.match(await page.locator('#rule-criteria').textContent(), /参数面板/);
+    await open('site/controls.html', '#compact-components');
+    await page.getByRole('button', { name: '布局样板' }).click();
+    await page.frameLocator('.layout-preview').getByRole('button', { name: '开始观测' }).click();
+    await page.getByRole('button', { name: '输入与读数' }).click();
+    const angle = page.locator('[data-method="svg"]').getByRole('slider', { name: '太阳高度角', exact: true });
+    await angle.press('ArrowRight');
+    assert.equal(await angle.inputValue(), '36');
+    await page.screenshot({ path: path.join(output, 'control-sliders.png') });
+    for (const category of await page.locator('#specimen-sections button').all()) {
+      await category.click();
+      const picker = page.locator('#material-sample');
+      const count = await picker.locator('option').count();
+      assert(count > 0);
+      for (let i = 0; i < count; i++) {
+        await picker.selectOption(String(i));
+        const expected = await picker.locator('option:checked').textContent();
+        assert.deepEqual(await page.locator('.board h3').allTextContents(), [expected, expected]);
+      }
+    }
+    await page.getByRole('button', { name: '弹窗与记录' }).click();
+    await page.locator('[data-method="svg"]').getByRole('button', { name: '调整参数', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '确认并关闭' }).click();
+    await page.getByRole('button', { name: '布局样板' }).click();
+    assert.match(await page.frameLocator('.layout-preview').getByRole('status').textContent(), /观测已开始/);
     await checkCatalogLayout();
-    await page.frameLocator('.layout-preview').getByRole('button', { name: '开始观测' }).waitFor();
-    await page.getByRole('link', { name: /打开 2D 控件样张/ }).click();
-    await page.locator('h1').waitFor();
-    assert.match(await page.locator('h1').textContent(), /控件演示/);
-    await page.waitForLoadState('load');
-    report.sites.push('site/legacy-controls/index.html');
+    assert.equal(new URL(page.url()).pathname, '/site/controls.html');
 
     for (const viewport of rule.viewports) {
       await page.setViewportSize(viewport);

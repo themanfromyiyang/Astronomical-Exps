@@ -3,7 +3,7 @@ const { readFileSync, readdirSync, existsSync, statSync } = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { root } = require('../server.cjs');
-const { localDataSource } = require('../../build/local-data.cjs');
+const { localDataSource, controlSprite } = require('../../build/local-data.cjs');
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const data = (file) => JSON.parse(read(file));
@@ -40,6 +40,7 @@ visit('library', ['library']);
 visit('site', ['site', 'library', 'spec']);
 assert(read('site/local-data.js').replace(/\r\n/g, '\n') === localDataSource(),
   'Local site data is stale: run npm run prepare:local');
+assert.equal(read('library/icons/duotone.svg').replace(/\r\n/g, '\n'), controlSprite(), 'Run npm run prepare:local to refresh the icon sprite');
 const roles = data('spec/standards.json');
 const typography = read('library/typography/typography.css');
 const fonts = data('library/typography/fonts/manifest.json');

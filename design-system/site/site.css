@@ -106,3 +106,39 @@ hr { border: 0; border-top: 1px solid var(--brand-60); margin: 1.2rem 0; }
 .ink-example.dark { background: var(--brand-surface); color: var(--brand-13); }
 .ink-example p { margin-top: .8rem; }
 .ink-example code { font-family: var(--font-ui); font-size: var(--type-help); }
+
+/* The catalog and its previews share one selection. */
+#icon-search { width: 13rem; padding: .4rem .7rem; border: 1px solid var(--brand-edge); border-radius: .5rem; background: var(--brand-13); color: var(--brand-ink); font: inherit; }
+.icon { min-width: 0; padding: .25rem; color: var(--brand-ink); font: inherit; cursor: pointer; }
+.icon:is(:hover,:focus-visible,[aria-pressed="true"]) { background: var(--brand-highlight); border-color: var(--brand); }
+.icon small { font-size: var(--type-help); line-height: 1.1; }
+.icon strong { line-height: 1.2; }
+.icon img { width: 2rem; height: 2rem; }
+.duotone img { width: 1.5rem; height: 1.5rem; }
+#icon-slug { font-weight: 300; }
+
+.controls-workspace { grid-template-columns: 11rem minmax(0,1fr); }
+#specimen-sections { display: grid; gap: .12rem; }
+.controls-workspace .contents button { padding: .38rem .65rem; }
+.control-samples { min-width: 0; max-height: 32rem; overflow: auto; --ink: #222445; --sample: #eeedfa; --line: var(--brand-edge); --muted: var(--brand-ink); }
+.control-samples [hidden] { display: none !important; }
+.control-samples .compact-demo { margin: 0; color: var(--brand-on); background: var(--brand-surface); padding: 1.25rem; }
+.control-samples .sample-field { display: flex; gap: .5rem; align-items: center; padding: .45rem 0; }
+.control-samples select { background: var(--brand-13); }
+.control-samples .brand-swatches { margin: .7rem 0; }
+.control-samples .brand-roles { margin: .8rem 0; }
+.control-samples .brand-specimens, .control-samples .compact-demo-grid { display: block; padding: 0; }
+.control-samples .brand-specimens > div, .control-samples .compact-demo-cell { padding: 1rem; }
+.control-samples .compact-demo-form input { color: var(--brand-on); }
+.control-samples .board { min-height: 10rem; padding: .6rem; }
+.control-samples .column-heading { min-height: auto; margin-bottom: .45rem; }
+.control-samples .settings { margin-bottom: .75rem; padding: .55rem 0; }
+.control-samples .card { padding: .8rem; }
+.control-samples .settings output, .control-samples .subtitle { color: var(--brand-ink); }
+.control-samples .comparison { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .7rem; }
+.control-samples #rule-criteria { margin: .4rem 0 .7rem; }
+.control-samples .layout-preview { width: min(100%, 44rem); border-radius: .6rem; }
+
+.control-samples .material-settings { margin: .35rem 0 .65rem; }
+.control-samples .material-settings summary { min-height: 0; padding: .3rem 0; }
+.control-samples .settings .reset { color: var(--brand-on); background: var(--brand-surface); }

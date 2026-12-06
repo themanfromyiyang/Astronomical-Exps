@@ -92,13 +92,21 @@ function typography(roles) {
 }
 
 function icons(standards, assets) {
-  const select = byId('format-filter');
-  const samples = assets.filter((item) => item.preview);
+  const search = byId('icon-search');
   for (const text of standards.icons) byId('icon-rules').append(el('li', text));
-  for (const name of new Set(samples.map((item) => item.kind))) {
-    const option = el('option', name);
-    option.value = name;
-    select.append(option);
+  let selected = assets.find((item) => item.name === 'play');
+  const imageUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+
+  function preview(item) {
+    selected = item;
+    byId('icon-name').textContent = item.label;
+    byId('icon-slug').textContent = item.name;
+    for (const figure of document.querySelectorAll('.duotone')) {
+      const style = getComputedStyle(figure);
+      const tinted = item.svg.replaceAll('#5A76F2', style.getPropertyValue('--icon-strong').trim())
+        .replaceAll('#BDC8FA', style.getPropertyValue('--icon-soft').trim());
+      figure.querySelector('img').src = imageUrl(tinted);
+    }
   }
   const toggle = byId('rule-toggle');
   toggle.addEventListener('click', () => {
@@ -111,27 +119,34 @@ function icons(standards, assets) {
   const perPage = 12;
   let index = 0;
   function render() {
-    const filtered = samples.filter(({ kind }) => !select.value || kind === select.value);
-    const pages = Math.max(1, Math.ceil(filtered.length / perPage));
-    byId('icons').replaceChildren();
+    const query = search.value.trim().toLowerCase();
+    const filtered = assets.filter((item) => item.name.includes(query) || item.label.includes(query));
+    const pages = Math.ceil(filtered.length / perPage);
+    const grid = byId('icons');
+    grid.replaceChildren();
     for (const item of filtered.slice(index * perPage, (index + 1) * perPage)) {
-      const card = el('article');
+      const card = el('button');
+      card.type = 'button';
       card.className = 'icon';
-      const figure = el('figure');
+      card.setAttribute('aria-pressed', String(selected.name === item.name));
       const img = el('img');
       img.alt = '';
-      img.src = item.preview;
-      figure.append(img);
-      const serial = String(samples.indexOf(item) + 1).padStart(3, '0');
-      card.append(figure, el('strong', item.kind + ' · ' + serial));
-      byId('icons').append(card);
+      img.src = imageUrl(item.svg);
+      card.append(img, el('strong', item.label), el('small', item.name));
+      card.addEventListener('click', () => {
+        preview(item);
+        for (const button of grid.children) button.setAttribute('aria-pressed', String(button === card));
+      });
+      grid.append(card);
     }
+    if (!filtered.length) grid.append(el('p', '没有匹配的图标'));
     byId('icon-count').textContent = '已登记 ' + filtered.length + ' 项';
-    byId('page-number').textContent = (index + 1) + ' / ' + pages;
+    byId('page-number').textContent = (pages ? index + 1 : 0) + ' / ' + pages;
     byId('previous').disabled = index === 0;
     byId('next').disabled = index >= pages - 1;
   }
-  select.addEventListener('change', () => { index = 0; render(); });
+  preview(selected);
+  search.addEventListener('input', () => { index = 0; render(); });
   byId('previous').addEventListener('click', () => { index--; render(); });
   byId('next').addEventListener('click', () => { index++; render(); });
   render();
@@ -142,7 +157,7 @@ function icons(standards, assets) {
   await showIconSprite();
   if (page === 'typography') typography(standards.fontRoles);
   if (page === 'icons') {
-    icons(standards, await json('icon-inventory.json'));
+    icons(standards, kubaiDuotone);
   }
   if (page === 'controls') {
     const rule = (await json('../spec/rules.json'))['LAYOUT-001'];

@@ -5,7 +5,7 @@ function knowledgeDirections() {
       <div class="knowledge-scene knowledge-scene--${direction}">
         <details class="knowledge-disclosure">
           <summary class="knowledge-trigger surface" aria-label="知识点已解锁，影子是怎么形成的？">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-5-2.5-9-2v13c4-.5 7 0 9 2 2-2 5-2.5 9-2V8M12 7v13m4-16 2 2 4-4"/></svg>
+            <svg class="sample-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 16 16"><use href="#kubai-book-open"></use></svg>
           </summary>
           <div class="knowledge-tip surface">
             <div class="knowledge-title"><h4>影子是怎么形成的？</h4><button type="button" class="knowledge-close" data-bubble-close aria-label="关闭知识点详情">×</button></div>
@@ -38,7 +38,7 @@ const svgSpecimens = [
   ['按钮与导航', [
     ['文字与图标按钮','<div class="row"><button class="action surface">开始实验</button><button class="option surface">重置</button><button class="option surface" aria-label="关闭">×</button><button class="option surface" disabled>未解锁</button></div>'],
     ['章节导航','<div class="row"><button class="option surface" aria-pressed="true">认识镜面</button><button class="option surface" aria-pressed="false">组装</button></div>'],
-    ['实验记录册入口','<button class="record-entry surface" data-dialog="records" aria-haspopup="dialog"><span class="record-spine"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h13v16H7a2 2 0 0 1 0-4h12M6 3.5a1 1 0 0 0-1 1v13M9 7.5h6M9 10.5h6"/></svg></span><span class="record-label">实验记录</span><b>01</b></button>'],
+    ['实验记录册入口','<button class="record-entry surface" data-dialog="records" aria-haspopup="dialog"><span class="record-spine"><svg class="sample-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 16 16"><use href="#kubai-notebook"></use></svg></span><span class="record-label">实验记录</span><b>01</b></button>'],
     ['弹出菜单与折叠区','<details><summary class="surface">实验章节</summary><div class="row"><button class="option surface">参数观测</button><button class="option surface">返回首页</button></div></details>']
   ]],
   ['选择与开关',[
@@ -64,7 +64,7 @@ const svgSpecimens = [
           <label class="stepper-field surface"><input type="number" inputmode="numeric" min="-180" max="180" step="1" value="121" data-step-value aria-label="经度（东正西负，度）"><span aria-hidden="true">°</span></label>
           <button type="button" class="option surface" data-delta="1" aria-label="增加 1 度">+1°</button>
           <button type="button" class="option surface" data-delta="10" aria-label="增加 10 度">+10°</button>
-          <button type="button" class="option surface longitude-confirm" data-longitude-confirm aria-label="确认经度"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="option surface longitude-confirm" data-longitude-confirm aria-label="确认经度"><svg class="sample-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 16 16"><use href="#kubai-circle-check"></use></svg></button>
         </div>
         <p class="longitude-stepper-status" role="status" data-longitude-status>待确认</p>
       </div>`],

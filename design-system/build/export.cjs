@@ -8,7 +8,6 @@ const pages = {
   typography: 'site/typography.html',
   icons: 'site/icons.html',
   controls: 'site/controls.html',
-  samples: 'site/legacy-controls/index.html',
   layout: 'site/examples/layout.html'
 };
 const routes = new Map(Object.entries(pages).map(([id, file]) => [file, id]));
@@ -111,19 +110,16 @@ function pack() {
   }
 
   for (const [route, file] of Object.entries(pages)) docs[route] = pageHtml(file);
-  const inventory = readJson('site/icon-inventory.json').map((item) => ({
-    ...item, preview: item.preview ? asset(localRef('site/icons.html', item.preview).file) : null
-  }));
   return {
     docs, assets,
     siteData: {
       '../spec/standards.json': readJson('spec/standards.json'),
-      '../spec/rules.json': readJson('spec/rules.json'),
-      'icon-inventory.json': inventory
+      '../spec/rules.json': readJson('spec/rules.json')
     },
     notices: {
       fonts: read('library/typography/fonts/LICENSE-reference.md'),
-      icons: read('library/icons/PHOSPHOR-LICENSE.txt')
+      icons: read('library/icons/KUBAI-LICENSE.txt'),
+      legacyIconLicense: read('library/icons/PHOSPHOR-LICENSE.txt')
     }
   };
 }

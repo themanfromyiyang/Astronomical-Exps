@@ -100,22 +100,49 @@ function decorate(root){
   for(const surface of root.querySelectorAll('.surface')) surface.prepend(grainLayer.content.cloneNode(true));
 }
 
-function show(index){
-  for(const timer of timers.values()) clearInterval(timer);
+const materialSelect = document.getElementById('material-sample');
+const brandSelect = document.getElementById('brand-sample');
+const compact = document.getElementById('compact-components');
+const material = document.getElementById('material-samples');
+const layout = document.getElementById('layout-rule');
+const basicTab = document.getElementById('basic-tab');
+const layoutTab = document.getElementById('layout-tab');
+let category = 0;
+
+function activate(panel, tab) {
+  operationTip.hide();
+  for (const timer of timers.values()) clearInterval(timer);
   timers.clear();
   clearInterval(pressTimer);
-  [...sections.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  for (const item of [compact, material, layout]) item.hidden = item !== panel;
+  for (const item of [basicTab, ...sections.children, layoutTab]) {
+    item.setAttribute('aria-pressed', String(item === tab));
+  }
+}
+
+function show(index, sample = index === 2 ? 1 : 0) {
+  category = index;
+  activate(material, sections.children[index]);
+  document.getElementById('material-heading').textContent = svgSpecimens[index][0];
+  materialSelect.replaceChildren(...svgSpecimens[index][1].map(([name], i) => new Option(name, i)));
+  materialSelect.value = String(sample);
+  showMaterialSample();
+}
+
+function showMaterialSample() {
+  for (const timer of timers.values()) clearInterval(timer);
+  timers.clear();
+  clearInterval(pressTimer);
+  const [label, html] = svgSpecimens[category][1][materialSelect.selectedIndex];
   boards.forEach((board,i)=>{
     board.replaceChildren();
-    for(const [label,html] of svgSpecimens[index][1]){
-      const item=document.createElement('article');
-      item.className='card surface';
-      const heading=document.createElement('h3');
-      heading.textContent=label;
-      item.append(heading);
-      item.insertAdjacentHTML('beforeend',html);
-      board.append(item);
-    }
+    const item = document.createElement('article');
+    item.className = 'card surface';
+    const heading = document.createElement('h3');
+    heading.textContent = label;
+    item.append(heading);
+    item.insertAdjacentHTML('beforeend', html);
+    board.append(item);
     for(const radio of board.querySelectorAll('input[type=radio]')) radio.name+='-'+i;
     decorate(board);
   });
@@ -289,12 +316,20 @@ form.addEventListener('reset',event=>{
 });
 decorate(detail);
 update();
-const demoType=new URLSearchParams(location.search).get('type');
-show(demoType==='slider'?2:['tips','knowledge'].includes(demoType)?5:0);
-
-if(demoType==='knowledge'){
-  document.querySelector('.knowledge-disclosure').closest('article').scrollIntoView({block:'start'});
+const brandSamples = [...compact.querySelectorAll('.brand-specimens > div, .compact-demo-cell')];
+brandSelect.replaceChildren(...brandSamples.map((sample, i) => new Option(sample.querySelector('h3').textContent, i)));
+function showBrandSample() {
+  operationTip.hide();
+  brandSamples.forEach((sample, i) => { sample.hidden = i !== brandSelect.selectedIndex; });
 }
-if(demoType==='progress'){
-  document.querySelector('[data-progress-preview]').closest('article').scrollIntoView({block:'start'});
-}
+brandSelect.addEventListener('change', showBrandSample);
+materialSelect.addEventListener('change', showMaterialSample);
+basicTab.addEventListener('click', () => activate(compact, basicTab));
+layoutTab.addEventListener('click', () => activate(layout, layoutTab));
+showBrandSample();
+const demoType = new URLSearchParams(location.search).get('type');
+if (demoType === 'slider') show(2, 1);
+else if (demoType === 'knowledge' || demoType === 'tips') show(5);
+else if (demoType === 'progress') show(0, 1);
+else if (location.hash === '#layout-rule') activate(layout, layoutTab);
+else activate(compact, basicTab);

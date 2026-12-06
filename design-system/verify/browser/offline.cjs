@@ -1,3 +1,4 @@
+const { checkIconCatalog } = require('./icon-catalog.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -49,19 +50,9 @@ async function run() {
     report.checks.push('Navigation, typography roles, local font files and theme selection');
 
     await view.getByRole('link', { name: '图标总览' }).click();
-    await view.getByRole('button', { name: '浏览图标样本' }).click();
-    await view.locator('.icon').first().waitFor();
-    const allCount = await view.locator('#icon-count').textContent();
-    assert.match(allCount, /已登记 \d+ 项/);
-    assert((await view.locator('.duotone use').first().evaluate((icon) => icon.getBBox().width)) > 0);
-    await view.getByLabel('按格式筛选').selectOption('现有位图');
-    assert.notEqual(await view.locator('#icon-count').textContent(), allCount);
-    const thumbnail = view.locator('.icon img').first();
-    await thumbnail.scrollIntoViewIfNeeded();
-    assert((await thumbnail.evaluate(async (img) => { await img.decode(); return img.naturalWidth; })) > 0);
-    report.checks.push('Inline two-tone symbol, inventory filtering and a decoded local preview');
-
+    await checkIconCatalog(view);
     await view.getByRole('link', { name: '2D 控件' }).click();
+    await view.getByRole('button', { name: '布局样板' }).click();
     const layout = view.frameLocator('.layout-preview');
     const primary = layout.getByRole('button', { name: '开始观测' });
     await primary.waitFor();
@@ -83,10 +74,8 @@ async function run() {
       await primary.click();
       assert.equal(await layout.getByRole('status').textContent(), '观测已开始 · 第 ' + cycle + ' 次');
     }
-    await view.getByRole('link', { name: /独立打开样板/ }).click();
-    await view.getByRole('button', { name: '开始观测' }).waitFor();
-    await page.getByRole('link', { name: '返回 2D 控件' }).click();
-    await view.getByRole('link', { name: /打开 2D 控件样张/ }).click();
+    await view.getByRole('button', { name: '输入与读数' }).click();
+    await view.getByText('材质设置', { exact: true }).click();
     const strength = view.getByLabel(/颗粒强度/);
     await strength.press('End');
     assert.equal(await view.locator('#strength-value').textContent(), '32%');
@@ -99,11 +88,14 @@ async function run() {
     assert.equal(await dialog.getByRole('spinbutton').inputValue(), '67');
     await dialog.getByRole('button', { name: '确认并关闭' }).click();
     await dialog.waitFor({ state: 'hidden' });
-    await view.getByRole('link', { name: '页面布局规范' }).click();
+    await view.getByRole('button', { name: '布局样板' }).click();
     await view.locator('#rule-title').waitFor();
     await page.screenshot({ path: path.join(artifacts, 'controls.png') });
     report.checks.push('Embedded layout, repeated open/close and action, full preview and return, active 2D samples');
 
+    await page.goto(fileUrl + '#samples');
+    await view.getByRole('button', { name: '输入与读数' }).click();
+    assert(await view.getByRole('heading', { name: '输入与读数' }).isVisible());
     assert.deepEqual(errors, []);
     assert.deepEqual(report.unexpectedRequests, []);
     report.result = 'passed';
