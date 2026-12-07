@@ -13,7 +13,7 @@ npm run dev
 
 需要把站点作为单个文件发给别人时，在本目录运行 `npm run export`。产物为 `dist/astronomical-design-system.html`，保留所有栏目和可操作样张，字体、图标和规则数据均内嵌。独立运行 `npm run test:offline` 可重新导出并断网验证。
 
-改动规范 JSON 或 Kubai 图标目录后，运行 `npm run prepare:local` 同步本地预览数据。直接打开入口时使用随源码提供的数据，无需运行此命令。
+[规范目录](spec/README.md)集中维护字体、配色、图标、布局、控件和交互验收。改动规范 JSON 或 Kubai 图标目录后，运行 `npm run prepare:local` 同步现行字阶表和本地预览数据。直接打开入口时使用随源码提供的数据，无需运行此命令。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -25,6 +25,8 @@ npm run dev
 | [verify/](verify/) | 本地服务、静态 lint 和浏览器检查 |
 
 独立安装验证工具后执行 `npm run check`。在同一仓库已有 Playwright 时可以复用现有安装。独立安装命令如下。
+
+在本仓库搭建新网页时，从仓库根执行 `npm run check -- <入口.html>`。规范站的 `npm run lint` 和 `npm run check` 也会检查 Git 新增页面，并接受仓库相对路径或绝对路径。目录单独使用、没有 Git 基准时，请传入目录内的入口；新页检查使用 Python 3.10+ 启动本地服务并检查数字输入。
 
 ```sh
 npm ci

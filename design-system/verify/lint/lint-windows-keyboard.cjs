@@ -14,12 +14,13 @@ function hideKeyboard() {
     path.join(root, 'tools', 'show-touch-keyboard.ps1'), '-Hide'], { windowsHide: true, timeout: 10000 });
 }
 
-async function inspect(page, experiment) {
+async function inspect(page, experiment, frame = page, fieldsSelector = selector) {
   const seen = new Set(), tested = new Set();
   async function checkFields() {
-    const fields = page.locator(selector);
-    for (const field of await fields.all()) {
-      const key = await field.evaluate(el => el.id || el.getAttribute('aria-label') || el.outerHTML);
+    const fields = frame.locator(fieldsSelector);
+    for (const [index, field] of (await fields.all()).entries()) {
+      const label = await field.evaluate(el => el.id || el.getAttribute('aria-label') || el.outerHTML);
+      const key = experiments.includes(experiment) ? label : index + ' ' + label;
       seen.add(key);
       if (tested.has(key) || !await field.isVisible() || !await field.isEditable()) continue;
       assert.match(await field.getAttribute('inputmode') || '', /^(numeric|decimal)$/, key);
@@ -77,7 +78,7 @@ async function inspect(page, experiment) {
   return tested.size;
 }
 
-(async () => {
+async function main() {
   assert.equal(process.platform, 'win32', 'Requires an interactive Windows desktop and Microsoft Edge');
   const server = spawn(process.env.PYTHON || 'python', ['-u', 'tools/serve.py', '--port', '0'],
     { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true });
@@ -106,4 +107,7 @@ async function inspect(page, experiment) {
   } finally {
     try { await browser?.close(); } finally { server.kill(); }
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+}
+
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { inspect, selector };

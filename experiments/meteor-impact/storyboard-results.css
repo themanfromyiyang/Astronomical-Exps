@@ -57,7 +57,7 @@
 .observation-actions { justify-self: end; display: flex; gap: 12px; }
 #retry { display: grid; place-items: center; width: 74px; padding: 0; }
 #continue-experiment {
-  min-height: 72px; min-width: 180px; white-space: nowrap; font-size: 30px; font-weight: 600;
+  min-height: 72px; min-width: 180px; white-space: nowrap; font-size: var(--type-body); font-weight: 600;
   background: var(--gold); color: #241808; border-color: #fff2be;
   box-shadow: 0 0 28px #ffe49340;
 }

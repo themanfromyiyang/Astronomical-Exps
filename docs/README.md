@@ -14,9 +14,9 @@
 | --- | --- |
 | [当前实现与文档状态](CURRENT_STATUS.md) | 八个实验的默认入口、实现阶段、已知差距和工具验证边界 |
 | [各实验需求入口](../README.md#实验目录) | 八个实验的正式需求和待确认问题 |
-| [视觉规范](../Visual-Spec/README.md) | 画风、参考图和实验设计说明 |
+| [设计规范](../design-system/spec/README.md) | 共用设计要求、实验专项入口、自动检查与人工验收 |
 | [设计资料与前端参考](DESIGN_REFERENCES.md) | 设计词典、交互原则、图标和前端案例 |
-| [字体规范](../shared/typography/README.md) | 现行普惠体3.0、字号与数值排版、1920×1080映射；原始资料及历史基线从该入口查阅 |
+| [字体规范](../design-system/spec/TYPOGRAPHY.md) | 普惠体 3.0 的现行字号、字重、数值排版、画幅映射与白板验收要求 |
 | [公共组件](../shared/README.md) | 组件接口和预览入口 |
 | [组件使用规则](COMPONENT_POLICY.md) | 公共接口、实验适配和定制副本 |
 

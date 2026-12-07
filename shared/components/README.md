@@ -23,7 +23,7 @@
 
 两套品牌色由 [brand-themes.css](brand-themes.css) 提供，控件皮肤由 [brand-controls.css](brand-controls.css) 提供。宿主在页面根节点设置 `data-brand-theme="data"`（Data 08 蓝青）或 `data-brand-theme="analysis"`（Analysis 05 紫），即可让子树的控件和 Compact UI 一起换色。
 
-- 当前分配：Data 08 = 环形山、地球周长、日月食、火箭；Analysis 05 = 牛顿望远镜、陨石坑、傅科摆、光污染。
+- 各实验当前采用的主题及确认状态见[品牌色板的页面采用规则](../../design-system/spec/BRAND_COLOR_REFERENCES.md#页面采用规则)。
 - 科学语义色（光路、完成、警告、可放置目标、焦点）不随主题改义；控件表面、描边、文字、主次操作必须取自主题 token。
 - 几何随 `--brand-unit` 缩放，默认继承 `--type-unit`。1600×900 逻辑舞台的页面设为 1.2px 即可对齐 1920×1080 设计基准。
 - 只覆盖二维控件，不改变场景、模型和交互逻辑。

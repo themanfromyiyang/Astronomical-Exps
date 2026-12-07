@@ -1,4 +1,12 @@
 {
+  "TYPE-001": {
+    "title": "按钮文字使用现行字号与字重",
+    "scope": "八个实验的当页主次操作与右上跨页导航。",
+    "criteria": "在两种验收画幅读取按钮文字的计算样式，按所在舞台的比例核对 standards.json 中对应角色的字号与字重。每个实验在每种画幅至少采集一条按钮文字。",
+    "document": "TYPOGRAPHY.md",
+    "reportRule": "button-typography",
+    "experiments": "all"
+  },
   "LAYOUT-001": {
     "title": "面板开关后，操作位置保持不变并可继续使用",
     "scope": "同一视口下页面右下角的固定尺寸主次操作。",
@@ -14,6 +22,86 @@
         "height": 720
       }
     ],
-    "example": "site/examples/layout.html"
+    "example": "site/examples/layout.html",
+    "document": "CONTROL_LAYOUT.md"
+  },
+  "LAYOUT-002": {
+    "title": "圆角保持几何形状",
+    "scope": "八个实验已登记场景的可见圆角控件",
+    "criteria": "检查椭圆半径、非等比拉伸与背景裁切。",
+    "document": "INTERACTION.md",
+    "reportRule": "rounded-geometry",
+    "experiments": "all"
+  },
+  "LAYOUT-003": {
+    "title": "同组读数的条目与对齐",
+    "scope": "傅科摆的读数面板",
+    "criteria": "核对名称、顺序、间距和边界。",
+    "document": "INTERACTION.md",
+    "reportRule": "aligned-group",
+    "experiments": [
+      "foucault-pendulum"
+    ]
+  },
+  "LAYOUT-004": {
+    "title": "主体和读数可见",
+    "scope": "傅科摆和日月食的登记场景",
+    "criteria": "检查主体边界、面板遮挡与视角变化后的可见区域。",
+    "document": "INTERACTION.md",
+    "reportRule": "protected-content",
+    "experiments": [
+      "foucault-pendulum",
+      "solar-lunar-eclipses"
+    ]
+  },
+  "STATE-001": {
+    "title": "往返后恢复业务状态",
+    "scope": "月面环形山和火箭发射的登记场景",
+    "criteria": "比较恢复后的参数、读数与控件状态，再实际操作。",
+    "document": "INTERACTION.md",
+    "reportRule": "state-recovery",
+    "experiments": [
+      "lunar-crater-height",
+      "rocket-launch"
+    ]
+  },
+  "STATE-002": {
+    "title": "退出后能操作目标",
+    "scope": "光污染的登记面板",
+    "criteria": "关闭后点击下一目标，并验证点击结果。",
+    "document": "INTERACTION.md",
+    "reportRule": "operation-reachable",
+    "experiments": [
+      "light-pollution"
+    ]
+  },
+  "CONTROL-001": {
+    "title": "共享横向步骤条",
+    "scope": "采用该步骤条的四个实验",
+    "criteria": "核对当前步骤、尺寸、间距、文字、连接线和主题。",
+    "document": "VISUAL_SPEC.md",
+    "reportRule": "brand-stepper",
+    "experiments": [
+      "foucault-pendulum",
+      "lunar-crater-height",
+      "meteor-impact",
+      "earth-circumference"
+    ],
+    "requireVisible": true
+  },
+  "CONTROL-002": {
+    "title": "提示与聚光引导",
+    "scope": "登记的实验提示和控件示例",
+    "criteria": "按提示类型检查组成、目标、确认或关闭操作及可访问名称。",
+    "document": "VISUAL_SPEC.md",
+    "reportRule": "brand-tooltip",
+    "experiments": [
+      "lunar-crater-height",
+      "earth-circumference",
+      "newton-telescope",
+      "rocket-launch",
+      "ui-controls-demo"
+    ],
+    "brandOnly": true
   }
 }

@@ -4,12 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "python tools/serve.py",
-    "check": "python design-system/verify/lint/lint_numeric_input.py && python tools/check.py",
+    "check": "node design-system/verify/lint/check-project.cjs",
     "test": "python tools/test.py",
-    "test:browser": "node tools/smoke.cjs",
+    "test:browser": "node tools/smoke.cjs && node --test design-system/verify/lint/new-pages.test.cjs",
     "export": "python tools/export.py",
     "export:eight": "node tools/export-eight.cjs",
     "lint:layout": "node design-system/verify/lint/lint-segmented-layout.cjs",
+    "lint:typography": "node design-system/verify/lint/lint-new-pages.cjs typography",
+    "lint:icons": "node design-system/verify/lint/lint-new-pages.cjs icons",
+    "lint:controls": "node design-system/verify/lint/lint-new-pages.cjs controls",
     "lint:brand": "node design-system/verify/lint/lint-segmented-layout.cjs --brand-colors",
     "lint:numeric-input": "python design-system/verify/lint/lint_numeric_input.py",
     "lint:windows-keyboard": "npm run lint:numeric-input && node design-system/verify/lint/lint-windows-keyboard.cjs"

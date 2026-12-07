@@ -29,9 +29,27 @@ function localDataSource() {
     'globalThis.designSystemLocalData = ' + JSON.stringify(data) + ';\n';
 }
 
-if (require.main === module) {
-  fs.writeFileSync(path.join(root, spriteFile), controlSprite());
-  fs.writeFileSync(target, localDataSource());
+function typographyDocument() {
+  const { fontRoles, fontSizesPx } = JSON.parse(read('spec/standards.json'));
+  const table = [
+    '<!-- font-roles -->',
+    '| 用途 | 字号变量 | 基准字号 | 字重 |',
+    '| --- | --- | ---: | ---: |',
+    ...fontRoles.map(role =>
+      '| ' + [role.name, '`' + role.sizeToken + '`', fontSizesPx[role.sizeToken] + ' px', role.fontWeight].join(' | ') + ' |'),
+    '<!-- /font-roles -->'
+  ];
+  const document = read('spec/TYPOGRAPHY.md');
+  const region = /<!-- font-roles -->[\s\S]*?<!-- \/font-roles -->/g;
+  if (document.match(region)?.length !== 1) throw new Error('Expected one font-roles table in spec/TYPOGRAPHY.md');
+  return document.replace(region, () => table.join('\n'));
 }
 
-module.exports = { localDataSource, controlSprite };
+if (require.main === module) {
+  const document = typographyDocument();
+  fs.writeFileSync(path.join(root, spriteFile), controlSprite());
+  fs.writeFileSync(target, localDataSource());
+  fs.writeFileSync(path.join(root, 'spec/TYPOGRAPHY.md'), document);
+}
+
+module.exports = { localDataSource, controlSprite, typographyDocument };

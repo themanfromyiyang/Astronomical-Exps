@@ -9,7 +9,7 @@ h1 {font-size:var(--type-title);font-weight:500;letter-spacing:1px}
 .control span {font-size:var(--type-body);font-weight:400}
 .control output {font-size:var(--type-number);font-weight:500;min-width:52px}
 button {font-size:var(--type-body);font-weight:400;min-height:52px}
-.step-guide button {font-size:var(--type-action);font-weight:600;min-width:160px}
+.step-guide button {font-size:var(--type-body);font-weight:600;min-width:160px}
 .step-guide h2 {font-size:var(--type-data-label);font-weight:500}
 .step-guide p {font-size:var(--type-body);line-height:var(--type-leading);max-width:560px}
 .step-guide #status,.lunar-closeup footer,.lunar-closeup header span {font-size:var(--type-help);font-weight:300}

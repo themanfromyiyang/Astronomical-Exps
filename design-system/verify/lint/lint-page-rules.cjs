@@ -1,4 +1,32 @@
+const { designViewport, layoutPx } = require('../../spec/standards.json');
 const assert = require('node:assert/strict');
+
+async function clickFoucaultCity(page, id) {
+  // Clicking the SVG group via a locator can scroll the clipped stage before the click.
+  // Use the displayed hit circle, as a whiteboard user would.
+  const city = page.locator(`.city[data-id="${id}"]`);
+  const selector = `.city[data-id="${id}"] .hit`;
+  const measure = ({ selector, id, diagnostic }) => {
+    const node = document.querySelector(selector);
+    if (!node) return;
+    const box = node.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const target = document.elementFromPoint(x, y);
+    const hit = target?.closest('.city')?.dataset.id;
+    if (diagnostic || hit === id) return { x, y, hit, tag: target?.tagName };
+  };
+  let point;
+  try {
+    // The stage can still be rotating or returning from the parameters view.
+    point = await (await page.waitForFunction(measure, { selector, id })).jsonValue();
+  } catch (error) {
+    const last = await page.evaluate(measure, { selector, id, diagnostic: true });
+    throw new Error('City ' + id + ' unreachable: ' + JSON.stringify(last), { cause: error });
+  }
+  await page.mouse.click(point.x, point.y);
+  await city.and(page.locator('.selected')).waitFor();
+}
 
 async function checkRecovery(record, { state, read, expected }) {
   const actual = await read();
@@ -129,18 +157,18 @@ const scenarios = {
     if (buttons.some(button => button.box.y < bottom(data.group) - tolerance)) {
       problems.push('地球仪旋转按钮应位于读数面板下方');
     }
-    const expectedPanelTop = frame.y + frame.width * 48 / 1920;
+    const expectedPanelTop = frame.y + frame.width * layoutPx.edge / designViewport.width;
     if (Math.abs(data.group.y - expectedPanelTop) > tolerance) {
       problems.push('读数面板应对齐舞台顶部安全线');
     }
     record({ rule: 'readout-panel', state, latitude, buttons, problems });
     for (const [id, name, latitudeValue] of [['singapore', '新加坡', '1.35'], ['south', '南极', '90.00']]) {
-      await page.locator(`.city[data-id="${id}"]`).click();
+      await clickFoucaultCity(page, id);
       await page.waitForFunction(value => document.querySelector('#observationLatitude').textContent === value &&
         document.querySelector('#precessionReadout').getAttribute('aria-busy') === 'false', latitudeValue);
       const sample = await measureReadouts();
       if (['x', 'y', 'width', 'height'].some(key => Math.abs(sample.group[key] - data.group[key]) > tolerance)) {
-        record({ rule: 'readout-panel', state: name, problems: ['切换地点后读数面板应保持位置和尺寸'] });
+        record({ rule: 'readout-panel', state: name, initial: data.group, actual: sample.group, problems: ['切换地点后读数面板应保持位置和尺寸'] });
       }
       checkAlignedRow(record, {
         state: name, group: sample.group, items: sample.items.slice(1), tolerance,
@@ -362,4 +390,4 @@ async function inspectPageRules(page, experiment, tolerance, record) {
   await scenarios[experiment]?.(page, tolerance, record);
 }
 
-module.exports = { checkButtonTextPadding, checkRecovery, inspectPageRules };
+module.exports = { checkButtonTextPadding, checkRecovery, clickFoucaultCity, inspectPageRules };

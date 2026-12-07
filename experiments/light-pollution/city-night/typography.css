@@ -15,9 +15,9 @@ aside button,aside select {font-size:var(--type-body);font-weight:400;min-height
 .shade-choices {grid-template-columns:repeat(4,minmax(0,1fr));gap:.3cqw}
 .shade-choices button {font-size:var(--type-body);padding:.3cqw .1cqw;line-height:1.3}
 .panel-foot,.masthead small {font-size:var(--type-help);font-weight:300}
-aside .detail-button {font-size:var(--type-action);font-weight:600;min-height:3.4cqw}
+aside .detail-button {font-size:var(--type-body);font-weight:600;min-height:3.4cqw}
 
-.layout {--type-title:calc(48 * var(--type-unit));--type-body:calc(24 * var(--type-unit));--type-leading:calc(32 * var(--type-unit));--type-data-label:calc(30 * var(--type-unit));--type-number:calc(36 * var(--type-unit));--type-action:calc(36 * var(--type-unit));--type-help:calc(14 * var(--type-unit));}
+.layout {--type-title:calc(48 * var(--type-unit));--type-body:calc(24 * var(--type-unit));--type-leading:calc(32 * var(--type-unit));--type-data-label:calc(30 * var(--type-unit));--type-number:calc(36 * var(--type-unit));--type-help:calc(14 * var(--type-unit));}
 
 .editing-markers .marker{touch-action:none;cursor:grab}.editing-markers .marker:active{cursor:grabbing}.editing-markers .marker::before{outline:2px dashed #e8bc6b;outline-offset:4px}.marker-editor-bar{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:13;display:flex;align-items:center;gap:.5cqw;padding:.45cqw .65cqw;border:1px solid #d5deeb;background:#f3f6ffed;border-radius:.65cqw;color:#29446b;box-shadow:0 .2cqw .8cqw #07173044;white-space:nowrap}.marker-editor-bar span,.marker-editor-bar button{font-size:var(--type-help)}.marker-editor-bar button{color:#29446b;background:#dfe7f4;border:1px solid #a7bad3;min-height:2cqw}
 .lane-dev{position:absolute;z-index:13;left:1.5%;bottom:1.5%;display:flex;align-items:center;gap:8px}.lane-dev button,.lane-dev span{font-family:var(--font-ui);font-size:14px;line-height:1.2}.lane-dev button{color:#29446b;background:#f3f6ffed;border:1px solid #a7bad3;border-radius:8px;min-height:34px;padding:6px 12px;cursor:pointer}.lane-dev button:hover,.lane-dev button[aria-pressed=true]{background:#263f68;color:#fff;border-color:#263f68}.lane-dev div{display:flex;align-items:center;gap:8px}.lane-dev span{color:#f7f9ff;text-shadow:0 1px 4px #061020}

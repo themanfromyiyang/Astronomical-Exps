@@ -158,6 +158,16 @@
   color: var(--newton-muted);
 }
 /* ---- Primary / secondary actions ---- */
+.observatory .actions :is(.start-button, .reset-button),
+.observatory .observation-details .actions :is(.start-button, .reset-button),
+.observatory .assembly-reset,
+.observatory .assembly-next,
+.observatory #finish-mirrors,
+.observatory #finish-assembly {
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+
 .observatory .start-button,
 .observatory .newton-objective__confirm,
 .observatory .newton-completion-confirm,

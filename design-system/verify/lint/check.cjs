@@ -3,7 +3,8 @@ const { readFileSync, readdirSync, existsSync, statSync } = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { root } = require('../server.cjs');
-const { localDataSource, controlSprite } = require('../../build/local-data.cjs');
+const { localDataSource, controlSprite, typographyDocument } = require('../../build/local-data.cjs');
+const { checkDesignStyles, checkExperimentType } = require('./check-design-styles.cjs');
 
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const data = (file) => JSON.parse(read(file));
@@ -38,20 +39,26 @@ function visit(dir, zones) {
 
 visit('library', ['library']);
 visit('site', ['site', 'library', 'spec']);
+assert.equal(read('spec/TYPOGRAPHY.md').replace(/\r\n/g, '\n'), typographyDocument(),
+  'Stale typography table: run npm run prepare:local');
 assert(read('site/local-data.js').replace(/\r\n/g, '\n') === localDataSource(),
   'Local site data is stale: run npm run prepare:local');
 assert.equal(read('library/icons/duotone.svg').replace(/\r\n/g, '\n'), controlSprite(), 'Run npm run prepare:local to refresh the icon sprite');
 const roles = data('spec/standards.json');
-const typography = read('library/typography/typography.css');
 const fonts = data('library/typography/fonts/manifest.json');
 for (const font of fonts.fonts) {
   const file = path.join(root, 'library/typography/fonts', font.file);
   assert.equal(statSync(file).size, font.bytes, font.file);
   assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), font.sha256, font.file);
 }
-for (const [, , token, weight] of roles.fontRoles) {
-  assert(typography.includes(token + ':'), 'unknown typography token: ' + token);
-  assert(fonts.fonts.some((font) => font.weight === weight), 'unavailable font weight: ' + weight);
+for (const { name, sizeToken, fontWeight } of roles.fontRoles) {
+  assert(roles.fontSizesPx[sizeToken] > 0, name + ': unknown size token ' + sizeToken);
+  assert(fonts.fonts.some((font) => font.weight === fontWeight), name + ': unavailable weight ' + fontWeight);
+}
+checkDesignStyles(path.join(root, 'library'), roles);
+if (process.argv.includes('--project')) {
+  checkDesignStyles(path.resolve(root, '../shared'), roles);
+  checkExperimentType(path.resolve(root, '..'), roles);
 }
 const experiments = new Set(roles.experiments.map(([name]) => name));
 assert.equal(experiments.size, 8);
@@ -60,9 +67,18 @@ for (const item of icons) {
   assert(experiments.has(item.experiment) && item.source.startsWith('experiments/' + item.experiment + '/'));
   if (item.preview) checkedLocal('site/icons.html', item.preview, ['site']);
 }
-for (const [id, rule] of Object.entries(data('spec/rules.json'))) {
+const rules = data('spec/rules.json');
+assert(rules['LAYOUT-001'].viewports.length > 0);
+for (const [id, rule] of Object.entries(rules)) {
   assert.match(id, /^[A-Z]+-\d{3}$/);
-  assert(rule.title && rule.scope && rule.criteria && rule.viewports.length > 0);
-  checkedLocal('README.md', rule.example, ['site']);
+  assert(rule.title && rule.scope && rule.criteria, id);
+  checkedLocal('spec/rules.json', rule.document, ['spec']);
+  if (id === 'LAYOUT-001') {
+    checkedLocal('README.md', rule.example, ['site']);
+  } else {
+    assert(rule.reportRule, id + ': missing browser report rule');
+    assert(rule.experiments === 'all' || (Array.isArray(rule.experiments) && rule.experiments.length &&
+      rule.experiments.every(name => experiments.has(name) || name === 'ui-controls-demo')), id + ': invalid coverage');
+  }
 }
-console.log('PASS: local HTML/CSS assets, font integrity and tokens, icon inventory, rule references');
+console.log('PASS: local assets, fonts, design sizes, palette tokens, icon contrast and rule references');

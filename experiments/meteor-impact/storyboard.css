@@ -94,7 +94,7 @@ h1 { margin: 0; font-size: 48px; font-weight: 500; }
 
 #start { height: 600px; top: 556px; border-color: transparent; background: transparent; }
 #start:hover:not(:disabled) { background: transparent; border-color: transparent; }
-#start span { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 36px; font-weight: 600; text-shadow: 0 2px 16px #040a12; animation: prompt 2.2s ease-in-out infinite alternate; }
+#start span { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: var(--type-body); font-weight: 600; text-shadow: 0 2px 16px #040a12; animation: prompt 2.2s ease-in-out infinite alternate; }
 @keyframes prompt { from { opacity: .56; } to { opacity: 1; } }
 #controls { position: absolute; inset: 230px auto auto 1180px; width: 460px; animation: reveal .25s ease-out; }
 h2, h3, p { margin: 0; }
@@ -125,7 +125,7 @@ h2, h3, p { margin: 0; }
   pointer-events: none;
 }
 #selection-toast:empty { opacity: 0; }
-#fire { position: absolute; right: 53px; bottom: 35px; min-width: 262px; height: 78px; font-size: 36px; font-weight: 600; }
+#fire { position: absolute; right: 53px; bottom: 35px; min-width: 262px; height: 78px; font-size: var(--type-body); font-weight: 600; }
 #fire:disabled { color: #9aabbe; background: #15243a; }
 #fire:not(:disabled) { background: var(--gold); color: #241808; border-color: #fff2be; box-shadow: 0 0 28px #ffe49340; }
 #fire b { font-weight: inherit; }

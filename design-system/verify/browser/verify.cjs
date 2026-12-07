@@ -4,6 +4,7 @@ const { mkdir, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { root, serve } = require('../server.cjs');
+const { designViewport, layoutPx, fontSizesPx, fontRoles } = require('../../spec/standards.json');
 const rule = require('../../spec/rules.json')['LAYOUT-001'];
 
 async function main() {
@@ -47,9 +48,9 @@ async function main() {
           scrollHeight: document.documentElement.scrollHeight
         };
       });
-      const unit = geometry.width / 1920;
-      for (const [key, size] of Object.entries({ height: 1080, left: 48, top: 48, right: 48, navHeight: 64 })) {
-        assert(Math.abs(geometry[key] - size * unit) <= 1, page.url() + ': ' + key);
+      const unit = geometry.width / designViewport.width;
+      for (const [key, size] of Object.entries({ height: designViewport.height, left: layoutPx.edge, top: layoutPx.edge, right: layoutPx.edge, navHeight: layoutPx['action-height'] })) {
+        assert(Math.abs(geometry[key] - size * unit) <= rule.toleranceCssPx, page.url() + ': ' + key);
       }
       assert(geometry.scrollWidth <= page.viewportSize().width && geometry.scrollHeight <= page.viewportSize().height);
       assert.doesNotMatch(await page.locator('body').innerText(), /八个实验|按实验|experiments\//);
@@ -68,14 +69,20 @@ async function main() {
       assert.equal(await page.locator('.reading-panels > section:visible').getAttribute('id'), id);
       await checkCatalogLayout();
     }
-    assert.equal(await page.locator('.type-row').count(), 8);
-    assert.deepEqual(await page.locator('.type-sample').evaluateAll((items) => items.map((item) => getComputedStyle(item).fontWeight)), ['500', '300', '400', '500', '500', '600', '400', '300']);
+    assert.equal(await page.locator('.type-row').count(), fontRoles.length);
+    const sizes = await page.locator('.type-sample').evaluateAll(items => items.map(item => parseFloat(getComputedStyle(item).fontSize)));
+    const fontScale = Math.min(page.viewportSize().width / designViewport.width, page.viewportSize().height / designViewport.height);
+    fontRoles.forEach((role, i) => {
+      const expected = fontSizesPx[role.sizeToken] * fontScale;
+      assert(Math.abs(sizes[i] - expected) <= rule.toleranceCssPx, role.name + ': expected ' + expected + 'px, got ' + sizes[i]);
+    });
+    assert.deepEqual(await page.locator('.type-sample').evaluateAll((items) => items.map((item) => getComputedStyle(item).fontWeight)), fontRoles.map(role => String(role.fontWeight)));
     const fontWeights = await page.evaluate(async () => {
       await document.fonts.ready;
       return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => String(font.weight)).sort();
     });
     assert.deepEqual(fontWeights, ['300', '400', '500', '600']);
-    assert.equal(await page.getByText('选择观测点，读取刻度。', { exact: true }).evaluate((item) => getComputedStyle(item).lineHeight), (32 * 1280 / 1920).toFixed(4) + 'px');
+    assert.equal(await page.getByText('选择观测点，读取刻度。', { exact: true }).evaluate((item) => getComputedStyle(item).lineHeight), (fontSizesPx['--type-leading'] * page.viewportSize().width / designViewport.width).toFixed(4) + 'px');
     const actionInks = await page.locator('.type-actions .brand-action').evaluateAll((items) => items.map((item) => getComputedStyle(item).color));
     assert.notEqual(actionInks[0], actionInks[1], 'main and secondary inks');
     const sheet = page.locator('#themes');
@@ -129,12 +136,12 @@ async function main() {
       report.rules.push(result);
       const baseline = await Promise.all([primary.boundingBox(), secondary.boundingBox()]);
       assert(baseline.every(Boolean));
-      const expectedHeight = 64 * viewport.width / 1920;
+      const expectedHeight = layoutPx['action-height'] * viewport.width / designViewport.width;
       assert(Math.abs(baseline[0].height - expectedHeight) <= rule.toleranceCssPx, 'main action height');
       const typeSize = (item) => item.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
       result.fontSizes = { title: await typeSize(page.getByRole('heading', { level: 1 })), action: await typeSize(primary) };
-      assert(Math.abs(result.fontSizes.title - 48 * viewport.width / 1920) <= rule.toleranceCssPx, 'title font scale');
-      assert(Math.abs(result.fontSizes.action - 24 * viewport.width / 1920) <= rule.toleranceCssPx, 'action font scale');
+      assert(Math.abs(result.fontSizes.title - fontSizesPx['--type-title'] * viewport.width / designViewport.width) <= rule.toleranceCssPx, 'title font scale');
+      assert(Math.abs(result.fontSizes.action - fontSizesPx['--type-body'] * viewport.width / designViewport.width) <= rule.toleranceCssPx, 'action font scale');
       function note(phase, boxes) {
         result.states.push({ phase, primary: boxes[0], secondary: boxes[1] });
         boxes.forEach((box, index) => {

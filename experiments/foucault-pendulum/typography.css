@@ -8,13 +8,12 @@ button,input,select,textarea { font-family:var(--font-ui); }
 .city text,.city .name,.city .coord,.latitude-overlay .lat-label {font-family:var(--font-ui)}
 .city .name {font-size:var(--type-body);font-weight:500}
 .city .coord,.latitude-overlay .lat-label {font-size:15px;font-weight:400}
-#paramButton .parameter-button-label {font-size:var(--type-body);font-weight:400}
+#paramButton .parameter-button-label {font-size:var(--type-body);font-weight:600}
 .fp-parameter-dialog h2 {font-size:var(--type-title);font-weight:500}
 .fp-parameter-settings legend,.fp-period h3 {font-size:var(--type-data-label);font-weight:600}
 .fp-options button {font-size:var(--type-number);font-weight:500}
 .fp-period output {font:inherit}
-.fp-parameter-settings footer button {font-size:var(--type-body);font-weight:400}
-.fp-parameter-settings footer [data-apply] {font-size:var(--type-action);font-weight:600}
+.fp-parameter-settings footer button {font-size:var(--type-body);font-weight:600}
 .fp-chalk-caption {font-family:var(--font-ui);font-size:var(--type-body);font-weight:400}
 .fp-demo-speed button {font-size:var(--type-body);font-weight:400}
 .fp-dimension-label {font-family:var(--font-ui);font-weight:500}
@@ -25,7 +24,7 @@ button,input,select,textarea { font-family:var(--font-ui); }
 .precession-readout .latitude-metric dt {font-size:var(--type-data-label);font-weight:500}
 .precession-readout output {font-size:var(--type-number);font-weight:500}
 .precession-readout .metric-unit {font-size:var(--type-body);font-weight:400}
-.stage-next {font-size:var(--type-action);font-weight:600;min-height:62px}
+.stage-next {font-size:var(--type-body);font-weight:600;min-height:62px}
 
 .fp-reference-caption {font-family:var(--font-ui);font-size:var(--type-body);font-weight:400;fill:#d2e5fa}
 

@@ -5,6 +5,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      windows_keyboard_pages: ${{ steps.project_check.outputs.windows_keyboard_pages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,14 +21,41 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+        id: project_check
+        env:
+          NEW_PAGE_WINDOWS_JOB: '1'
+          FULL_EXPERIMENT_LINT: '1'
+          NEW_PAGE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          NEW_PAGE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       - run: npm test
       - run: npm run export -- newton-telescope
       - run: npm run export -- light-pollution
       - run: npm run test:browser
-      - run: npm run lint:brand
       - name: Changed scope (maintainer review report)
         if: github.event_name == 'pull_request'
         env:
           REVIEW_BASE: ${{ github.event.pull_request.base.sha }}
           REVIEW_BRANCH: ${{ github.head_ref }}
         run: python tools/check_scope.py --base "$REVIEW_BASE" --branch "$REVIEW_BRANCH"
+
+  new-page-keyboard:
+    needs: verify
+    if: ${{ !cancelled() && needs.verify.outputs.windows_keyboard_pages != '' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Verify new pages on Windows with the native input pane
+        run: node design-system/verify/lint/lint-new-pages.cjs all
+        env:
+          NEW_PAGE_KEYBOARD_TARGETS: ${{ needs.verify.outputs.windows_keyboard_pages }}

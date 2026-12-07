@@ -12,7 +12,7 @@ button,select,.factor-picker,.viewbar #pairTitle,.viewbar nav button {font-size:
 .inline-settings label>span {font-size:var(--type-body);font-weight:400}
 .inline-settings select {font-size:var(--type-body);min-height:44px}
 .viewport header {align-items:flex-start;gap:12px}
-#launch,.experiment-controls .launch {font-size:var(--type-action);font-weight:600;min-width:260px;min-height:62px}
+#launch,.experiment-controls .launch {font-size:var(--type-body);font-weight:600;min-width:260px;min-height:62px}
 .workspace>footer,#conditionSummary,.settings-note,#records .record-note {font-size:var(--type-help);font-weight:300}
 .workspace>footer {flex-wrap:wrap;gap:4px 18px}
 #boundaryNote {white-space:normal}

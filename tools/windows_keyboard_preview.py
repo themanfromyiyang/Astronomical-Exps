@@ -37,7 +37,8 @@ class WindowsKeyboardPreview(SimpleHTTPRequestHandler):
         # length for both GET and HEAD. Static files on disk remain portable.
         if name.lower() == 'content-type':
             self.keyboard_script = (
-                value == 'text/html' and urlsplit(self.path).path.startswith(('/experiments/', '/previews/'))
+                value == 'text/html' and (getattr(self.server, 'lint_pages', False)
+                                         or urlsplit(self.path).path.startswith(('/experiments/', '/previews/')))
                 and 'HeadlessChrome/' not in self.headers.get('User-Agent', '')
             )
         if name.lower() == 'content-length' and getattr(self, 'keyboard_script', False):

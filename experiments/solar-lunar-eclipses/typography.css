@@ -8,12 +8,12 @@ button,select {font-size:var(--type-body);font-weight:400}
 .lesson h1,.stage-name {font-size:var(--type-title);font-weight:500}
 .lesson p,.orbit-controls p {font-size:var(--type-body);line-height:var(--type-leading);font-weight:400}
 #eventTypes button {font-size:var(--type-body);font-weight:400}
-#courseNext,#enter {font-size:var(--type-action);font-weight:600;min-height:54px}
-#continuousPlay,#restartEvent,#surfaceZoom {font-size:var(--type-body);font-weight:400}
+#courseNext,#enter,#continuousPlay {font-size:var(--type-body);font-weight:600;min-height:54px}
+#surfaceZoom {font-size:var(--type-body);font-weight:400}
 #observerPrompt {font-size:var(--type-body);font-weight:400}
 #shadowLegend,.sky-caption,.scrub-label {font-size:var(--type-help);font-weight:300}
 #observationYearValue,#phiValue {font-size:var(--type-number);font-weight:500}
 
 #experimentTitle {font-size:var(--type-title);font-weight:500}
 
-#continuousPlay {font-size:var(--type-action);font-weight:600;min-height:54px}
+#restartEvent {font-size:var(--type-body);font-weight:600}

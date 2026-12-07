@@ -10,6 +10,8 @@ body .stage {
   --control-night: var(--brand);
 }
 body .earth-stage-actions .stage-next {
+  font-size: var(--type-body);
+  font-weight: 600;
   background: var(--brand-highlight);
   border-color: var(--brand-60);
   color: var(--brand-ink);

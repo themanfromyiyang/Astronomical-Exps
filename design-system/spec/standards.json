@@ -1,66 +1,98 @@
 {
+  "designViewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fontFamily": "Alibaba PuHuiTi 3",
+  "fontSizesPx": {
+    "--type-title": 48,
+    "--type-body": 24,
+    "--type-leading": 32,
+    "--type-data-label": 30,
+    "--type-number": 36,
+    "--type-help": 14
+  },
   "fontRoles": [
-    [
-      "一级标题",
-      "观测与记录",
-      "--type-title",
-      500,
-      "标题使用主题文字色。"
-    ],
-    [
-      "副标题",
-      "读取本次实验的观测数据",
-      "--type-body",
-      300,
-      "现行层级靠字重区分，无全局透明度定值。"
-    ],
-    [
-      "正文",
-      "选择观测点，读取刻度。",
-      "--type-body",
-      400,
-      "正文行距使用 --type-leading。"
-    ],
-    [
-      "数据标签",
-      "实验读数",
-      "--type-data-label",
-      500,
-      "跟随读数面板文字色。"
-    ],
-    [
-      "数字读数",
-      "36.42 °",
-      "--type-number",
-      500,
-      "等宽数字，数值与单位留空格。"
-    ],
-    [
-      "当页主次操作",
-      "开始观测",
-      "--type-body",
-      600,
-      "通过主题填充、文字及描边区分主次。"
-    ],
-    [
-      "右上跨页导航",
-      "查看下一阶段",
-      "--type-body",
-      400,
-      "使用低强调描边方案。"
-    ],
-    [
-      "辅助信息",
-      "示意值，仅供操作演示",
-      "--type-help",
-      300,
-      "没有全局透明度值；本页不新增。"
-    ]
+    {
+      "name": "一级标题",
+      "sample": "观测与记录",
+      "sizeToken": "--type-title",
+      "fontWeight": 500,
+      "note": "标题使用主题文字色。",
+      "sharedLayoutSelector": ".experiment-layout__title",
+      "experimentSelectors": {
+        "foucault-pendulum": ".fp-parameter-dialog h2",
+        "lunar-crater-height": "h1",
+        "meteor-impact": ".topbar h1",
+        "earth-circumference": ".experiment-heading h1",
+        "light-pollution": ".masthead",
+        "solar-lunar-eclipses": "#experimentTitle",
+        "newton-telescope": ".experiment-heading h1",
+        "rocket-launch": "h1"
+      }
+    },
+    {
+      "name": "副标题",
+      "sample": "读取本次实验的观测数据",
+      "sizeToken": "--type-body",
+      "fontWeight": 300,
+      "note": "现行层级靠字重区分，无全局透明度定值。"
+    },
+    {
+      "name": "正文",
+      "sample": "选择观测点，读取刻度。",
+      "sizeToken": "--type-body",
+      "fontWeight": 400,
+      "note": "正文行距使用 --type-leading。",
+      "experimentSelector": "body"
+    },
+    {
+      "name": "数据标签",
+      "sample": "实验读数",
+      "sizeToken": "--type-data-label",
+      "fontWeight": 500,
+      "note": "跟随读数面板文字色。"
+    },
+    {
+      "name": "数字读数",
+      "sample": "36.42 °",
+      "sizeToken": "--type-number",
+      "fontWeight": 500,
+      "note": "等宽数字，数值与单位留空格。"
+    },
+    {
+      "name": "当页主次操作",
+      "sample": "开始观测",
+      "sizeToken": "--type-body",
+      "fontWeight": 600,
+      "note": "通过主题填充、文字及描边区分主次。",
+      "sharedLayoutSelector": ".experiment-action"
+    },
+    {
+      "name": "右上跨页导航",
+      "sample": "查看下一阶段",
+      "sizeToken": "--type-body",
+      "fontWeight": 400,
+      "note": "使用低强调描边方案。",
+      "sharedLayoutSelector": ".experiment-layout__status .experiment-action"
+    },
+    {
+      "name": "辅助信息",
+      "sample": "示意值，仅供操作演示",
+      "sizeToken": "--type-help",
+      "fontWeight": 300,
+      "note": "没有全局透明度值；本页不新增。"
+    }
   ],
+  "iconGeometry": {
+    "sizesPx": [20, 24, 32],
+    "minTargetPx": 44,
+    "disabledOpacity": 0.48
+  },
   "icons": [
     "48 × 48 设计网格，四周 2 px 安全区。主形识别，辅形补充，使用同色相两档面性构造。",
-    "图形 20 / 24 / 32 px，点击热区至少 44 × 44 px；页面级主次操作另按页面布局约定。",
-    "主形对实际底色 ≥ 3:1，装饰辅形 ≥ 1.3:1。禁用整体透明度 .48 属于图标状态规则，不是全局字体透明度。",
+    "图形 {sizes} px，点击热区至少 {target} × {target} px；页面级主次操作另按页面布局约定。",
+    "主形对实际底色 ≥ {strong}:1，装饰辅形 ≥ {soft}:1。禁用图标的整体透明度为 {opacity}。",
     "图标库保留 Kubai Flat Duotone 的静态构形。选中图标后，在浅底、深底和选中底上对照主题配色。",
     "主形约占 55–70%，辅形约占 30–45%。不使用描边构造、投影、渐变、高光或硬编码品牌色；语义状态色按原有成功、失败、警告、信息例外处理。",
     "浅底图文并排：ink / 60。浅 13 档独立图标：brand / 60。浅 22、40、60 档或渐变独立图标：ink / brand。",
@@ -124,5 +156,71 @@
       "章节、按住打气、发射暂停、拖轴、标签、提示与记录翻页",
       "index.html"
     ]
-  ]
+  ],
+  "layoutPx": {
+    "edge": 48,
+    "title-width": 560,
+    "status-width": 760,
+    "action-height": 64,
+    "action-gap": 16,
+    "action-radius": 12,
+    "primary-width": 192,
+    "secondary-width": 128,
+    "content-top": 144,
+    "content-bottom": 144
+  },
+  "horizontalStepper": {
+    "height": 56,
+    "gap": 24,
+    "markerDiameter": 40,
+    "markerGap": 10,
+    "fontSize": 24,
+    "fontWeight": 600,
+    "padding": {
+      "Top": 8,
+      "Right": 12,
+      "Bottom": 8,
+      "Left": 8
+    },
+    "connectorLength": 16,
+    "connectorThickness": 2,
+    "connectorColor": "--brand-40",
+    "dashPattern": "4 3"
+  },
+  "iconContrast": {
+    "minStrong": 3,
+    "minSoft": 1.3,
+    "solidSurfaces": [
+      {
+        "background": "--brand-13",
+        "strong": "--brand",
+        "soft": "--brand-60"
+      },
+      {
+        "background": "--brand-22",
+        "strong": "--brand-ink",
+        "soft": "--brand"
+      },
+      {
+        "background": "--brand-40",
+        "strong": "--brand-ink",
+        "soft": "--brand"
+      },
+      {
+        "background": "--brand-60",
+        "strong": "--brand-ink",
+        "soft": "--brand"
+      },
+      {
+        "background": "--brand-surface",
+        "strong": "--brand-13",
+        "soft": "--brand-60"
+      },
+      {
+        "background": "--brand",
+        "strong": "--brand-13",
+        "soft": "--brand-40"
+      }
+    ]
+  }
 }

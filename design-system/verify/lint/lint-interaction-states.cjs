@@ -1,5 +1,6 @@
+const { designViewport, layoutPx } = require('../../spec/standards.json');
 const assert = require('node:assert/strict');
-const { checkButtonTextPadding, checkRecovery, inspectPageRules } = require('./lint-page-rules.cjs');
+const { checkButtonTextPadding, checkRecovery, clickFoucaultCity, inspectPageRules } = require('./lint-page-rules.cjs');
 const { inspectTooltips, acknowledgeSpotlight, checkNewtonMountTooltips } = require('./lint-brand-tooltip.cjs');
 const boxDimensions = ['x', 'y', 'width', 'height'];
 
@@ -15,7 +16,7 @@ const scenarios = {
   'foucault-pendulum': async page => {
     const trigger = page.locator('#paramButton');
     const dialog = page.locator('#parameterDialog');
-    await page.locator('.city[data-id=shanghai]').click();
+    await clickFoucaultCity(page, 'shanghai');
     return {
       name: '单摆参数开合', anchors: [trigger],
       forward: () => trigger.click(), back: () => page.keyboard.press('Escape'),
@@ -100,9 +101,9 @@ const scenarios = {
       await stage.waitFor();
       await date.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
       const frame = await stage.boundingBox();
-      const scale = frame.width / 1920;
-      const edge = 48 * scale;
-      const height = 64 * scale;
+      const scale = frame.width / designViewport.width;
+      const edge = layoutPx.edge * scale;
+      const height = layoutPx['action-height'] * scale;
       const [titleBox, progressBox, dateBox, tabsBox, orbitBox, earthBox] =
         await Promise.all([title, progress, date, tabs, orbit, earth].map(item => item.boundingBox()));
       function aligned(actual, expected, label) {
@@ -324,19 +325,19 @@ const additionalScenarios = {
         await panel.waitFor();
         await next.waitFor();
         const frame = await stage.boundingBox();
-        const scale = frame.width / 1920;
+        const scale = frame.width / designViewport.width;
         const [panelBox, backBox, nextBox, ...rodBoxes] = await Promise.all(
           [panel, back, next, ...rods].map(control => control.boundingBox()));
         const closeTo = (actual, expected, label) =>
           assert.ok(Math.abs(actual - expected) <= 1, `${label}: ${actual} vs ${expected}`);
-        closeTo(panelBox.y - frame.y, 144 * scale, 'Observation panel top');
+        closeTo(panelBox.y - frame.y, layoutPx['content-top'] * scale, 'Observation panel top');
         for (const box of [panelBox, nextBox])
-          closeTo(frame.x + frame.width - box.x - box.width, 48 * scale, 'Right inset');
-        closeTo(frame.y + frame.height - nextBox.y - nextBox.height, 48 * scale, 'Action bottom inset');
-        closeTo(nextBox.x - backBox.x - backBox.width, 16 * scale, 'Action gap');
+          closeTo(frame.x + frame.width - box.x - box.width, layoutPx.edge * scale, 'Right inset');
+        closeTo(frame.y + frame.height - nextBox.y - nextBox.height, layoutPx.edge * scale, 'Action bottom inset');
+        closeTo(nextBox.x - backBox.x - backBox.width, layoutPx['action-gap'] * scale, 'Action gap');
         closeTo(backBox.y, nextBox.y, 'Action alignment');
         for (const box of [backBox, nextBox, ...rodBoxes])
-          closeTo(box.height, 64 * scale, 'Control height');
+          closeTo(box.height, layoutPx['action-height'] * scale, 'Control height');
         for (const [index, box] of rodBoxes.entries()) {
           closeTo(box.y, rodBoxes[0].y, 'Rod control alignment');
           if (index) assert.ok(box.x >= rodBoxes[index - 1].x + rodBoxes[index - 1].width);
@@ -479,11 +480,11 @@ const additionalScenarios = {
         const bounds = await page.locator('#stage').boundingBox();
         const button = await toggle.boundingBox();
         const window = await aperture.boundingBox();
-        const scale = bounds.width / 1920;
+        const scale = bounds.width / designViewport.width;
         const aligned = [
           window.x - bounds.x, bounds.y + bounds.height - window.y - window.height,
           bounds.x + bounds.width - button.x - button.width, button.y - bounds.y
-        ].every(gap => Math.abs(gap - 48 * scale) <= 1);
+        ].every(gap => Math.abs(gap - layoutPx.edge * scale) <= 1);
         if (!aligned || await page.locator('.observer-caption').count()) {
           throw Error('if 按钮或地面圆窗未对齐安全线，或仍显示食相说明');
         }
@@ -589,7 +590,7 @@ const additionalScenarios = {
     await speed.fill('16.7');
     const initialSpeed = await speed.inputValue();
     await page.evaluate(() => document.fonts.ready);
-    const minimum = 16 * page.viewportSize().width / 1920;
+    const minimum = 16 * page.viewportSize().width / designViewport.width;
     const checkLabel = (state, button) => checkButtonTextPadding(record, {
       state: '高山大炮 / ' + state, button, minimum
     });

@@ -3,16 +3,20 @@ const { spawn } = require('node:child_process');
 const { mkdirSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { inspectInteraction } = require('./lint-interaction-states.cjs');
+const { clickFoucaultCity } = require('./lint-page-rules.cjs');
 const { inspectPalette, pages: brandPages } = require('./lint-brand-palette.cjs');
 const { inspectStepper, stepperHosts } = require('./lint-brand-stepper.cjs');
 const { inspectTooltips, acknowledgeSpotlight } = require('./lint-brand-tooltip.cjs');
 
+const { measure, segmentProblems } = require('./segmented-controls.cjs');
 const { inspectRoundedGeometry } = require('./lint-rounded-geometry.cjs');
+const { inspectButtonType } = require('./lint-button-type.cjs');
 
 const root = resolve(__dirname, '../../..');
-const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
-const tolerance = 1;
-const experiments = ['foucault-pendulum', 'lunar-crater-height', 'meteor-impact', 'earth-circumference', 'light-pollution', 'solar-lunar-eclipses', 'newton-telescope', 'rocket-launch'];
+const { designViewport, layoutPx, experiments: experimentList } = require('../../spec/standards.json');
+const ruleCatalog = require('../../spec/rules.json');
+const { viewports, toleranceCssPx: tolerance } = ruleCatalog['LAYOUT-001'];
+const experiments = experimentList.map(([id]) => id);
 
 async function startServer(server) {
   return new Promise((resolve, reject) => {
@@ -31,46 +35,13 @@ async function startServer(server) {
   });
 }
 
-async function measure(page) {
-  return page.evaluate(selector => {
-    const visible = element => {
-      const rect = element.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility === 'visible';
-    };
-    const optionSelector = 'button, label, [role=tab], [role=radio]';
-    return [...document.querySelectorAll(selector)].flatMap(group => {
-      if (!visible(group)) return [];
-      const options = [...group.children].filter(child => child.matches(optionSelector) && visible(child));
-      if (options.length < 2) return [];
-      const surfaces = options.map(option => option.matches('label')
-        ? option.querySelector('input[type=radio] + span') || option : option);
-      const rects = surfaces.map(surface => surface.getBoundingClientRect()).sort((a, b) => a.left - b.left);
-      const first = rects[0];
-      const last = rects.at(-1);
-      if (last.left - first.left < 1 ||
-        rects.some(rect => rect.top >= first.bottom || rect.bottom <= first.top)) return [];
-      const frame = group.getBoundingClientRect();
-      const gaps = rects.slice(1).map((rect, i) => rect.left - rects[i].right);
-      const name = group.getAttribute('aria-label') ||
-        group.closest('fieldset')?.querySelector('legend')?.textContent?.trim() ||
-        group.id || group.className;
-      return [{
-        name, options: options.map(option => option.getAttribute('aria-label') || option.textContent.trim()),
-        left: first.left - frame.left, right: frame.right - last.right,
-        top: Math.min(...rects.map(rect => rect.top)) - frame.top,
-        bottom: frame.bottom - Math.max(...rects.map(rect => rect.bottom)), gaps
-      }];
-    });
-  }, selectors);
-}
-
 async function inspectEclipseLayout(page, lunar) {
-  return page.evaluate(({ lunar, tolerance }) => {
+  return page.evaluate(({ lunar, tolerance, edge, baseWidth }) => {
     const stage = document.querySelector('#stage').getBoundingClientRect();
     const heading = document.querySelector('#experimentTitle');
     const title = heading.getBoundingClientRect();
     const style = getComputedStyle(heading);
-    const safetyInset = stage.width * 48 / 1920;
+    const safetyInset = stage.width * edge / baseWidth;
     const problems = [];
     if (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none') {
       problems.push('标题存在背景');
@@ -102,7 +73,7 @@ async function inspectEclipseLayout(page, lunar) {
       }
     }
     return problems;
-  }, { lunar, tolerance });
+  }, { lunar, tolerance, edge: layoutPx.edge, baseWidth: designViewport.width });
 }
 
 async function main() {
@@ -110,6 +81,21 @@ async function main() {
   const samples = [], failures = [], coverage = [], errors = [], interactions = [], ruleChecks = [];
   const brandChecks = [];
   const strictPalette = process.argv.includes('--brand-colors');
+  const scopeIndex = process.argv.indexOf('--page-scenarios');
+  const scoped = scopeIndex >= 0;
+  const selected = new Set();
+  if (scoped) {
+    const { selectPages } = require('./lint-new-pages.cjs');
+    for (const file of selectPages(process.argv.slice(scopeIndex + 1))) {
+      const match = file.match(/^experiments\/([^/]+)\//);
+      if (match && (experiments.includes(match[1]) || match[1] === 'ui-controls-demo')) selected.add(match[1]);
+    }
+    if (!selected.size) {
+      console.log('目标网页无已登记的实验专项场景。');
+      return;
+    }
+  }
+  const included = experiment => !scoped || selected.has(experiment);
   const preview = process.env.SEGMENTED_LINT_URL;
   if (strictPalette && preview) {
     throw new Error('lint:brand requires the eight default experiment entries. Unset SEGMENTED_LINT_URL.');
@@ -138,6 +124,10 @@ async function main() {
       }
     }
     let page;
+    async function collectButtonType(experiment, viewport, state) {
+      const result = await inspectButtonType(page, experiment);
+      if (result.buttons.length) ruleChecks.push({ rule: 'button-typography', experiment, viewport, state, ...result });
+    }
     async function collectTooltips(experiment, viewport, state, required = false) {
       const tips = await inspectTooltips(page);
       if (required && !tips.length) ruleChecks.push({ rule: 'brand-tooltip', experiment, viewport, state, problems: [] });
@@ -152,6 +142,7 @@ async function main() {
       }
       ruleChecks.push({ rule: 'rounded-geometry', experiment, viewport, state, ...await inspectRoundedGeometry(page) });
       if (!preview) {
+        await collectButtonType(experiment, viewport, state);
         brandChecks.push({ experiment, viewport, state, ...await inspectPalette(page, brandPages[experiment]) });
       }
       if (strictPalette) await collectTooltips(experiment, viewport, state);
@@ -166,11 +157,7 @@ async function main() {
       for (const group of groups) {
         const row = { experiment, viewport, state, ...group };
         samples.push(row);
-        const problems = [];
-        if (Math.abs(group.left - group.right) > tolerance) problems.push('asymmetric-inline-inset');
-        if (Math.min(group.left, group.right, group.top, group.bottom) < -tolerance) problems.push('surface-outside-frame');
-        if (Math.min(...group.gaps) < -tolerance) problems.push('overlapping-options');
-        if (Math.max(...group.gaps) - Math.min(...group.gaps) > tolerance) problems.push('uneven-option-gaps');
+        const problems = segmentProblems(group, tolerance);
         if (problems.length) failures.push({ ...row, problems });
       }
     }
@@ -202,11 +189,12 @@ async function main() {
         }
       }
     }
-    const widthList = preview ? [1920] : [1920, 1280];
-    for (const width of widthList) {
-      const viewport = { width, height: width * 9 / 16 };
+    const sizes = preview ? [designViewport] : viewports;
+    for (const viewport of sizes) {
+      const { width } = viewport;
 
-      for (const experiment of preview ? ['light-pollution'] : experiments) {
+      for (const experiment of preview ? ['light-pollution'] : experiments.filter(included)) {
+        console.log('[layout]', experiment, viewport.width + '×' + viewport.height);
         // Closing a page releases its context. Restart Chromium as well so
         // WebGL renderer and GPU processes cannot accumulate across experiments.
         activeCheck = `${experiment} ${width} launching Chromium (${channel || 'Playwright default'})`;
@@ -219,7 +207,7 @@ async function main() {
           await acknowledgeSpotlight(page);
           if (experiment === 'light-pollution') await inspectLights(experiment, viewport);
           if (experiment === 'foucault-pendulum') {
-            await page.locator('.city[data-id=singapore]').click();
+            await clickFoucaultCity(page, 'singapore');
             await collect(experiment, viewport, '已选新加坡，仍在第 1 步');
             await page.locator('#paramButton').click();
             await collect(experiment, viewport, '参数');
@@ -246,8 +234,20 @@ async function main() {
             }
           }
           if (experiment === 'rocket-launch') {
-            await page.locator('#chapters [role=button]').last().click();
-            await page.locator('#steps button').last().click();
+            const chapters = page.locator('#chapters [role=button]');
+            // The first chapter has no substeps. Each subsequent lesson
+            // rebuilds both the upper-right link and the current page actions.
+            for (let index = 1; index < await chapters.count(); index++) {
+              await acknowledgeSpotlight(page);
+              await chapters.nth(index).click();
+              const steps = page.locator('#steps button');
+              for (const step of await steps.all()) {
+                await acknowledgeSpotlight(page);
+                await step.click();
+                const state = await step.textContent();
+                await collectButtonType(experiment, viewport, state);
+              }
+            }
             await collect(experiment, viewport, '部件认识');
           }
           if (experiment === 'meteor-impact') {
@@ -299,7 +299,7 @@ async function main() {
         await browser.close();
         browser = undefined;
       }
-      if (strictPalette) {
+      if (strictPalette && included('ui-controls-demo')) {
         const demo = 'ui-controls-demo';
         activeCheck = `${demo} ${width} operation tooltip`;
         browser = await chromium.launch(channel ? { channel } : {});
@@ -335,26 +335,32 @@ async function main() {
       server?.kill();
     }
   }
+  if (!preview) {
+    for (const [id, rule] of Object.entries(ruleCatalog)) {
+      if (!rule.reportRule || (rule.brandOnly && !strictPalette)) continue;
+      const targets = rule.experiments === 'all' ? experiments : rule.experiments;
+      for (const experiment of targets.filter(included)) {
+        for (const viewport of viewports) {
+          const recorded = ruleChecks.some(check => check.rule === rule.reportRule &&
+            check.experiment === experiment && check.viewport.width === viewport.width &&
+            check.viewport.height === viewport.height && (!rule.requireVisible || check.visible));
+          if (!recorded) errors.push({ experiment, viewport, rule: id, message: 'Missing coverage for ' + rule.reportRule });
+        }
+      }
+    }
+  }
   const report = { rule: 'segmented-control-geometry', toleranceCssPx: tolerance,
     coverage, samples, failures, interactions, ruleChecks, brandChecks, errors };
   const directory = resolve(root, 'artifacts');
   mkdirSync(directory, { recursive: true });
-  const file = resolve(directory, preview ? 'segmented-layout-preview.json' : 'segmented-layout.json');
+  const file = resolve(directory, scoped ? 'segmented-layout-pages.json' :
+    preview ? 'segmented-layout-preview.json' : 'segmented-layout.json');
   writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
   for (const finding of failures) {
     console.error(finding.experiment, finding.viewport.width, finding.state, finding.name,
       finding.problems.join(', '), 'left=' + finding.left.toFixed(2), 'right=' + finding.right.toFixed(2));
   }
   const ruleFailures = ruleChecks.filter(check => check.problems.length);
-  if (!preview) {
-    for (const experiment of Object.keys(stepperHosts)) {
-      for (const width of [1920, 1280]) {
-        if (!ruleChecks.some(check => check.rule === 'brand-stepper' && check.experiment === experiment && check.viewport.width === width && check.visible)) {
-          ruleFailures.push({ rule: 'brand-stepper', experiment, viewport: { width }, state: 'coverage', problems: ['stepper was never visible'] });
-        }
-      }
-    }
-  }
   for (const check of ruleFailures) {
     console.error(check.experiment, check.viewport.width, check.rule, check.state, check.problems.join('；'));
   }
@@ -380,6 +386,8 @@ async function main() {
     failures.length + ' layout violations, ' + anchorViolations + ' anchor violations, ' +
     ruleChecks.length + ' page rule checks, ' + ruleFailures.length + ' failed, ' +
     errors.length + ' errors. ' + file);
-  if (failures.length || anchorViolations || ruleFailures.length || errors.length || !samples.length || paletteFailures.length || (strictPalette && distinctMismatches.size)) process.exitCode = 1;
+  // Some individual pages have no horizontal segmented controls. Coverage of
+  // each selected experiment's registered rules is verified above per viewport.
+  if (failures.length || anchorViolations || ruleFailures.length || errors.length || (!scoped && !samples.length) || paletteFailures.length || (strictPalette && distinctMismatches.size)) process.exitCode = 1;
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

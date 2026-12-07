@@ -1,3 +1,5 @@
+const { designViewport, horizontalStepper: spec } = require('../../spec/standards.json');
+
 const stepperHosts = {
   'foucault-pendulum': '.astro-stage-progress > ol',
   'lunar-crater-height': '.measurement-steps',
@@ -5,10 +7,10 @@ const stepperHosts = {
   'earth-circumference': '.astro-stage-progress > ol',
 };
 
-async function inspectStepper(page, selector, viewport) {
-  const expectedScale = Math.min(viewport.width / 1920, viewport.height / 1080);
-  return page.evaluate(({ selector, expectedScale }) => {
-    const host = document.querySelector(selector);
+async function inspectStepper(page, selector, viewport, index = 0) {
+  const expectedScale = Math.min(viewport.width / designViewport.width, viewport.height / designViewport.height);
+  return page.evaluate(({ selector, expectedScale, spec, index }) => {
+    const host = document.querySelectorAll(selector)[index];
     const problems = [];
     if (!host) return { visible: false, problems: ['missing stepper'] };
     if (!host.matches('ol.brand-stepper')) problems.push('missing shared class');
@@ -25,7 +27,9 @@ async function inspectStepper(page, selector, viewport) {
     for (const sheet of document.styleSheets) {
       const source = sheet.href && new URL(sheet.href);
       if (source?.origin !== location.origin && source) continue;
-      if (source?.pathname.endsWith('/shared/components/brand-controls.css')) continue;
+      if (source?.pathname.endsWith('/shared/components/brand-controls.css') ||
+          source?.pathname.endsWith('/design-system/library/components/brand-controls.css') ||
+          source?.pathname === '/library/components/brand-controls.css') continue;
       checkStylesheet(sheet.cssRules, source?.pathname || 'inline stylesheet');
     }
 
@@ -46,8 +50,8 @@ async function inspectStepper(page, selector, viewport) {
     if (hostStyle.backgroundImage !== 'none' || hostStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
       problems.push('stepper row has a background');
     }
-    checkLength('row height', hostRect.height, 56);
-    checkLength('row gap', number(hostStyle, 'columnGap'), 24);
+    checkLength('row height', hostRect.height, spec.height);
+    checkLength('row gap', number(hostStyle, 'columnGap'), spec.gap);
     let previous;
     for (const [index, step] of steps.entries()) {
       const label = 'step ' + (index + 1) + ' ';
@@ -61,13 +65,13 @@ async function inspectStepper(page, selector, viewport) {
       }
       const markerRect = marker.getBoundingClientRect();
       const markerStyle = getComputedStyle(marker);
-      checkLength(label + 'height', rect.height, 56);
-      checkLength(label + 'marker width', markerRect.width, 40);
-      checkLength(label + 'marker height', markerRect.height, 40);
+      checkLength(label + 'height', rect.height, spec.height);
+      checkLength(label + 'marker width', markerRect.width, spec.markerDiameter);
+      checkLength(label + 'marker height', markerRect.height, spec.markerDiameter);
       checkLength(label + 'marker center', markerRect.top + markerRect.height / 2 - rect.top - rect.height / 2, 0);
-      checkLength(label + 'marker gap', text.getBoundingClientRect().left - markerRect.right, 10);
-      checkLength(label + 'text size', number(getComputedStyle(text), 'fontSize'), 24);
-      if (getComputedStyle(text).fontWeight !== '600') problems.push(label + 'wrong label weight');
+      checkLength(label + 'marker gap', text.getBoundingClientRect().left - markerRect.right, spec.markerGap);
+      checkLength(label + 'text size', number(getComputedStyle(text), 'fontSize'), spec.fontSize);
+      if (getComputedStyle(text).fontWeight !== String(spec.fontWeight)) problems.push(label + 'wrong label weight');
       if (style.borderRadius !== '999px' || markerStyle.borderRadius !== '50%') problems.push(label + 'wrong capsule or circle radius');
       if ([style, markerStyle].some(s => s.borderWidth !== '0px')) problems.push(label + 'unexpected outline');
       if (style.boxShadow !== 'none' || markerStyle.boxShadow !== 'none' || markerStyle.outlineStyle !== 'none') {
@@ -78,7 +82,7 @@ async function inspectStepper(page, selector, viewport) {
       }
       if (!markerStyle.fontVariantNumeric.includes('tabular-nums')) problems.push(label + 'numbers are not tabular');
       if (step === active[0] && style.backgroundImage === 'none') problems.push(label + 'current step has no highlight');
-      for (const [side, px] of [['Top', 8], ['Right', 12], ['Bottom', 8], ['Left', 8]]) {
+      for (const [side, px] of Object.entries(spec.padding)) {
         checkLength(label + 'padding ' + side, number(style, 'padding' + side), px);
       }
       if (rect.left < 0 || rect.right > innerWidth || rect.top < 0 || rect.bottom > innerHeight) {
@@ -86,19 +90,19 @@ async function inspectStepper(page, selector, viewport) {
       }
       if (previous) {
         const line = getComputedStyle(step, '::before');
-        checkLength(label + 'previous gap', rect.left - previous.right, 24);
-        checkLength(label + 'line length', number(line, 'width'), 16);
-        checkLength(label + 'line thickness', number(line, 'height'), 2);
-        checkLength(label + 'line inset', number(line, 'insetInlineStart'), -20);
+        checkLength(label + 'previous gap', rect.left - previous.right, spec.gap);
+        checkLength(label + 'line length', number(line, 'width'), spec.connectorLength);
+        checkLength(label + 'line thickness', number(line, 'height'), spec.connectorThickness);
+        checkLength(label + 'line inset', number(line, 'insetInlineStart'), -(spec.gap + spec.connectorLength) / 2);
         checkLength(label + 'line center', number(line, 'top') - rect.height / 2, 0);
         const translation = new DOMMatrix(line.transform).m42 * stageScale;
-        checkLength(label + 'line vertical translation', translation, -1);
+        checkLength(label + 'line vertical translation', translation, -spec.connectorThickness / 2);
         const mask = line.maskImage;
-        if (!mask.includes("stroke-dasharray='4 3'") && !mask.includes("stroke-dasharray=%274%203%27")) {
+        if (!mask.includes("stroke-dasharray='" + spec.dashPattern + "'") && !mask.includes("stroke-dasharray=%27" + encodeURIComponent(spec.dashPattern) + "%27")) {
           problems.push(label + 'wrong connector dash pattern');
         }
         const swatch = document.createElement('span');
-        swatch.style.color = 'var(--brand-40)';
+        swatch.style.color = 'var(' + spec.connectorColor + ')';
         step.append(swatch);
         if (getComputedStyle(swatch).color !== line.backgroundColor) problems.push(label + 'wrong connector color');
         swatch.remove();
@@ -107,7 +111,7 @@ async function inspectStepper(page, selector, viewport) {
     }
     if (steps.length < 2) problems.push('missing steps');
     return { visible: true, count: steps.length, problems };
-  }, { selector, expectedScale });
+  }, { selector, expectedScale, spec, index });
 }
 
 module.exports = { inspectStepper, stepperHosts };

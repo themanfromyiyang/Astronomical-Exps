@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 INPUT = re.compile(r"""<input(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I)
@@ -51,20 +52,27 @@ def violations(source):
             yield match.start(), 'declare the keyboard mode on the same input immediately after its number type'
 
 
-def main():
-    errors = 0
+def project_sources():
     for folder in ('experiments', 'shared', 'previews'):
         directory = ROOT / folder
         if not directory.is_dir():
             raise FileNotFoundError(f'Missing numeric input lint directory: {directory}')
         for path in directory.rglob('*'):
-            if path.suffix.lower() not in {'.html', '.js', '.mjs', '.cjs', '.ts'} or SKIP.intersection(path.parts):
+            if path.suffix.lower() not in {'.htm', '.html', '.js', '.mjs', '.cjs', '.ts'} or SKIP.intersection(path.parts):
                 continue
-            source = path.read_text(encoding='utf-8-sig')
-            for offset, message in violations(source):
-                line = source.count('\n', 0, offset) + 1
-                print(f'{path.relative_to(ROOT)}:{line}: {message}')
-                errors += 1
+            yield path
+
+
+def main():
+    errors = 0
+    paths = (ROOT / file for file in sys.argv[1:]) if sys.argv[1:] else project_sources()
+    for path in paths:
+        source = path.read_text(encoding='utf-8-sig')
+        for offset, message in violations(source):
+            line = source.count('\n', 0, offset) + 1
+            display = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+            print(f'{display}:{line}: {message}')
+            errors += 1
     print(f'Numeric input keyboard lint: {errors} error(s).')
     return bool(errors)
 

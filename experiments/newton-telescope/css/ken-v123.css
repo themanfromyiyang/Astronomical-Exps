@@ -36,7 +36,7 @@
   display:flex;align-items:center;justify-content:center;gap:12px;
   border:2px solid #f1d59d;border-radius:18px;
   background:linear-gradient(145deg,#f3d18d,#d8b46f);color:#283126;
-  font-size:var(--newton-action-size);font-weight:700;letter-spacing:.04em;
+  font-size:var(--newton-action-size);font-weight:600;letter-spacing:.04em;
   box-shadow:0 10px 0 #765f3266,0 18px 38px #07151f70,inset 0 1px #fff4d9;
 }
 .newton-rotation.real-mesh-viewer>[data-rotation-next] .icon{width:23px;height:23px;stroke-width:2}

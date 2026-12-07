@@ -43,7 +43,7 @@ async function showIconSprite() {
   }
 }
 
-function typography(roles) {
+function typography(standards) {
   const chapters = document.querySelectorAll('.contents button');
   for (const chapter of chapters) {
     chapter.addEventListener('click', () => {
@@ -57,8 +57,8 @@ function typography(roles) {
   const sheet = byId('themes');
   const theme = byId('theme');
   const backdrop = byId('backdrop');
-  const designUnit = parseFloat(getComputedStyle(document.body).fontSize) / 24;
-  for (const [name, text, token, weight, color] of roles) {
+  const designUnit = parseFloat(getComputedStyle(document.body).fontSize) / standards.fontSizesPx['--type-body'];
+  for (const { name, sample: text, sizeToken: token, fontWeight: weight, note: color } of standards.fontRoles) {
     const row = el('article');
     row.className = 'type-row';
     const meta = el('div');
@@ -93,7 +93,12 @@ function typography(roles) {
 
 function icons(standards, assets) {
   const search = byId('icon-search');
-  for (const text of standards.icons) byId('icon-rules').append(el('li', text));
+  for (const text of standards.icons) {
+    byId('icon-rules').append(el('li', text.replace('{sizes}', standards.iconGeometry.sizesPx.join(' / '))
+      .replaceAll('{target}', standards.iconGeometry.minTargetPx)
+      .replace('{opacity}', standards.iconGeometry.disabledOpacity)
+      .replace('{strong}', standards.iconContrast.minStrong).replace('{soft}', standards.iconContrast.minSoft)));
+  }
   let selected = assets.find((item) => item.name === 'play');
   const imageUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 
@@ -155,7 +160,7 @@ function icons(standards, assets) {
 (async () => {
   const standards = await json('../spec/standards.json');
   await showIconSprite();
-  if (page === 'typography') typography(standards.fontRoles);
+  if (page === 'typography') typography(standards);
   if (page === 'icons') {
     icons(standards, kubaiDuotone);
   }

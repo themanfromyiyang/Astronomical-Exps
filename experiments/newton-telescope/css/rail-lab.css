@@ -20,7 +20,7 @@
 .observatory[data-stage=mirrors] .specimen-button>span{display:block;margin-top:4px;font-size:15px;line-height:20px;text-align:center;text-shadow:0 2px 4px #142643}
 .observatory[data-stage=mirrors] .specimen-check{top:14px;right:15px}
 .observatory[data-stage=mirrors] .mirror-panel .actions{position:fixed;right:38px;top:125px;display:flex;gap:12px;pointer-events:auto}
-.observatory[data-stage=mirrors] .mirror-panel .actions button{font-size:13px;padding:10px 16px}
+.observatory[data-stage=mirrors] .mirror-panel .actions button{font-size:var(--type-body);padding:10px 16px}
 .observatory[data-stage=mirrors] .view-tools{bottom:auto;top:651px;left:800px;white-space:nowrap}
 .observatory[data-stage=mirrors] .scene-caption{display:none}
 .observatory[data-stage=mirrors] .progress-rail{z-index:6}
