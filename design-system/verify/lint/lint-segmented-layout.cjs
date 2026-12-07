@@ -9,7 +9,7 @@ const { inspectTooltips, acknowledgeSpotlight } = require('./lint-brand-tooltip.
 
 const { inspectRoundedGeometry } = require('./lint-rounded-geometry.cjs');
 
-const root = resolve(__dirname, '..');
+const root = resolve(__dirname, '../../..');
 const selectors = '[role=tablist], [role=radiogroup], .lighting-step-bar, .segmented, .segments, [data-segmented-control]';
 const tolerance = 1;
 const experiments = ['foucault-pendulum', 'lunar-crater-height', 'meteor-impact', 'earth-circumference', 'light-pollution', 'solar-lunar-eclipses', 'newton-telescope', 'rocket-launch'];

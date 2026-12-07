@@ -1,7 +1,7 @@
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
-const paletteFile = resolve(__dirname, '../Visual-Spec/BRAND_COLOR_REFERENCES.md');
+const paletteFile = resolve(__dirname, '../../../Visual-Spec/BRAND_COLOR_REFERENCES.md');
 const tokenByRow = new Map([
   ['主色', '--brand'], ['60', '--brand-60'], ['40', '--brand-40'],
   ['22', '--brand-22'], ['13', '--brand-13'],

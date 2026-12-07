@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { inspectTooltips } = require('./lint-brand-tooltip.cjs');
+const { inspectTooltips } = require('../design-system/verify/lint/lint-brand-tooltip.cjs');
 
 async function main() {
   const browser = await chromium.launch();

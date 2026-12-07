@@ -1,6 +1,9 @@
+from pathlib import Path
+from runpy import run_path
 import unittest
 
-from tools.lint_numeric_input import violations
+lint_dir = Path(__file__).resolve().parents[2] / 'design-system' / 'verify' / 'lint'
+violations = run_path(str(lint_dir / 'lint_numeric_input.py'))['violations']
 
 
 class NumericKeyboardTests(unittest.TestCase):

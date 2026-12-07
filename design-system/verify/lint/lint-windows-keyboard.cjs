@@ -4,14 +4,14 @@ const { spawn, execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { once } = require('node:events');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../../..');
 const selector = 'input[type=number], input[data-numeric], input[data-longitude], input[inputmode=numeric], input[inputmode=decimal]';
 const experiments = ['lunar-crater-height', 'earth-circumference', 'foucault-pendulum',
   'newton-telescope', 'meteor-impact', 'rocket-launch', 'solar-lunar-eclipses', 'light-pollution'];
 
 function hideKeyboard() {
   execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
-    path.join(__dirname, 'show-touch-keyboard.ps1'), '-Hide'], { windowsHide: true, timeout: 10000 });
+    path.join(root, 'tools', 'show-touch-keyboard.ps1'), '-Hide'], { windowsHide: true, timeout: 10000 });
 }
 
 async function inspect(page, experiment) {
@@ -31,7 +31,7 @@ async function inspect(page, experiment) {
       assert.equal(response.status(), 204, experiment + '/' + key + ': Windows pane did not open');
       assert(await field.evaluate(el => el === document.activeElement), key + ': lost input focus');
       execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
-        path.join(__dirname, 'check-touch-keyboard-layout.ps1')], { windowsHide: true, timeout: 15000 });
+        path.join(root, 'tools', 'check-touch-keyboard-layout.ps1')], { windowsHide: true, timeout: 15000 });
       tested.add(key);
       console.log('PASS', experiment, key);
     }

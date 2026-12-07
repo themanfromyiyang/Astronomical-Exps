@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { inspectTooltips } = require('./lint-brand-tooltip.cjs');
+const { inspectTooltips } = require('../design-system/verify/lint/lint-brand-tooltip.cjs');
 const BASE = new URL('/experiments/', process.env.BASE_URL || 'http://127.0.0.1:28208').href;
 (async () => {
   const browser = await chromium.launch();

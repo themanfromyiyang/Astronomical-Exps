@@ -3,7 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 INPUT = re.compile(r"""<input(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I)
 DOM_NUMBER = re.compile(
     r"""\b(?P<field>[\w$]+)\s*\.\s*(?:type\s*=\s*['"]number['"]|"""
@@ -54,7 +54,10 @@ def violations(source):
 def main():
     errors = 0
     for folder in ('experiments', 'shared', 'previews'):
-        for path in (ROOT / folder).rglob('*'):
+        directory = ROOT / folder
+        if not directory.is_dir():
+            raise FileNotFoundError(f'Missing numeric input lint directory: {directory}')
+        for path in directory.rglob('*'):
             if path.suffix.lower() not in {'.html', '.js', '.mjs', '.cjs', '.ts'} or SKIP.intersection(path.parts):
                 continue
             source = path.read_text(encoding='utf-8-sig')
